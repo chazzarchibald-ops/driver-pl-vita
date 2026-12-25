@@ -1,0 +1,3602 @@
+[
+ {
+  "lib": "XAPILIB",
+  "kind": "VAR",
+  "name": "_tls_array",
+  "address": 4
+ },
+ {
+  "lib": "XAPILIB",
+  "kind": "VAR",
+  "name": "XapiLastErrorCode_OFFSET",
+  "address": 8
+ },
+ {
+  "lib": "D3D8",
+  "kind": "VAR",
+  "name": "m_VertexShader_OFFSET",
+  "address": 1940
+ },
+ {
+  "lib": "D3D8",
+  "kind": "VAR",
+  "name": "m_SwapCallback_OFFSET",
+  "address": 7604
+ },
+ {
+  "lib": "D3D8",
+  "kind": "VAR",
+  "name": "m_VBlankCallback_OFFSET",
+  "address": 7608
+ },
+ {
+  "lib": "D3D8",
+  "kind": "VAR",
+  "name": "m_VerticalBlankEvent_OFFSET",
+  "address": 7612
+ },
+ {
+  "lib": "XAPILIB",
+  "kind": "FUN",
+  "name": "QueryPerformanceCounter",
+  "address": 2357663,
+  "convention": "stdcall",
+  "args": [
+   "psh lpPerformanceCount"
+  ]
+ },
+ {
+  "lib": "XAPILIB",
+  "kind": "FUN",
+  "name": "CreateEventA",
+  "address": 2357700,
+  "convention": "stdcall",
+  "args": [
+   "psh lpEventAttributes",
+   "psh bManualReset",
+   "psh bInitialState",
+   "psh lpName"
+  ]
+ },
+ {
+  "lib": "XAPILIB",
+  "kind": "FUN",
+  "name": "SetEvent",
+  "address": 2357797,
+  "convention": "stdcall",
+  "args": [
+   "psh hEvent"
+  ]
+ },
+ {
+  "lib": "XAPILIB",
+  "kind": "FUN",
+  "name": "CreateMutexA",
+  "address": 2357829,
+  "convention": "stdcall",
+  "args": [
+   "psh lpMutexAttributes",
+   "psh bInitialOwner",
+   "psh lpName"
+  ]
+ },
+ {
+  "lib": "XAPILIB",
+  "kind": "FUN",
+  "name": "XLaunchNewImageA",
+  "address": 2358285,
+  "convention": "stdcall",
+  "args": [
+   "psh lpTitlePath",
+   "psh pLaunchData"
+  ]
+ },
+ {
+  "lib": "XAPILIB",
+  "kind": "FUN",
+  "name": "GetTimeZoneInformation",
+  "address": 2364822,
+  "convention": "stdcall",
+  "args": [
+   "psh lpTimeZoneInformation"
+  ]
+ },
+ {
+  "lib": "XAPILIB",
+  "kind": "FUN",
+  "name": "XapiSelectCachePartition",
+  "address": 2365627,
+  "convention": "stdcall",
+  "args": [
+   "psh bAlwaysFormat",
+   "psh pnCachePartition",
+   "psh pbForceFormat"
+  ]
+ },
+ {
+  "lib": "XAPILIB",
+  "kind": "FUN",
+  "name": "XMountUtilityDrive",
+  "address": 2366214,
+  "convention": "stdcall",
+  "args": [
+   "psh bFormatClean"
+  ]
+ },
+ {
+  "lib": "XAPILIB",
+  "kind": "FUN",
+  "name": "GetLastError",
+  "address": 2366942,
+  "convention": "stdcall",
+  "args": []
+ },
+ {
+  "lib": "XAPILIB",
+  "kind": "FUN",
+  "name": "SetLastError",
+  "address": 2366982,
+  "convention": "stdcall",
+  "args": [
+   "psh ErrorCode"
+  ]
+ },
+ {
+  "lib": "XAPILIB",
+  "kind": "FUN",
+  "name": "XapiSetLastNTError",
+  "address": 2367028,
+  "convention": "stdcall",
+  "args": [
+   "psh Status"
+  ]
+ },
+ {
+  "lib": "XAPILIB",
+  "kind": "FUN",
+  "name": "GetOverlappedResult",
+  "address": 2367051,
+  "convention": "stdcall",
+  "args": [
+   "psh hFile",
+   "psh lpOverlapped",
+   "psh lpNumberOfBytesTransferred",
+   "psh bWait"
+  ]
+ },
+ {
+  "lib": "XAPILIB",
+  "kind": "FUN",
+  "name": "XCalculateSignatureBegin",
+  "address": 2368357,
+  "convention": "stdcall",
+  "args": [
+   "psh dwFlags",
+   "psh dwAltTitleId"
+  ]
+ },
+ {
+  "lib": "XAPILIB",
+  "kind": "FUN",
+  "name": "mainXapiStartup",
+  "address": 2369109,
+  "convention": "stdcall",
+  "args": [
+   "psh lpParameter"
+  ]
+ },
+ {
+  "lib": "XAPILIB",
+  "kind": "FUN",
+  "name": "mainCRTStartup",
+  "address": 2369225,
+  "convention": "cdecl",
+  "args": []
+ },
+ {
+  "lib": "XAPILIB",
+  "kind": "FUN",
+  "name": "XapiFormatObjectAttributes",
+  "address": 2369339,
+  "convention": "stdcall",
+  "args": [
+   "psh pObjectAttributes",
+   "psh pObjectName",
+   "psh pName"
+  ]
+ },
+ {
+  "lib": "XAPILIB",
+  "kind": "FUN",
+  "name": "XapiMapLetterToDirectory",
+  "address": 2372434,
+  "convention": "stdcall",
+  "args": [
+   "psh pDriveString",
+   "psh pDeviceString",
+   "psh pszTitleId",
+   "psh bCreateDirectory",
+   "psh pwszTitleName",
+   "psh bUpdateTimestamp"
+  ]
+ },
+ {
+  "lib": "XAPILIB",
+  "kind": "FUN",
+  "name": "XapiBootToDash",
+  "address": 2373339,
+  "convention": "stdcall",
+  "args": [
+   "psh dwReason",
+   "psh dwParameter1",
+   "psh dwParameter2"
+  ]
+ },
+ {
+  "lib": "XAPILIB",
+  "kind": "FUN",
+  "name": "XapiInitProcess",
+  "address": 2373457,
+  "convention": "stdcall",
+  "args": []
+ },
+ {
+  "lib": "XAPILIB",
+  "kind": "FUN",
+  "name": "_cinit",
+  "address": 2374724,
+  "convention": "stdcall",
+  "args": []
+ },
+ {
+  "lib": "XAPILIB",
+  "kind": "FUN",
+  "name": "_rtinit",
+  "address": 2374812,
+  "convention": "stdcall",
+  "args": []
+ },
+ {
+  "lib": "XAPILIB",
+  "kind": "FUN",
+  "name": "XapiCallThreadNotifyRoutines",
+  "address": 2375150,
+  "convention": "stdcall",
+  "args": [
+   "psh Create"
+  ]
+ },
+ {
+  "lib": "XAPILIB",
+  "kind": "FUN",
+  "name": "SetThreadPriority",
+  "address": 2375206,
+  "convention": "stdcall",
+  "args": [
+   "psh hThread",
+   "psh nPriority"
+  ]
+ },
+ {
+  "lib": "XAPILIB",
+  "kind": "FUN",
+  "name": "RaiseException",
+  "address": 2375326,
+  "convention": "stdcall",
+  "args": [
+   "psh dwExceptionCode",
+   "psh dwExceptionFlags",
+   "psh nNumberOfArguments",
+   "psh lpArguments"
+  ]
+ },
+ {
+  "lib": "XAPILIB",
+  "kind": "FUN",
+  "name": "XRegisterThreadNotifyRoutine",
+  "address": 2375430,
+  "convention": "stdcall",
+  "args": [
+   "psh pThreadNotification",
+   "psh bRegister"
+  ]
+ },
+ {
+  "lib": "XAPILIB",
+  "kind": "FUN",
+  "name": "UnhandledExceptionFilter",
+  "address": 2375503,
+  "convention": "stdcall",
+  "args": [
+   "psh ExceptionPointers"
+  ]
+ },
+ {
+  "lib": "XAPILIB",
+  "kind": "FUN",
+  "name": "XapiThreadStartup",
+  "address": 2375563,
+  "convention": "stdcall",
+  "args": [
+   "psh StartRoutine",
+   "psh StartContext"
+  ]
+ },
+ {
+  "lib": "XAPILIB",
+  "kind": "FUN",
+  "name": "CreateThread",
+  "address": 2375715,
+  "convention": "stdcall",
+  "args": [
+   "psh lpThreadAttributes",
+   "psh dwStackSize",
+   "psh lpStartAddress",
+   "psh lpParameter",
+   "psh dwCreationFlags",
+   "psh lpThreadId"
+  ]
+ },
+ {
+  "lib": "XAPILIB",
+  "kind": "FUN",
+  "name": "XGetSectionSize",
+  "address": 2376489,
+  "convention": "stdcall",
+  "args": [
+   "psh hSection"
+  ]
+ },
+ {
+  "lib": "XAPILIB",
+  "kind": "FUN",
+  "name": "XAutoPowerDownResetTimer",
+  "address": 2386095,
+  "convention": "stdcall",
+  "args": []
+ },
+ {
+  "lib": "XAPILIB",
+  "kind": "FUN",
+  "name": "OutputDebugStringA",
+  "address": 2583267,
+  "convention": "stdcall",
+  "args": [
+   "psh lpOutputString"
+  ]
+ },
+ {
+  "lib": "D3D8",
+  "kind": "FUN",
+  "name": "D3DDevice_CreateTexture2",
+  "address": 2699296,
+  "convention": "stdcall",
+  "args": [
+   "psh Width",
+   "psh Height",
+   "psh Depth",
+   "psh Levels",
+   "psh Usage",
+   "psh Format",
+   "psh D3DResource"
+  ]
+ },
+ {
+  "lib": "D3D8",
+  "kind": "FUN",
+  "name": "D3DBaseTexture_GetLevelCount",
+  "address": 2699472,
+  "convention": "stdcall",
+  "args": [
+   "psh pThis"
+  ]
+ },
+ {
+  "lib": "D3D8",
+  "kind": "FUN",
+  "name": "D3DTexture_LockRect",
+  "address": 2699504,
+  "convention": "stdcall",
+  "args": [
+   "psh pThis",
+   "psh Level",
+   "psh pLockedRect",
+   "psh pRect",
+   "psh Flags"
+  ]
+ },
+ {
+  "lib": "D3D8",
+  "kind": "FUN",
+  "name": "Get2DSurfaceDesc",
+  "address": 2700608,
+  "convention": "stdcall",
+  "args": [
+   "psh pPixelContainer",
+   "psh dwLevel",
+   "psh pDesc"
+  ]
+ },
+ {
+  "lib": "D3D8",
+  "kind": "FUN",
+  "name": "Lock2DSurface",
+  "address": 2701360,
+  "convention": "stdcall",
+  "args": [
+   "psh pPixelContainer",
+   "psh FaceType",
+   "psh Level",
+   "psh pLockedRect",
+   "psh pRect",
+   "psh Flags"
+  ]
+ },
+ {
+  "lib": "D3D8",
+  "kind": "FUN",
+  "name": "D3DSurface_GetDesc",
+  "address": 2702224,
+  "convention": "stdcall",
+  "args": [
+   "psh pThis",
+   "psh pDesc"
+  ]
+ },
+ {
+  "lib": "D3D8",
+  "kind": "FUN",
+  "name": "D3D_DestroyResource",
+  "address": 2702336,
+  "convention": "stdcall",
+  "args": [
+   "psh pResource"
+  ]
+ },
+ {
+  "lib": "D3D8",
+  "kind": "FUN",
+  "name": "D3DResource_AddRef",
+  "address": 2702624,
+  "convention": "stdcall",
+  "args": [
+   "psh pThis"
+  ]
+ },
+ {
+  "lib": "D3D8",
+  "kind": "FUN",
+  "name": "D3DResource_Release",
+  "address": 2702688,
+  "convention": "stdcall",
+  "args": [
+   "psh pThis"
+  ]
+ },
+ {
+  "lib": "D3D8",
+  "kind": "FUN",
+  "name": "D3DResource_GetType",
+  "address": 2702768,
+  "convention": "stdcall",
+  "args": [
+   "psh pThis"
+  ]
+ },
+ {
+  "lib": "D3D8",
+  "kind": "FUN",
+  "name": "D3DResource_IsBusy",
+  "address": 2702912,
+  "convention": "stdcall",
+  "args": [
+   "psh pThis"
+  ]
+ },
+ {
+  "lib": "D3D8",
+  "kind": "FUN",
+  "name": "D3DResource_Register",
+  "address": 2703056,
+  "convention": "stdcall",
+  "args": [
+   "psh pThis",
+   "psh pBase"
+  ]
+ },
+ {
+  "lib": "D3D8",
+  "kind": "FUN",
+  "name": "D3DResource_BlockUntilNotBusy",
+  "address": 2703104,
+  "convention": "stdcall",
+  "args": [
+   "psh pThis"
+  ]
+ },
+ {
+  "lib": "D3D8",
+  "kind": "FUN",
+  "name": "CDevice_KickOff",
+  "address": 2704192,
+  "convention": "thiscall",
+  "args": [
+   "ecx this"
+  ]
+ },
+ {
+  "lib": "D3D8",
+  "kind": "FUN",
+  "name": "D3D_SetFence",
+  "address": 2704480,
+  "convention": "stdcall",
+  "args": [
+   "psh Flags"
+  ]
+ },
+ {
+  "lib": "D3D8",
+  "kind": "FUN",
+  "name": "D3D_BlockOnTime",
+  "address": 2704672,
+  "convention": "stdcall",
+  "args": [
+   "psh unknown1",
+   "psh unknown2"
+  ]
+ },
+ {
+  "lib": "D3D8",
+  "kind": "FUN",
+  "name": "D3D_MakeRequestedSpace_8",
+  "address": 2705040,
+  "convention": "stdcall",
+  "args": [
+   "psh MinimumSpace",
+   "psh RequestedSpace"
+  ]
+ },
+ {
+  "lib": "D3D8",
+  "kind": "FUN",
+  "name": "D3DDevice_MakeSpace",
+  "address": 2705360,
+  "convention": "stdcall",
+  "args": []
+ },
+ {
+  "lib": "D3D8",
+  "kind": "FUN",
+  "name": "D3DDevice_BeginStateBig",
+  "address": 2705376,
+  "convention": "stdcall",
+  "args": [
+   "psh unknown1"
+  ]
+ },
+ {
+  "lib": "D3D8",
+  "kind": "FUN",
+  "name": "D3D_KickOffAndWaitForIdle",
+  "address": 2705456,
+  "convention": "stdcall",
+  "args": []
+ },
+ {
+  "lib": "D3D8",
+  "kind": "FUN",
+  "name": "D3D_BlockOnResource",
+  "address": 2705488,
+  "convention": "stdcall",
+  "args": [
+   "psh pResource"
+  ]
+ },
+ {
+  "lib": "D3D8",
+  "kind": "FUN",
+  "name": "D3DDevice_GetDeviceCaps",
+  "address": 2705696,
+  "convention": "stdcall",
+  "args": [
+   "psh pCaps"
+  ]
+ },
+ {
+  "lib": "D3D8",
+  "kind": "FUN",
+  "name": "D3DDevice_SetGammaRamp",
+  "address": 2705728,
+  "convention": "stdcall",
+  "args": [
+   "psh dwFlags",
+   "psh pRamp"
+  ]
+ },
+ {
+  "lib": "D3D8",
+  "kind": "FUN",
+  "name": "D3DDevice_SetTransform",
+  "address": 2705872,
+  "convention": "stdcall",
+  "args": [
+   "psh State",
+   "psh pMatrix"
+  ]
+ },
+ {
+  "lib": "D3D8",
+  "kind": "FUN",
+  "name": "D3DDevice_SwitchTexture",
+  "address": 2706160,
+  "convention": "fastcall",
+  "args": [
+   "ecx Method",
+   "edx Data",
+   "psh Format"
+  ]
+ },
+ {
+  "lib": "D3D8",
+  "kind": "FUN",
+  "name": "D3DDevice_AddRef",
+  "address": 2706208,
+  "convention": "stdcall",
+  "args": []
+ },
+ {
+  "lib": "D3D8",
+  "kind": "FUN",
+  "name": "D3DDevice_Release",
+  "address": 2706240,
+  "convention": "stdcall",
+  "args": []
+ },
+ {
+  "lib": "D3D8",
+  "kind": "FUN",
+  "name": "D3DDevice_GetVisibilityTestResult",
+  "address": 2706320,
+  "convention": "stdcall",
+  "args": [
+   "psh Index",
+   "psh pResult",
+   "psh pTimeStamp"
+  ]
+ },
+ {
+  "lib": "D3D8",
+  "kind": "FUN",
+  "name": "D3DDevice_BlockUntilVerticalBlank",
+  "address": 2706432,
+  "convention": "stdcall",
+  "args": []
+ },
+ {
+  "lib": "D3D8",
+  "kind": "FUN",
+  "name": "D3DDevice_SetFlickerFilter",
+  "address": 2706480,
+  "convention": "stdcall",
+  "args": [
+   "psh Filter"
+  ]
+ },
+ {
+  "lib": "D3D8",
+  "kind": "FUN",
+  "name": "D3DDevice_SetSoftDisplayFilter",
+  "address": 2706560,
+  "convention": "stdcall",
+  "args": [
+   "psh Enable"
+  ]
+ },
+ {
+  "lib": "D3D8",
+  "kind": "FUN",
+  "name": "D3DDevice_GetDisplayMode",
+  "address": 2706768,
+  "convention": "stdcall",
+  "args": [
+   "psh pModes"
+  ]
+ },
+ {
+  "lib": "D3D8",
+  "kind": "FUN",
+  "name": "D3DDevice_SetRenderTarget",
+  "address": 2706976,
+  "convention": "stdcall",
+  "args": [
+   "psh pRenderTarget",
+   "psh pNewZStencil"
+  ]
+ },
+ {
+  "lib": "D3D8",
+  "kind": "FUN",
+  "name": "D3DDevice_GetBackBuffer2",
+  "address": 2707616,
+  "convention": "stdcall",
+  "args": [
+   "psh BackBuffer"
+  ]
+ },
+ {
+  "lib": "D3D8",
+  "kind": "FUN",
+  "name": "D3DDevice_GetDepthStencilSurface2",
+  "address": 2707696,
+  "convention": "stdcall",
+  "args": []
+ },
+ {
+  "lib": "D3D8",
+  "kind": "FUN",
+  "name": "D3DDevice_SetViewport",
+  "address": 2707728,
+  "convention": "stdcall",
+  "args": [
+   "psh pViewport"
+  ]
+ },
+ {
+  "lib": "D3D8",
+  "kind": "FUN",
+  "name": "D3DDevice_SetTexture",
+  "address": 2708288,
+  "convention": "stdcall",
+  "args": [
+   "psh Stage",
+   "psh pTexture"
+  ]
+ },
+ {
+  "lib": "D3D8",
+  "kind": "FUN",
+  "name": "D3DDevice_SetPalette",
+  "address": 2708720,
+  "convention": "stdcall",
+  "args": [
+   "psh Stage",
+   "psh pPalette"
+  ]
+ },
+ {
+  "lib": "D3D8",
+  "kind": "FUN",
+  "name": "D3DDevice_SetIndices",
+  "address": 2708864,
+  "convention": "stdcall",
+  "args": [
+   "psh pIndexData",
+   "psh BaseVertexIndex"
+  ]
+ },
+ {
+  "lib": "D3D8",
+  "kind": "FUN",
+  "name": "D3DDevice_IsBusy",
+  "address": 2709008,
+  "convention": "stdcall",
+  "args": []
+ },
+ {
+  "lib": "D3D8",
+  "kind": "FUN",
+  "name": "D3DDevice_BeginVisibilityTest",
+  "address": 2709056,
+  "convention": "stdcall",
+  "args": []
+ },
+ {
+  "lib": "D3D8",
+  "kind": "FUN",
+  "name": "D3DDevice_EndVisibilityTest",
+  "address": 2709216,
+  "convention": "stdcall",
+  "args": [
+   "psh Index"
+  ]
+ },
+ {
+  "lib": "D3D8",
+  "kind": "FUN",
+  "name": "D3D_SetTileNoWait",
+  "address": 2709312,
+  "convention": "stdcall",
+  "args": [
+   "psh Index",
+   "psh pTile"
+  ]
+ },
+ {
+  "lib": "D3D8",
+  "kind": "FUN",
+  "name": "D3DDevice_SetScissors",
+  "address": 2709536,
+  "convention": "stdcall",
+  "args": [
+   "psh Count",
+   "psh Exclusive",
+   "psh pRects"
+  ]
+ },
+ {
+  "lib": "D3D8",
+  "kind": "FUN",
+  "name": "D3DDevice_SetScreenSpaceOffset",
+  "address": 2710304,
+  "convention": "stdcall",
+  "args": [
+   "psh x",
+   "psh y"
+  ]
+ },
+ {
+  "lib": "D3D8",
+  "kind": "FUN",
+  "name": "CDevice_FreeFrameBuffers",
+  "address": 2711696,
+  "convention": "thiscall",
+  "args": [
+   "ecx this"
+  ]
+ },
+ {
+  "lib": "D3D8",
+  "kind": "FUN",
+  "name": "CDevice_InitializeFrameBuffers",
+  "address": 2712000,
+  "convention": "thiscall",
+  "args": [
+   "ecx this",
+   "psh pPresentationParams"
+  ]
+ },
+ {
+  "lib": "D3D8",
+  "kind": "FUN",
+  "name": "D3D_LazySetPointParams",
+  "address": 2715264,
+  "convention": "stdcall",
+  "args": [
+   "psh Device"
+  ]
+ },
+ {
+  "lib": "D3D8",
+  "kind": "FUN",
+  "name": "CDevice_SetStateVB",
+  "address": 2720960,
+  "convention": "thiscall",
+  "args": [
+   "ecx this",
+   "psh unknown2"
+  ]
+ },
+ {
+  "lib": "D3D8",
+  "kind": "FUN",
+  "name": "CDevice_SetStateUP",
+  "address": 2721376,
+  "convention": "thiscall",
+  "args": [
+   "ecx this"
+  ]
+ },
+ {
+  "lib": "D3D8",
+  "kind": "FUN",
+  "name": "D3DDevice_SelectVertexShaderDirect",
+  "address": 2722528,
+  "convention": "stdcall",
+  "args": [
+   "psh pVAF",
+   "psh Address"
+  ]
+ },
+ {
+  "lib": "D3D8",
+  "kind": "FUN",
+  "name": "D3DDevice_SetVertexShaderConstant1Fast",
+  "address": 2722592,
+  "convention": "fastcall",
+  "args": [
+   "ecx Register",
+   "edx pConstantData"
+  ]
+ },
+ {
+  "lib": "D3D8",
+  "kind": "FUN",
+  "name": "D3DDevice_SetVertexShaderConstantNotInlineFast",
+  "address": 2722672,
+  "convention": "fastcall",
+  "args": [
+   "ecx Register",
+   "edx pConstantData",
+   "psh ConstantCount"
+  ]
+ },
+ {
+  "lib": "D3D8",
+  "kind": "FUN",
+  "name": "D3DDevice_SetStreamSource",
+  "address": 2722896,
+  "convention": "stdcall",
+  "args": [
+   "psh StreamNumber",
+   "psh pStreamData",
+   "psh Stride"
+  ]
+ },
+ {
+  "lib": "D3D8",
+  "kind": "FUN",
+  "name": "D3DDevice_LoadVertexShader",
+  "address": 2723040,
+  "convention": "stdcall",
+  "args": [
+   "psh Handle",
+   "psh Address"
+  ]
+ },
+ {
+  "lib": "D3D8",
+  "kind": "FUN",
+  "name": "D3DDevice_LoadVertexShaderProgram",
+  "address": 2723136,
+  "convention": "stdcall",
+  "args": [
+   "psh pFunction",
+   "psh Address"
+  ]
+ },
+ {
+  "lib": "D3D8",
+  "kind": "FUN",
+  "name": "D3DDevice_SelectVertexShader",
+  "address": 2723248,
+  "convention": "stdcall",
+  "args": [
+   "psh Handle",
+   "psh Address"
+  ]
+ },
+ {
+  "lib": "D3D8",
+  "kind": "FUN",
+  "name": "D3DDevice_SetShaderConstantMode",
+  "address": 2723408,
+  "convention": "stdcall",
+  "args": [
+   "psh Mode"
+  ]
+ },
+ {
+  "lib": "D3D8",
+  "kind": "FUN",
+  "name": "D3DDevice_SetVertexShader",
+  "address": 2724000,
+  "convention": "stdcall",
+  "args": [
+   "psh Handle"
+  ]
+ },
+ {
+  "lib": "D3D8",
+  "kind": "FUN",
+  "name": "D3DDevice_SetRenderState_PSTextureModes",
+  "address": 2724368,
+  "convention": "stdcall",
+  "args": [
+   "psh Value"
+  ]
+ },
+ {
+  "lib": "D3D8",
+  "kind": "FUN",
+  "name": "D3DDevice_SetRenderState_Simple",
+  "address": 2724416,
+  "convention": "fastcall",
+  "args": [
+   "ecx Method",
+   "edx Value"
+  ]
+ },
+ {
+  "lib": "D3D8",
+  "kind": "FUN",
+  "name": "D3DDevice_SetRenderStateNotInline",
+  "address": 2724464,
+  "convention": "stdcall",
+  "args": [
+   "psh State",
+   "psh Value"
+  ]
+ },
+ {
+  "lib": "D3D8",
+  "kind": "FUN",
+  "name": "D3DDevice_GetViewportOffsetAndScale",
+  "address": 2724560,
+  "convention": "stdcall",
+  "args": [
+   "psh pOffset",
+   "psh pScale"
+  ]
+ },
+ {
+  "lib": "D3D8",
+  "kind": "FUN",
+  "name": "D3D_UpdateProjectionViewportTransform",
+  "address": 2724864,
+  "convention": "stdcall",
+  "args": []
+ },
+ {
+  "lib": "D3D8",
+  "kind": "FUN",
+  "name": "D3DDevice_SetRenderState_EdgeAntiAlias",
+  "address": 2725184,
+  "convention": "stdcall",
+  "args": [
+   "psh Value"
+  ]
+ },
+ {
+  "lib": "D3D8",
+  "kind": "FUN",
+  "name": "D3DDevice_SetRenderState_ShadowFunc",
+  "address": 2725248,
+  "convention": "stdcall",
+  "args": [
+   "psh Value"
+  ]
+ },
+ {
+  "lib": "D3D8",
+  "kind": "FUN",
+  "name": "D3DDevice_SetRenderState_FogColor",
+  "address": 2725312,
+  "convention": "stdcall",
+  "args": [
+   "psh Value"
+  ]
+ },
+ {
+  "lib": "D3D8",
+  "kind": "FUN",
+  "name": "D3DDevice_SetRenderState_CullMode",
+  "address": 2725392,
+  "convention": "stdcall",
+  "args": [
+   "psh Value"
+  ]
+ },
+ {
+  "lib": "D3D8",
+  "kind": "FUN",
+  "name": "D3DDevice_SetRenderState_FrontFace",
+  "address": 2725504,
+  "convention": "stdcall",
+  "args": [
+   "psh Value"
+  ]
+ },
+ {
+  "lib": "D3D8",
+  "kind": "FUN",
+  "name": "D3DDevice_SetRenderState_NormalizeNormals",
+  "address": 2725568,
+  "convention": "stdcall",
+  "args": [
+   "psh Value"
+  ]
+ },
+ {
+  "lib": "D3D8",
+  "kind": "FUN",
+  "name": "D3DDevice_SetRenderState_TextureFactor",
+  "address": 2725632,
+  "convention": "stdcall",
+  "args": [
+   "psh Value"
+  ]
+ },
+ {
+  "lib": "D3D8",
+  "kind": "FUN",
+  "name": "D3DDevice_SetRenderState_LineWidth",
+  "address": 2725728,
+  "convention": "stdcall",
+  "args": [
+   "psh Value"
+  ]
+ },
+ {
+  "lib": "D3D8",
+  "kind": "FUN",
+  "name": "D3DDevice_SetRenderState_Dxt1NoiseEnable",
+  "address": 2725840,
+  "convention": "stdcall",
+  "args": [
+   "psh Value"
+  ]
+ },
+ {
+  "lib": "D3D8",
+  "kind": "FUN",
+  "name": "D3DDevice_SetRenderState_ZBias",
+  "address": 2725968,
+  "convention": "stdcall",
+  "args": [
+   "psh Value"
+  ]
+ },
+ {
+  "lib": "D3D8",
+  "kind": "FUN",
+  "name": "D3DDevice_SetRenderState_LogicOp",
+  "address": 2726096,
+  "convention": "stdcall",
+  "args": [
+   "psh Value"
+  ]
+ },
+ {
+  "lib": "D3D8",
+  "kind": "FUN",
+  "name": "D3DDevice_SetRenderState_FillMode",
+  "address": 2726192,
+  "convention": "stdcall",
+  "args": [
+   "psh Value"
+  ]
+ },
+ {
+  "lib": "D3D8",
+  "kind": "FUN",
+  "name": "D3DDevice_SetRenderState_BackFillMode",
+  "address": 2726272,
+  "convention": "stdcall",
+  "args": [
+   "psh Value"
+  ]
+ },
+ {
+  "lib": "D3D8",
+  "kind": "FUN",
+  "name": "D3DDevice_SetRenderState_TwoSidedLighting",
+  "address": 2726368,
+  "convention": "stdcall",
+  "args": [
+   "psh Value"
+  ]
+ },
+ {
+  "lib": "D3D8",
+  "kind": "FUN",
+  "name": "D3DDevice_SetRenderState_VertexBlend",
+  "address": 2726496,
+  "convention": "stdcall",
+  "args": [
+   "psh Value"
+  ]
+ },
+ {
+  "lib": "D3D8",
+  "kind": "FUN",
+  "name": "D3DDevice_SetTextureState_TexCoordIndex",
+  "address": 2726576,
+  "convention": "stdcall",
+  "args": [
+   "psh Stage",
+   "psh Value"
+  ]
+ },
+ {
+  "lib": "D3D8",
+  "kind": "FUN",
+  "name": "D3DDevice_SetTextureState_BumpEnv",
+  "address": 2726848,
+  "convention": "stdcall",
+  "args": [
+   "psh Stage",
+   "psh Type",
+   "psh Value"
+  ]
+ },
+ {
+  "lib": "D3D8",
+  "kind": "FUN",
+  "name": "D3DDevice_SetTextureState_BorderColor",
+  "address": 2726960,
+  "convention": "stdcall",
+  "args": [
+   "psh Stage",
+   "psh Value"
+  ]
+ },
+ {
+  "lib": "D3D8",
+  "kind": "FUN",
+  "name": "D3DDevice_SetTextureState_ColorKeyColor",
+  "address": 2727024,
+  "convention": "stdcall",
+  "args": [
+   "psh Stage",
+   "psh Value"
+  ]
+ },
+ {
+  "lib": "D3D8",
+  "kind": "FUN",
+  "name": "D3DDevice_SetTextureStageStateNotInline",
+  "address": 2727088,
+  "convention": "stdcall",
+  "args": [
+   "psh Stage",
+   "psh Type",
+   "psh Value"
+  ]
+ },
+ {
+  "lib": "D3D8",
+  "kind": "FUN",
+  "name": "D3D_CommonSetDebugRegisters",
+  "address": 2728032,
+  "convention": "stdcall",
+  "args": []
+ },
+ {
+  "lib": "D3D8",
+  "kind": "FUN",
+  "name": "D3D_CommonSetMultiSampleModeAndScale",
+  "address": 2728240,
+  "convention": "fastcall",
+  "args": [
+   "ecx this",
+   "edx pViewport"
+  ]
+ },
+ {
+  "lib": "D3D8",
+  "kind": "FUN",
+  "name": "D3DDevice_SetDepthClipPlanes",
+  "address": 2729104,
+  "convention": "stdcall",
+  "args": [
+   "psh Near",
+   "psh Far",
+   "psh Flags"
+  ]
+ },
+ {
+  "lib": "D3D8",
+  "kind": "FUN",
+  "name": "D3DDevice_SetRenderState_ZEnable",
+  "address": 2729264,
+  "convention": "stdcall",
+  "args": [
+   "psh Value"
+  ]
+ },
+ {
+  "lib": "D3D8",
+  "kind": "FUN",
+  "name": "D3DDevice_SetRenderState_StencilEnable",
+  "address": 2729408,
+  "convention": "stdcall",
+  "args": [
+   "psh Value"
+  ]
+ },
+ {
+  "lib": "D3D8",
+  "kind": "FUN",
+  "name": "D3DDevice_SetRenderState_StencilFail",
+  "address": 2729568,
+  "convention": "stdcall",
+  "args": [
+   "psh Value"
+  ]
+ },
+ {
+  "lib": "D3D8",
+  "kind": "FUN",
+  "name": "D3DDevice_SetRenderState_YuvEnable",
+  "address": 2729680,
+  "convention": "stdcall",
+  "args": [
+   "psh Value"
+  ]
+ },
+ {
+  "lib": "D3D8",
+  "kind": "FUN",
+  "name": "D3DDevice_SetRenderState_OcclusionCullEnable",
+  "address": 2729728,
+  "convention": "stdcall",
+  "args": [
+   "psh Value"
+  ]
+ },
+ {
+  "lib": "D3D8",
+  "kind": "FUN",
+  "name": "D3DDevice_SetRenderState_StencilCullEnable",
+  "address": 2729840,
+  "convention": "stdcall",
+  "args": [
+   "psh Value"
+  ]
+ },
+ {
+  "lib": "D3D8",
+  "kind": "FUN",
+  "name": "D3DDevice_SetRenderState_RopZCmpAlwaysRead",
+  "address": 2729952,
+  "convention": "stdcall",
+  "args": [
+   "psh Value"
+  ]
+ },
+ {
+  "lib": "D3D8",
+  "kind": "FUN",
+  "name": "D3DDevice_SetRenderState_RopZRead",
+  "address": 2729984,
+  "convention": "stdcall",
+  "args": [
+   "psh Value"
+  ]
+ },
+ {
+  "lib": "D3D8",
+  "kind": "FUN",
+  "name": "D3DDevice_SetRenderState_DoNotCullUncompressed",
+  "address": 2730016,
+  "convention": "stdcall",
+  "args": [
+   "psh Value"
+  ]
+ },
+ {
+  "lib": "D3D8",
+  "kind": "FUN",
+  "name": "D3DDevice_SetRenderState_MultiSampleMode",
+  "address": 2730048,
+  "convention": "stdcall",
+  "args": [
+   "psh Value"
+  ]
+ },
+ {
+  "lib": "D3D8",
+  "kind": "FUN",
+  "name": "D3DDevice_SetRenderState_MultiSampleRenderTargetMode",
+  "address": 2730096,
+  "convention": "stdcall",
+  "args": [
+   "psh Value"
+  ]
+ },
+ {
+  "lib": "D3D8",
+  "kind": "FUN",
+  "name": "D3DDevice_SetRenderState_MultiSampleAntiAlias",
+  "address": 2730144,
+  "convention": "stdcall",
+  "args": [
+   "psh Value"
+  ]
+ },
+ {
+  "lib": "D3D8",
+  "kind": "FUN",
+  "name": "D3DDevice_SetRenderState_MultiSampleMask",
+  "address": 2730272,
+  "convention": "stdcall",
+  "args": [
+   "psh Value"
+  ]
+ },
+ {
+  "lib": "D3D8",
+  "kind": "FUN",
+  "name": "D3DDevice_SetRenderState_SampleAlpha",
+  "address": 2730352,
+  "convention": "stdcall",
+  "args": [
+   "psh Value"
+  ]
+ },
+ {
+  "lib": "D3D8",
+  "kind": "FUN",
+  "name": "D3DVertexBuffer_Lock2",
+  "address": 2732528,
+  "convention": "stdcall",
+  "args": [
+   "psh pVertexBuffer",
+   "psh Flags"
+  ]
+ },
+ {
+  "lib": "D3D8",
+  "kind": "FUN",
+  "name": "D3DPalette_Lock2",
+  "address": 2732608,
+  "convention": "stdcall",
+  "args": [
+   "psh pThis",
+   "psh Flags"
+  ]
+ },
+ {
+  "lib": "D3D8",
+  "kind": "FUN",
+  "name": "CMiniport_GetDisplayCapabilities",
+  "address": 2732843,
+  "convention": "stdcall",
+  "args": []
+ },
+ {
+  "lib": "D3D8",
+  "kind": "FUN",
+  "name": "D3DDevice_Clear",
+  "address": 2733616,
+  "convention": "stdcall",
+  "args": [
+   "psh Count",
+   "psh pRects",
+   "psh Flags",
+   "psh Color",
+   "psh Z",
+   "psh Stencil"
+  ]
+ },
+ {
+  "lib": "D3D8",
+  "kind": "FUN",
+  "name": "CMiniport_IsFlipPending",
+  "address": 2734624,
+  "convention": "thiscall",
+  "args": [
+   "ecx this"
+  ]
+ },
+ {
+  "lib": "D3D8",
+  "kind": "FUN",
+  "name": "CMiniport_CreateCtxDmaObject",
+  "address": 2738082,
+  "convention": "thiscall",
+  "args": [
+   "ecx this",
+   "psh unknown1",
+   "psh unknown2",
+   "psh unknown3",
+   "psh unknown4",
+   "psh unknown5"
+  ]
+ },
+ {
+  "lib": "D3D8",
+  "kind": "FUN",
+  "name": "CMiniport_InitHardware",
+  "address": 2738868,
+  "convention": "thiscall",
+  "args": [
+   "ecx this"
+  ]
+ },
+ {
+  "lib": "D3D8",
+  "kind": "FUN",
+  "name": "D3DDevice_DrawVerticesUP",
+  "address": 2748192,
+  "convention": "stdcall",
+  "args": [
+   "psh PrimitiveType",
+   "psh VertexCount",
+   "psh pVertexStreamZeroData",
+   "psh VertexStreamZeroStride"
+  ]
+ },
+ {
+  "lib": "D3D8",
+  "kind": "FUN",
+  "name": "D3DDevice_DrawIndexedVerticesUP",
+  "address": 2748560,
+  "convention": "stdcall",
+  "args": [
+   "psh PrimitiveType",
+   "psh VertexCount",
+   "psh pIndexData",
+   "psh pVertexStreamZeroData",
+   "psh VertexStreamZeroStride"
+  ]
+ },
+ {
+  "lib": "D3D8",
+  "kind": "FUN",
+  "name": "D3DDevice_DrawVertices",
+  "address": 2748880,
+  "convention": "stdcall",
+  "args": [
+   "psh PrimitiveType",
+   "psh StartVertex",
+   "psh VertexCount"
+  ]
+ },
+ {
+  "lib": "D3D8",
+  "kind": "FUN",
+  "name": "D3DDevice_DrawIndexedVertices",
+  "address": 2749040,
+  "convention": "stdcall",
+  "args": [
+   "psh PrimitiveType",
+   "psh VertexCount",
+   "psh pIndexData"
+  ]
+ },
+ {
+  "lib": "D3D8",
+  "kind": "FUN",
+  "name": "D3DDevice_SetVertexData2f",
+  "address": 2749648,
+  "convention": "stdcall",
+  "args": [
+   "psh Register",
+   "psh a",
+   "psh b"
+  ]
+ },
+ {
+  "lib": "D3D8",
+  "kind": "FUN",
+  "name": "D3DDevice_Begin",
+  "address": 2749712,
+  "convention": "stdcall",
+  "args": [
+   "psh PrimitiveType"
+  ]
+ },
+ {
+  "lib": "D3D8",
+  "kind": "FUN",
+  "name": "D3DDevice_End",
+  "address": 2749776,
+  "convention": "stdcall",
+  "args": []
+ },
+ {
+  "lib": "D3D8",
+  "kind": "FUN",
+  "name": "D3DDevice_Swap",
+  "address": 2752640,
+  "convention": "stdcall",
+  "args": [
+   "psh Flags"
+  ]
+ },
+ {
+  "lib": "D3D8",
+  "kind": "FUN",
+  "name": "D3DDevice_SetBackBufferScale",
+  "address": 2752880,
+  "convention": "stdcall",
+  "args": [
+   "psh x",
+   "psh y"
+  ]
+ },
+ {
+  "lib": "D3D8",
+  "kind": "FUN",
+  "name": "D3D_SetPushBufferSize",
+  "address": 2753376,
+  "convention": "stdcall",
+  "args": [
+   "psh PushBufferSize",
+   "psh KickOffSize"
+  ]
+ },
+ {
+  "lib": "D3D8",
+  "kind": "FUN",
+  "name": "Direct3D_CreateDevice",
+  "address": 2753408,
+  "convention": "stdcall",
+  "args": [
+   "psh Adapter",
+   "psh DeviceType",
+   "psh hFocusWindow",
+   "psh BehaviorFlags",
+   "psh pPresentationParameters",
+   "psh ppReturnedDeviceInterface"
+  ]
+ },
+ {
+  "lib": "D3D8",
+  "kind": "FUN",
+  "name": "D3DDevice_SetPixelShaderProgram",
+  "address": 2753600,
+  "convention": "stdcall",
+  "args": [
+   "psh pPSDef"
+  ]
+ },
+ {
+  "lib": "D3D8",
+  "kind": "FUN",
+  "name": "D3DDevice_SetPixelShader",
+  "address": 2753664,
+  "convention": "stdcall",
+  "args": [
+   "psh Handle"
+  ]
+ },
+ {
+  "lib": "D3D8",
+  "kind": "FUN",
+  "name": "D3DDevice_SetPixelShaderConstant",
+  "address": 2754176,
+  "convention": "stdcall",
+  "args": [
+   "psh Register",
+   "psh pConstantData",
+   "psh ConstantCount"
+  ]
+ },
+ {
+  "lib": "D3D8",
+  "kind": "VAR",
+  "name": "D3D_g_DeferredTextureState",
+  "address": 2765680
+ },
+ {
+  "lib": "D3D8",
+  "kind": "VAR",
+  "name": "D3D_g_RenderState",
+  "address": 2766192
+ },
+ {
+  "lib": "D3D8",
+  "kind": "VAR",
+  "name": "D3DRS_FogEnable",
+  "address": 2766560
+ },
+ {
+  "lib": "D3D8",
+  "kind": "VAR",
+  "name": "D3D_g_DeferredRenderState",
+  "address": 2766560
+ },
+ {
+  "lib": "D3D8",
+  "kind": "VAR",
+  "name": "D3DRS_PSTextureModes",
+  "address": 2766736
+ },
+ {
+  "lib": "D3D8",
+  "kind": "VAR",
+  "name": "D3D_g_ComplexRenderState",
+  "address": 2766736
+ },
+ {
+  "lib": "D3D8",
+  "kind": "VAR",
+  "name": "D3DRS_FillMode",
+  "address": 2766748
+ },
+ {
+  "lib": "D3D8",
+  "kind": "VAR",
+  "name": "D3DRS_BackFillMode",
+  "address": 2766752
+ },
+ {
+  "lib": "D3D8",
+  "kind": "VAR",
+  "name": "D3DRS_TwoSidedLighting",
+  "address": 2766756
+ },
+ {
+  "lib": "D3D8",
+  "kind": "VAR",
+  "name": "D3DRS_StencilEnable",
+  "address": 2766768
+ },
+ {
+  "lib": "D3D8",
+  "kind": "VAR",
+  "name": "D3DRS_StencilFail",
+  "address": 2766772
+ },
+ {
+  "lib": "D3D8",
+  "kind": "VAR",
+  "name": "D3DRS_FrontFace",
+  "address": 2766776
+ },
+ {
+  "lib": "D3D8",
+  "kind": "VAR",
+  "name": "D3DRS_CullMode",
+  "address": 2766780
+ },
+ {
+  "lib": "D3D8",
+  "kind": "VAR",
+  "name": "D3DRS_ZBias",
+  "address": 2766788
+ },
+ {
+  "lib": "D3D8",
+  "kind": "VAR",
+  "name": "D3DRS_LogicOp",
+  "address": 2766792
+ },
+ {
+  "lib": "D3D8",
+  "kind": "VAR",
+  "name": "D3DRS_MultiSampleAntiAlias",
+  "address": 2766800
+ },
+ {
+  "lib": "D3D8",
+  "kind": "VAR",
+  "name": "D3DRS_MultiSampleMask",
+  "address": 2766804
+ },
+ {
+  "lib": "D3D8",
+  "kind": "VAR",
+  "name": "D3DRS_MultiSampleMode",
+  "address": 2766808
+ },
+ {
+  "lib": "D3D8",
+  "kind": "VAR",
+  "name": "D3DRS_MultiSampleRenderTargetMode",
+  "address": 2766812
+ },
+ {
+  "lib": "D3D8",
+  "kind": "VAR",
+  "name": "D3DRS_SampleAlpha",
+  "address": 2766824
+ },
+ {
+  "lib": "D3D8",
+  "kind": "VAR",
+  "name": "D3DRS_Dxt1NoiseEnable",
+  "address": 2766828
+ },
+ {
+  "lib": "D3D8",
+  "kind": "VAR",
+  "name": "D3DRS_YuvEnable",
+  "address": 2766832
+ },
+ {
+  "lib": "D3D8",
+  "kind": "VAR",
+  "name": "D3DRS_OcclusionCullEnable",
+  "address": 2766836
+ },
+ {
+  "lib": "D3D8",
+  "kind": "VAR",
+  "name": "D3DRS_StencilCullEnable",
+  "address": 2766840
+ },
+ {
+  "lib": "D3D8",
+  "kind": "VAR",
+  "name": "D3DRS_RopZCmpAlwaysRead",
+  "address": 2766844
+ },
+ {
+  "lib": "D3D8",
+  "kind": "VAR",
+  "name": "D3DRS_RopZRead",
+  "address": 2766848
+ },
+ {
+  "lib": "D3D8",
+  "kind": "VAR",
+  "name": "D3DRS_DoNotCullUncompressed",
+  "address": 2766852
+ },
+ {
+  "lib": "D3D8",
+  "kind": "VAR",
+  "name": "D3D_g_pDevice",
+  "address": 2766856
+ },
+ {
+  "lib": "D3D8",
+  "kind": "VAR",
+  "name": "D3D_g_Stream",
+  "address": 2776272
+ },
+ {
+  "lib": "DSOUND",
+  "kind": "FUN",
+  "name": "DSound_CRefCount_AddRef",
+  "address": 2786764,
+  "convention": "stdcall",
+  "args": [
+   "psh pThis"
+  ]
+ },
+ {
+  "lib": "DSOUND",
+  "kind": "FUN",
+  "name": "DSound_CRefCount_Release",
+  "address": 2786794,
+  "convention": "stdcall",
+  "args": [
+   "psh pThis"
+  ]
+ },
+ {
+  "lib": "DSOUND",
+  "kind": "FUN",
+  "name": "DirectSoundEnterCriticalSection",
+  "address": 2787157,
+  "convention": "stdcall",
+  "args": []
+ },
+ {
+  "lib": "DSOUND",
+  "kind": "FUN",
+  "name": "IDirectSound_Release",
+  "address": 2787297,
+  "convention": "stdcall",
+  "args": [
+   "psh pThis"
+  ]
+ },
+ {
+  "lib": "DSOUND",
+  "kind": "FUN",
+  "name": "IDirectSoundBuffer_Unlock",
+  "address": 2787319,
+  "convention": "stdcall",
+  "args": [
+   "psh pThis",
+   "psh ppvAudioPtr1",
+   "psh pdwAudioBytes1",
+   "psh ppvAudioPtr2",
+   "psh pdwAudioBytes2"
+  ]
+ },
+ {
+  "lib": "DSOUND",
+  "kind": "FUN",
+  "name": "IDirectSoundBuffer_Release",
+  "address": 2787324,
+  "convention": "stdcall",
+  "args": [
+   "psh pThis"
+  ]
+ },
+ {
+  "lib": "DSOUND",
+  "kind": "FUN",
+  "name": "DirectSoundUseLightHRTF",
+  "address": 2787346,
+  "convention": "stdcall",
+  "args": []
+ },
+ {
+  "lib": "DSOUND",
+  "kind": "FUN",
+  "name": "XAudioCalculatePitch",
+  "address": 2787377,
+  "convention": "stdcall",
+  "args": [
+   "psh dwFrequency"
+  ]
+ },
+ {
+  "lib": "DSOUND",
+  "kind": "FUN",
+  "name": "CDirectSound_DownloadEffectsImage",
+  "address": 2787648,
+  "convention": "stdcall",
+  "args": [
+   "psh this",
+   "psh pvImageBuffer",
+   "psh dwImageSize",
+   "psh pImageLoc",
+   "psh ppImageDesc"
+  ]
+ },
+ {
+  "lib": "DSOUND",
+  "kind": "FUN",
+  "name": "CDirectSound_DoWork",
+  "address": 2787748,
+  "convention": "stdcall",
+  "args": []
+ },
+ {
+  "lib": "DSOUND",
+  "kind": "FUN",
+  "name": "CDirectSoundVoiceSettings_SetMixBinVolumes",
+  "address": 2787797,
+  "convention": "thiscall",
+  "args": [
+   "ecx this",
+   "psh pMixBins"
+  ]
+ },
+ {
+  "lib": "DSOUND",
+  "kind": "FUN",
+  "name": "CDirectSoundVoice_SetPitch",
+  "address": 2788021,
+  "convention": "stdcall",
+  "args": [
+   "psh pThis",
+   "psh lPitch"
+  ]
+ },
+ {
+  "lib": "DSOUND",
+  "kind": "FUN",
+  "name": "CDirectSoundVoice_SetVolume",
+  "address": 2788046,
+  "convention": "stdcall",
+  "args": [
+   "psh pThis",
+   "psh lVolume"
+  ]
+ },
+ {
+  "lib": "DSOUND",
+  "kind": "FUN",
+  "name": "CDirectSoundVoice_SetHeadroom",
+  "address": 2788074,
+  "convention": "stdcall",
+  "args": [
+   "psh pThis",
+   "psh dwHeadroom"
+  ]
+ },
+ {
+  "lib": "DSOUND",
+  "kind": "FUN",
+  "name": "CDirectSoundVoice_SetMixBinVolumes_8",
+  "address": 2788109,
+  "convention": "stdcall",
+  "args": [
+   "psh pThis",
+   "psh pMixBins"
+  ]
+ },
+ {
+  "lib": "DSOUND",
+  "kind": "FUN",
+  "name": "CDirectSoundVoice_CommitDeferredSettings",
+  "address": 2788138,
+  "convention": "stdcall",
+  "args": [
+   "psh pThis"
+  ]
+ },
+ {
+  "lib": "DSOUND",
+  "kind": "FUN",
+  "name": "CDirectSoundBuffer_Play",
+  "address": 2788493,
+  "convention": "stdcall",
+  "args": [
+   "psh this",
+   "psh dwReserved1",
+   "psh dwReserved2",
+   "psh dwFlags"
+  ]
+ },
+ {
+  "lib": "DSOUND",
+  "kind": "FUN",
+  "name": "CDirectSoundBuffer_Stop",
+  "address": 2788574,
+  "convention": "stdcall",
+  "args": [
+   "psh this"
+  ]
+ },
+ {
+  "lib": "DSOUND",
+  "kind": "FUN",
+  "name": "CDirectSoundBuffer_StopEx",
+  "address": 2788653,
+  "convention": "stdcall",
+  "args": [
+   "psh this",
+   "psh2 rtTimeStamp",
+   "psh dwFlags"
+  ]
+ },
+ {
+  "lib": "DSOUND",
+  "kind": "FUN",
+  "name": "CDirectSoundBuffer_Pause",
+  "address": 2788742,
+  "convention": "stdcall",
+  "args": [
+   "psh this",
+   "psh dwPause"
+  ]
+ },
+ {
+  "lib": "DSOUND",
+  "kind": "FUN",
+  "name": "CDirectSoundBuffer_GetStatus",
+  "address": 2788823,
+  "convention": "stdcall",
+  "args": [
+   "psh this",
+   "psh pdwStatus"
+  ]
+ },
+ {
+  "lib": "DSOUND",
+  "kind": "FUN",
+  "name": "CDirectSoundBuffer_SetLoopRegion",
+  "address": 2788904,
+  "convention": "stdcall",
+  "args": [
+   "psh this",
+   "psh dwLoopStart",
+   "psh dwLoopLength"
+  ]
+ },
+ {
+  "lib": "DSOUND",
+  "kind": "FUN",
+  "name": "CDirectSoundBuffer_GetCurrentPosition",
+  "address": 2789037,
+  "convention": "stdcall",
+  "args": [
+   "psh this",
+   "psh pdwCurrentPlayCursor",
+   "psh pdwCurrentWriteCursor"
+  ]
+ },
+ {
+  "lib": "DSOUND",
+  "kind": "FUN",
+  "name": "CDirectSoundBuffer_Lock",
+  "address": 2789122,
+  "convention": "stdcall",
+  "args": [
+   "psh this",
+   "psh dwOffset",
+   "psh dwBytes",
+   "psh ppvAudioPtr1",
+   "psh pdwAudioBytes1",
+   "psh ppvAudioPtr2",
+   "psh pdwAudioBytes2",
+   "psh dwFlags"
+  ]
+ },
+ {
+  "lib": "DSOUND",
+  "kind": "FUN",
+  "name": "CDirectSoundBuffer_SetCurrentPosition",
+  "address": 2789348,
+  "convention": "stdcall",
+  "args": [
+   "psh this",
+   "psh dwNewPosition"
+  ]
+ },
+ {
+  "lib": "DSOUND",
+  "kind": "FUN",
+  "name": "CDirectSoundStream_AddRef",
+  "address": 2789491,
+  "convention": "stdcall",
+  "args": [
+   "psh pThis"
+  ]
+ },
+ {
+  "lib": "DSOUND",
+  "kind": "FUN",
+  "name": "CDirectSoundStream_Release",
+  "address": 2789562,
+  "convention": "stdcall",
+  "args": [
+   "psh pThis"
+  ]
+ },
+ {
+  "lib": "DSOUND",
+  "kind": "FUN",
+  "name": "CDirectSoundStream_GetInfo",
+  "address": 2789640,
+  "convention": "stdcall",
+  "args": [
+   "psh pThis",
+   "psh pInfo"
+  ]
+ },
+ {
+  "lib": "DSOUND",
+  "kind": "FUN",
+  "name": "CDirectSoundStream_Discontinuity",
+  "address": 2789743,
+  "convention": "stdcall",
+  "args": [
+   "psh pThis"
+  ]
+ },
+ {
+  "lib": "DSOUND",
+  "kind": "FUN",
+  "name": "CDirectSoundStream_Flush",
+  "address": 2789820,
+  "convention": "stdcall",
+  "args": [
+   "psh pThis"
+  ]
+ },
+ {
+  "lib": "DSOUND",
+  "kind": "FUN",
+  "name": "CDirectSoundStream_GetStatus__r2",
+  "address": 2789895,
+  "convention": "stdcall",
+  "args": [
+   "psh pThis",
+   "psh pdwStatus"
+  ]
+ },
+ {
+  "lib": "DSOUND",
+  "kind": "FUN",
+  "name": "CDirectSoundStream_Process",
+  "address": 2789976,
+  "convention": "stdcall",
+  "args": [
+   "psh pThis",
+   "psh pInputBuffer",
+   "psh pOutputBuffer"
+  ]
+ },
+ {
+  "lib": "DSOUND",
+  "kind": "FUN",
+  "name": "CDirectSoundStream_Pause",
+  "address": 2790095,
+  "convention": "stdcall",
+  "args": [
+   "psh pThis",
+   "psh dwPause"
+  ]
+ },
+ {
+  "lib": "DSOUND",
+  "kind": "FUN",
+  "name": "CDirectSoundStream_FlushEx",
+  "address": 2790176,
+  "convention": "stdcall",
+  "args": [
+   "psh pThis",
+   "psh2 rtTimeStamp",
+   "psh dwFlags"
+  ]
+ },
+ {
+  "lib": "DSOUND",
+  "kind": "FUN",
+  "name": "CDirectSound3DCalculator_GetVoiceData",
+  "address": 2790282,
+  "convention": "stdcall",
+  "args": [
+   "psh pUnknown1",
+   "psh pUnknown2",
+   "psh pUnknown3",
+   "psh pUnknown4",
+   "psh pUnknown5"
+  ]
+ },
+ {
+  "lib": "DSOUND",
+  "kind": "FUN",
+  "name": "CDirectSoundBuffer_SetVolume",
+  "address": 2791094,
+  "convention": "stdcall",
+  "args": [
+   "psh this",
+   "psh lVolume"
+  ]
+ },
+ {
+  "lib": "DSOUND",
+  "kind": "FUN",
+  "name": "CDirectSoundBuffer_SetHeadroom",
+  "address": 2791172,
+  "convention": "stdcall",
+  "args": [
+   "psh this",
+   "psh dwHeadroom"
+  ]
+ },
+ {
+  "lib": "DSOUND",
+  "kind": "FUN",
+  "name": "CDirectSoundBuffer_SetMixBinVolumes_8",
+  "address": 2791250,
+  "convention": "stdcall",
+  "args": [
+   "psh this",
+   "psh pMixBins"
+  ]
+ },
+ {
+  "lib": "DSOUND",
+  "kind": "FUN",
+  "name": "CDirectSoundStream_SetVolume",
+  "address": 2791328,
+  "convention": "stdcall",
+  "args": [
+   "psh pThis",
+   "psh lVolume"
+  ]
+ },
+ {
+  "lib": "DSOUND",
+  "kind": "FUN",
+  "name": "IDirectSound_DownloadEffectsImage",
+  "address": 2791410,
+  "convention": "stdcall",
+  "args": [
+   "psh pThis",
+   "psh pvImageBuffer",
+   "psh dwImageSize",
+   "psh pImageLoc",
+   "psh ppImageDesc"
+  ]
+ },
+ {
+  "lib": "DSOUND",
+  "kind": "FUN",
+  "name": "IDirectSoundBuffer_SetVolume",
+  "address": 2791449,
+  "convention": "stdcall",
+  "args": [
+   "psh pThis",
+   "psh lVolume"
+  ]
+ },
+ {
+  "lib": "DSOUND",
+  "kind": "FUN",
+  "name": "IDirectSoundBuffer_SetHeadroom",
+  "address": 2791477,
+  "convention": "stdcall",
+  "args": [
+   "psh pThis",
+   "psh dwHeadroom"
+  ]
+ },
+ {
+  "lib": "DSOUND",
+  "kind": "FUN",
+  "name": "IDirectSoundBuffer_SetMixBinVolumes_8",
+  "address": 2791505,
+  "convention": "stdcall",
+  "args": [
+   "psh pThis",
+   "psh pMixBins"
+  ]
+ },
+ {
+  "lib": "DSOUND",
+  "kind": "FUN",
+  "name": "IDirectSoundBuffer_Play",
+  "address": 2791533,
+  "convention": "stdcall",
+  "args": [
+   "psh pThis",
+   "psh dwReserved1",
+   "psh dwReserved2",
+   "psh dwFlags"
+  ]
+ },
+ {
+  "lib": "DSOUND",
+  "kind": "FUN",
+  "name": "IDirectSoundBuffer_Stop",
+  "address": 2791569,
+  "convention": "stdcall",
+  "args": [
+   "psh pThis"
+  ]
+ },
+ {
+  "lib": "DSOUND",
+  "kind": "FUN",
+  "name": "IDirectSoundBuffer_StopEx",
+  "address": 2791593,
+  "convention": "stdcall",
+  "args": [
+   "psh pThis",
+   "psh2 rtTimeStamp",
+   "psh dwFlags"
+  ]
+ },
+ {
+  "lib": "DSOUND",
+  "kind": "FUN",
+  "name": "IDirectSoundBuffer_Pause",
+  "address": 2791629,
+  "convention": "stdcall",
+  "args": [
+   "psh pThis",
+   "psh dwPause"
+  ]
+ },
+ {
+  "lib": "DSOUND",
+  "kind": "FUN",
+  "name": "IDirectSoundBuffer_SetLoopRegion",
+  "address": 2791657,
+  "convention": "stdcall",
+  "args": [
+   "psh pThis",
+   "psh dwLoopStart",
+   "psh dwLoopLength"
+  ]
+ },
+ {
+  "lib": "DSOUND",
+  "kind": "FUN",
+  "name": "IDirectSoundBuffer_GetStatus",
+  "address": 2791689,
+  "convention": "stdcall",
+  "args": [
+   "psh pThis",
+   "psh pdwStatus"
+  ]
+ },
+ {
+  "lib": "DSOUND",
+  "kind": "FUN",
+  "name": "IDirectSoundBuffer_GetCurrentPosition",
+  "address": 2791717,
+  "convention": "stdcall",
+  "args": [
+   "psh pThis",
+   "psh pdwCurrentPlayCursor",
+   "psh pdwCurrentWriteCursor"
+  ]
+ },
+ {
+  "lib": "DSOUND",
+  "kind": "FUN",
+  "name": "IDirectSoundBuffer_SetCurrentPosition",
+  "address": 2791749,
+  "convention": "stdcall",
+  "args": [
+   "psh pThis",
+   "psh dwNewPosition"
+  ]
+ },
+ {
+  "lib": "DSOUND",
+  "kind": "FUN",
+  "name": "IDirectSoundBuffer_Lock",
+  "address": 2791777,
+  "convention": "stdcall",
+  "args": [
+   "psh pThis",
+   "psh dwOffset",
+   "psh dwBytes",
+   "psh ppvAudioPtr1",
+   "psh pdwAudioBytes1",
+   "psh ppvAudioPtr2",
+   "psh pdwAudioBytes2",
+   "psh dwFlags"
+  ]
+ },
+ {
+  "lib": "DSOUND",
+  "kind": "FUN",
+  "name": "IDirectSoundStream_SetVolume",
+  "address": 2791825,
+  "convention": "stdcall",
+  "args": [
+   "psh pThis",
+   "psh lVolume"
+  ]
+ },
+ {
+  "lib": "DSOUND",
+  "kind": "FUN",
+  "name": "IDirectSoundStream_Pause",
+  "address": 2791830,
+  "convention": "stdcall",
+  "args": [
+   "psh pThis",
+   "psh dwPause"
+  ]
+ },
+ {
+  "lib": "DSOUND",
+  "kind": "FUN",
+  "name": "IDirectSoundStream_FlushEx",
+  "address": 2791835,
+  "convention": "stdcall",
+  "args": [
+   "psh pThis",
+   "psh2 rtTimeStamp",
+   "psh dwFlags"
+  ]
+ },
+ {
+  "lib": "DSOUND",
+  "kind": "FUN",
+  "name": "DirectSoundDoWork",
+  "address": 2791859,
+  "convention": "stdcall",
+  "args": []
+ },
+ {
+  "lib": "DSOUND",
+  "kind": "FUN",
+  "name": "CDirectSoundVoice_SetFrequency",
+  "address": 2792561,
+  "convention": "stdcall",
+  "args": [
+   "psh pThis",
+   "psh dwFrequency"
+  ]
+ },
+ {
+  "lib": "DSOUND",
+  "kind": "FUN",
+  "name": "CDirectSoundVoice_SetMixBins",
+  "address": 2792597,
+  "convention": "stdcall",
+  "args": [
+   "psh pThis",
+   "psh pMixBins"
+  ]
+ },
+ {
+  "lib": "DSOUND",
+  "kind": "FUN",
+  "name": "CDirectSoundVoice_SetMaxDistance",
+  "address": 2792626,
+  "convention": "stdcall",
+  "args": [
+   "psh pThis",
+   "psh fMaxDistance",
+   "psh dwApply"
+  ]
+ },
+ {
+  "lib": "DSOUND",
+  "kind": "FUN",
+  "name": "CDirectSoundVoice_SetMinDistance",
+  "address": 2792677,
+  "convention": "stdcall",
+  "args": [
+   "psh pThis",
+   "psh fMinDistance",
+   "psh dwApply"
+  ]
+ },
+ {
+  "lib": "DSOUND",
+  "kind": "FUN",
+  "name": "CDirectSoundVoice_SetMode",
+  "address": 2792728,
+  "convention": "stdcall",
+  "args": [
+   "psh pThis",
+   "psh dwMode",
+   "psh dwApply"
+  ]
+ },
+ {
+  "lib": "DSOUND",
+  "kind": "FUN",
+  "name": "CDirectSoundVoice_SetPosition",
+  "address": 2792779,
+  "convention": "stdcall",
+  "args": [
+   "psh pThis",
+   "psh x",
+   "psh y",
+   "psh z",
+   "psh dwApply"
+  ]
+ },
+ {
+  "lib": "DSOUND",
+  "kind": "FUN",
+  "name": "CDirectSoundVoice_SetVelocity",
+  "address": 2792861,
+  "convention": "stdcall",
+  "args": [
+   "psh pThis",
+   "psh x",
+   "psh y",
+   "psh z",
+   "psh dwApply"
+  ]
+ },
+ {
+  "lib": "DSOUND",
+  "kind": "FUN",
+  "name": "CDirectSoundBuffer_SetFrequency",
+  "address": 2793057,
+  "convention": "stdcall",
+  "args": [
+   "psh this",
+   "psh dwFrequency"
+  ]
+ },
+ {
+  "lib": "DSOUND",
+  "kind": "FUN",
+  "name": "CDirectSoundBuffer_SetMixBins",
+  "address": 2793135,
+  "convention": "stdcall",
+  "args": [
+   "psh this",
+   "psh mixBins"
+  ]
+ },
+ {
+  "lib": "DSOUND",
+  "kind": "FUN",
+  "name": "CDirectSoundBuffer_SetMaxDistance",
+  "address": 2793213,
+  "convention": "stdcall",
+  "args": [
+   "psh this",
+   "psh flMaxDistance",
+   "psh dwApply"
+  ]
+ },
+ {
+  "lib": "DSOUND",
+  "kind": "FUN",
+  "name": "CDirectSoundBuffer_SetMinDistance",
+  "address": 2793299,
+  "convention": "stdcall",
+  "args": [
+   "psh this",
+   "psh flMinDistance",
+   "psh dwApply"
+  ]
+ },
+ {
+  "lib": "DSOUND",
+  "kind": "FUN",
+  "name": "CDirectSoundBuffer_SetMode",
+  "address": 2793385,
+  "convention": "stdcall",
+  "args": [
+   "psh this",
+   "psh dwMode",
+   "psh dwApply"
+  ]
+ },
+ {
+  "lib": "DSOUND",
+  "kind": "FUN",
+  "name": "CDirectSoundBuffer_SetPosition",
+  "address": 2793467,
+  "convention": "stdcall",
+  "args": [
+   "psh this",
+   "psh x",
+   "psh y",
+   "psh z",
+   "psh dwApply"
+  ]
+ },
+ {
+  "lib": "DSOUND",
+  "kind": "FUN",
+  "name": "CDirectSoundBuffer_SetVelocity",
+  "address": 2793570,
+  "convention": "stdcall",
+  "args": [
+   "psh this",
+   "psh x",
+   "psh y",
+   "psh z",
+   "psh dwApply"
+  ]
+ },
+ {
+  "lib": "DSOUND",
+  "kind": "FUN",
+  "name": "IDirectSoundBuffer_SetFrequency",
+  "address": 2793673,
+  "convention": "stdcall",
+  "args": [
+   "psh pThis",
+   "psh dwFrequency"
+  ]
+ },
+ {
+  "lib": "DSOUND",
+  "kind": "FUN",
+  "name": "IDirectSoundBuffer_SetMixBins",
+  "address": 2793701,
+  "convention": "stdcall",
+  "args": [
+   "psh pThis",
+   "psh mixBins"
+  ]
+ },
+ {
+  "lib": "DSOUND",
+  "kind": "FUN",
+  "name": "IDirectSoundBuffer_SetMaxDistance",
+  "address": 2793729,
+  "convention": "stdcall",
+  "args": [
+   "psh pThis",
+   "psh flMaxDistance",
+   "psh dwApply"
+  ]
+ },
+ {
+  "lib": "DSOUND",
+  "kind": "FUN",
+  "name": "IDirectSoundBuffer_SetMinDistance",
+  "address": 2793765,
+  "convention": "stdcall",
+  "args": [
+   "psh pThis",
+   "psh flMinDistance",
+   "psh dwApply"
+  ]
+ },
+ {
+  "lib": "DSOUND",
+  "kind": "FUN",
+  "name": "IDirectSoundBuffer_SetMode",
+  "address": 2793801,
+  "convention": "stdcall",
+  "args": [
+   "psh pThis",
+   "psh dwMode",
+   "psh dwApply"
+  ]
+ },
+ {
+  "lib": "DSOUND",
+  "kind": "FUN",
+  "name": "IDirectSoundBuffer_SetPosition",
+  "address": 2793833,
+  "convention": "stdcall",
+  "args": [
+   "psh pThis",
+   "psh x",
+   "psh y",
+   "psh z",
+   "psh dwApply"
+  ]
+ },
+ {
+  "lib": "DSOUND",
+  "kind": "FUN",
+  "name": "IDirectSoundBuffer_SetVelocity",
+  "address": 2793886,
+  "convention": "stdcall",
+  "args": [
+   "psh pThis",
+   "psh x",
+   "psh y",
+   "psh z",
+   "psh dwApply"
+  ]
+ },
+ {
+  "lib": "DSOUND",
+  "kind": "FUN",
+  "name": "CDirectSoundVoice_SetFormat",
+  "address": 2794351,
+  "convention": "stdcall",
+  "args": [
+   "psh pThis",
+   "psh pwfxFormat"
+  ]
+ },
+ {
+  "lib": "DSOUND",
+  "kind": "FUN",
+  "name": "CDirectSoundBufferSettings_SetBufferData",
+  "address": 2794419,
+  "convention": "thiscall",
+  "args": [
+   "ecx this",
+   "psh pvBufferData",
+   "psh dwBufferBytes"
+  ]
+ },
+ {
+  "lib": "DSOUND",
+  "kind": "FUN",
+  "name": "CDirectSoundBuffer_SetBufferData",
+  "address": 2794559,
+  "convention": "stdcall",
+  "args": [
+   "psh this",
+   "psh pvBufferData",
+   "psh dwBufferBytes"
+  ]
+ },
+ {
+  "lib": "DSOUND",
+  "kind": "FUN",
+  "name": "CDirectSoundStream_Constructor",
+  "address": 2794733,
+  "convention": "thiscall",
+  "args": [
+   "ecx this",
+   "psh pdssd"
+  ]
+ },
+ {
+  "lib": "DSOUND",
+  "kind": "FUN",
+  "name": "CDirectSound3DCalculator_Calculate3D",
+  "address": 2794770,
+  "convention": "stdcall",
+  "args": [
+   "psh pUnknown1",
+   "psh pUnknown2"
+  ]
+ },
+ {
+  "lib": "DSOUND",
+  "kind": "FUN",
+  "name": "CDirectSoundBuffer_SetFormat",
+  "address": 2795346,
+  "convention": "stdcall",
+  "args": [
+   "psh this",
+   "psh pwfxFormat"
+  ]
+ },
+ {
+  "lib": "DSOUND",
+  "kind": "FUN",
+  "name": "IDirectSoundBuffer_SetFormat",
+  "address": 2795424,
+  "convention": "stdcall",
+  "args": [
+   "psh pThis",
+   "psh pwfxFormat"
+  ]
+ },
+ {
+  "lib": "DSOUND",
+  "kind": "FUN",
+  "name": "IDirectSoundBuffer_SetBufferData",
+  "address": 2795452,
+  "convention": "stdcall",
+  "args": [
+   "psh pThis",
+   "psh pvBufferData",
+   "psh dwBufferBytes"
+  ]
+ },
+ {
+  "lib": "DSOUND",
+  "kind": "FUN",
+  "name": "CDirectSound_CommitDeferredSettings",
+  "address": 2795655,
+  "convention": "stdcall",
+  "args": [
+   "psh this"
+  ]
+ },
+ {
+  "lib": "DSOUND",
+  "kind": "FUN",
+  "name": "IDirectSound_CommitDeferredSettings",
+  "address": 2796723,
+  "convention": "stdcall",
+  "args": [
+   "psh pThis"
+  ]
+ },
+ {
+  "lib": "DSOUND",
+  "kind": "FUN",
+  "name": "CDirectSound_CreateSoundBuffer",
+  "address": 2796747,
+  "convention": "stdcall",
+  "args": [
+   "psh this",
+   "psh pdsbd",
+   "psh ppBuffer",
+   "psh pUnused4"
+  ]
+ },
+ {
+  "lib": "DSOUND",
+  "kind": "FUN",
+  "name": "CDirectSound_CreateSoundStream",
+  "address": 2796903,
+  "convention": "stdcall",
+  "args": [
+   "psh this",
+   "psh pdssd",
+   "psh ppStream",
+   "psh pUnused4"
+  ]
+ },
+ {
+  "lib": "DSOUND",
+  "kind": "FUN",
+  "name": "CDirectSound_SetDistanceFactor",
+  "address": 2797048,
+  "convention": "stdcall",
+  "args": [
+   "psh this",
+   "psh fDistanceFactor",
+   "psh dwApply"
+  ]
+ },
+ {
+  "lib": "DSOUND",
+  "kind": "FUN",
+  "name": "CDirectSound_SetDopplerFactor",
+  "address": 2797143,
+  "convention": "stdcall",
+  "args": [
+   "psh this",
+   "psh fDopplerFactor",
+   "psh dwApply"
+  ]
+ },
+ {
+  "lib": "DSOUND",
+  "kind": "FUN",
+  "name": "CDirectSound_SetRolloffFactor",
+  "address": 2797238,
+  "convention": "stdcall",
+  "args": [
+   "psh this",
+   "psh fRolloffFactor",
+   "psh dwApply"
+  ]
+ },
+ {
+  "lib": "DSOUND",
+  "kind": "FUN",
+  "name": "CDirectSound_SetOrientation",
+  "address": 2797333,
+  "convention": "stdcall",
+  "args": [
+   "psh this",
+   "psh xFront",
+   "psh yFront",
+   "psh zFront",
+   "psh xTop",
+   "psh yTop",
+   "psh zTop",
+   "psh dwApply"
+  ]
+ },
+ {
+  "lib": "DSOUND",
+  "kind": "FUN",
+  "name": "CDirectSound_SetPosition",
+  "address": 2797474,
+  "convention": "stdcall",
+  "args": [
+   "psh this",
+   "psh x",
+   "psh y",
+   "psh z",
+   "psh dwApply"
+  ]
+ },
+ {
+  "lib": "DSOUND",
+  "kind": "FUN",
+  "name": "CDirectSound_SetVelocity",
+  "address": 2797589,
+  "convention": "stdcall",
+  "args": [
+   "psh this",
+   "psh x",
+   "psh y",
+   "psh z",
+   "psh dwApply"
+  ]
+ },
+ {
+  "lib": "DSOUND",
+  "kind": "FUN",
+  "name": "IDirectSound_CreateSoundBuffer",
+  "address": 2797731,
+  "convention": "stdcall",
+  "args": [
+   "psh pThis",
+   "psh pdsbd",
+   "psh ppBuffer",
+   "psh pUnused4"
+  ]
+ },
+ {
+  "lib": "DSOUND",
+  "kind": "FUN",
+  "name": "IDirectSound_SetDistanceFactor",
+  "address": 2797767,
+  "convention": "stdcall",
+  "args": [
+   "psh pThis",
+   "psh fDistanceFactor",
+   "psh dwApply"
+  ]
+ },
+ {
+  "lib": "DSOUND",
+  "kind": "FUN",
+  "name": "IDirectSound_SetDopplerFactor",
+  "address": 2797803,
+  "convention": "stdcall",
+  "args": [
+   "psh pThis",
+   "psh fDopplerFactor",
+   "psh dwApply"
+  ]
+ },
+ {
+  "lib": "DSOUND",
+  "kind": "FUN",
+  "name": "IDirectSound_SetOrientation",
+  "address": 2797839,
+  "convention": "stdcall",
+  "args": [
+   "psh pThis",
+   "psh xFront",
+   "psh yFront",
+   "psh zFront",
+   "psh xTop",
+   "psh yTop",
+   "psh zTop",
+   "psh dwApply"
+  ]
+ },
+ {
+  "lib": "DSOUND",
+  "kind": "FUN",
+  "name": "IDirectSound_SetPosition",
+  "address": 2797913,
+  "convention": "stdcall",
+  "args": [
+   "psh pThis",
+   "psh x",
+   "psh y",
+   "psh z",
+   "psh dwApply"
+  ]
+ },
+ {
+  "lib": "DSOUND",
+  "kind": "FUN",
+  "name": "IDirectSound_SetRolloffFactor",
+  "address": 2797966,
+  "convention": "stdcall",
+  "args": [
+   "psh pThis",
+   "psh fRolloffFactor",
+   "psh dwApply"
+  ]
+ },
+ {
+  "lib": "DSOUND",
+  "kind": "FUN",
+  "name": "IDirectSound_SetVelocity",
+  "address": 2798002,
+  "convention": "stdcall",
+  "args": [
+   "psh pThis",
+   "psh x",
+   "psh y",
+   "psh z",
+   "psh dwApply"
+  ]
+ },
+ {
+  "lib": "DSOUND",
+  "kind": "FUN",
+  "name": "DirectSoundCreate",
+  "address": 2798477,
+  "convention": "stdcall",
+  "args": [
+   "psh pguidDeviceId",
+   "psh ppDirectSound",
+   "psh pUnused3"
+  ]
+ },
+ {
+  "lib": "DSOUND",
+  "kind": "FUN",
+  "name": "DirectSoundCreateBuffer",
+  "address": 2798548,
+  "convention": "stdcall",
+  "args": [
+   "psh pdsbd",
+   "psh ppBuffer"
+  ]
+ },
+ {
+  "lib": "DSOUND",
+  "kind": "FUN",
+  "name": "DirectSoundCreateStream",
+  "address": 2798635,
+  "convention": "stdcall",
+  "args": [
+   "psh pdssd",
+   "psh ppStream"
+  ]
+ },
+ {
+  "lib": "DSOUND",
+  "kind": "FUN",
+  "name": "DSound_CMemoryManager_PoolAlloc",
+  "address": 2798722,
+  "convention": "stdcall",
+  "args": [
+   "psh PoolTag",
+   "psh Size",
+   "psh ZeroInitialize"
+  ]
+ },
+ {
+  "lib": "DSOUND",
+  "kind": "FUN",
+  "name": "XAudioCreatePcmFormat",
+  "address": 2799076,
+  "convention": "stdcall",
+  "args": [
+   "psh nChannels",
+   "psh nSamplesPerSec",
+   "psh wBitsPerSample",
+   "psh pwfx"
+  ]
+ },
+ {
+  "lib": "DSOUND",
+  "kind": "FUN",
+  "name": "CLightHRTFSource_GetCenterVolume",
+  "address": 2800856,
+  "convention": "stdcall",
+  "args": [
+   "psh unknown1",
+   "psh unknown2",
+   "psh unknown3",
+   "psh unknown4"
+  ]
+ },
+ {
+  "lib": "DSOUND",
+  "kind": "FUN",
+  "name": "CHRTFSource_SetLightHRTF5Channel",
+  "address": 2801083,
+  "convention": "stdcall",
+  "args": []
+ },
+ {
+  "lib": "DSOUND",
+  "kind": "FUN",
+  "name": "CMcpxAPU_ServiceDeferredCommandsLow",
+  "address": 2803840,
+  "convention": "thiscall",
+  "args": [
+   "ecx this"
+  ]
+ },
+ {
+  "lib": "DSOUND",
+  "kind": "FUN",
+  "name": "CMcpxAPU_SetMixBinHeadroom_4",
+  "address": 2804063,
+  "convention": "thiscall",
+  "args": [
+   "ecx this",
+   "psh dwMixBinMask"
+  ]
+ },
+ {
+  "lib": "DSOUND",
+  "kind": "FUN",
+  "name": "CMcpxStream_Stop",
+  "address": 2805881,
+  "convention": "thiscall",
+  "args": [
+   "ecx this",
+   "psh dwFlags"
+  ]
+ },
+ {
+  "lib": "DSOUND",
+  "kind": "FUN",
+  "name": "CMcpxStream_GetStatus",
+  "address": 2805995,
+  "convention": "thiscall",
+  "args": [
+   "ecx this",
+   "psh pdwStatus"
+  ]
+ },
+ {
+  "lib": "DSOUND",
+  "kind": "FUN",
+  "name": "CMcpxStream_Stop_Ex",
+  "address": 2807082,
+  "convention": "thiscall",
+  "args": [
+   "ecx this",
+   "psh2 rtTimeStamp",
+   "psh dwFlags"
+  ]
+ },
+ {
+  "lib": "DSOUND",
+  "kind": "FUN",
+  "name": "CMcpxStream_Discontinuity",
+  "address": 2807400,
+  "convention": "thiscall",
+  "args": [
+   "ecx this"
+  ]
+ },
+ {
+  "lib": "DSOUND",
+  "kind": "FUN",
+  "name": "CMcpxStream_Flush",
+  "address": 2807640,
+  "convention": "thiscall",
+  "args": [
+   "ecx this"
+  ]
+ },
+ {
+  "lib": "DSOUND",
+  "kind": "FUN",
+  "name": "CMcpxStream_Pause",
+  "address": 2808782,
+  "convention": "thiscall",
+  "args": [
+   "ecx this",
+   "psh dwPause"
+  ]
+ },
+ {
+  "lib": "DSOUND",
+  "kind": "FUN",
+  "name": "CMcpxVoiceClient_SetFilter",
+  "address": 2813865,
+  "convention": "thiscall",
+  "args": [
+   "ecx this",
+   "psh pFilterDesc"
+  ]
+ },
+ {
+  "lib": "DSOUND",
+  "kind": "FUN",
+  "name": "CMcpxVoiceClient_SetMixBins",
+  "address": 2814765,
+  "convention": "thiscall",
+  "args": [
+   "ecx this"
+  ]
+ },
+ {
+  "lib": "DSOUND",
+  "kind": "FUN",
+  "name": "CMcpxVoiceClient_SetVolume",
+  "address": 2814958,
+  "convention": "thiscall",
+  "args": [
+   "ecx this"
+  ]
+ },
+ {
+  "lib": "DSOUND",
+  "kind": "FUN",
+  "name": "CMcpxVoiceClient_SetPitch",
+  "address": 2815110,
+  "convention": "thiscall",
+  "args": [
+   "ecx this"
+  ]
+ },
+ {
+  "lib": "DSOUND",
+  "kind": "FUN",
+  "name": "CMcpxVoiceClient_Commit3dSettings_0",
+  "address": 2815804,
+  "convention": "thiscall",
+  "args": [
+   "ecx this"
+  ]
+ },
+ {
+  "lib": "DSOUND",
+  "kind": "FUN",
+  "name": "CMcpxBuffer_Pause",
+  "address": 2817628,
+  "convention": "thiscall",
+  "args": [
+   "ecx this",
+   "psh dwPause"
+  ]
+ },
+ {
+  "lib": "DSOUND",
+  "kind": "FUN",
+  "name": "CMcpxBuffer_GetStatus",
+  "address": 2817743,
+  "convention": "thiscall",
+  "args": [
+   "ecx this",
+   "psh pdwStatus"
+  ]
+ },
+ {
+  "lib": "DSOUND",
+  "kind": "FUN",
+  "name": "CMcpxBuffer_GetCurrentPosition",
+  "address": 2817809,
+  "convention": "thiscall",
+  "args": [
+   "ecx this",
+   "psh pdwCurrentPlayCursor",
+   "psh pdwCurrentWriteCursor"
+  ]
+ },
+ {
+  "lib": "DSOUND",
+  "kind": "FUN",
+  "name": "CMcpxBuffer_Play",
+  "address": 2818843,
+  "convention": "thiscall",
+  "args": [
+   "ecx this",
+   "psh dwFlags"
+  ]
+ },
+ {
+  "lib": "DSOUND",
+  "kind": "FUN",
+  "name": "CMcpxBuffer_Stop",
+  "address": 2819049,
+  "convention": "thiscall",
+  "args": [
+   "ecx this",
+   "psh dwFlags"
+  ]
+ },
+ {
+  "lib": "DSOUND",
+  "kind": "FUN",
+  "name": "CMcpxBuffer_SetCurrentPosition",
+  "address": 2819193,
+  "convention": "thiscall",
+  "args": [
+   "ecx this",
+   "psh dwNewPosition"
+  ]
+ },
+ {
+  "lib": "DSOUND",
+  "kind": "FUN",
+  "name": "CMcpxBuffer_SetBufferData",
+  "address": 2819475,
+  "convention": "thiscall",
+  "args": [
+   "ecx this"
+  ]
+ },
+ {
+  "lib": "DSOUND",
+  "kind": "FUN",
+  "name": "CMcpxBuffer_Stop_Ex",
+  "address": 2819666,
+  "convention": "thiscall",
+  "args": [
+   "ecx this",
+   "psh2 rtTimeStamp",
+   "psh dwFlags"
+  ]
+ },
+ {
+  "lib": "XGRAPHC",
+  "kind": "FUN",
+  "name": "XGSetSurfaceHeader",
+  "address": 3013604,
+  "convention": "stdcall",
+  "args": [
+   "psh Width",
+   "psh Height",
+   "psh Format",
+   "psh pSurface",
+   "psh Data",
+   "psh Pitch"
+  ]
+ },
+ {
+  "lib": "XGRAPHC",
+  "kind": "FUN",
+  "name": "XGSetTextureHeader",
+  "address": 3013669,
+  "convention": "stdcall",
+  "args": [
+   "psh Width",
+   "psh Height",
+   "psh Levels",
+   "psh Usage",
+   "psh Format",
+   "psh Pool",
+   "psh pTexture",
+   "psh Data",
+   "psh Pitch"
+  ]
+ },
+ {
+  "lib": "XGRAPHC",
+  "kind": "FUN",
+  "name": "XGSetVertexBufferHeader",
+  "address": 3013753,
+  "convention": "stdcall",
+  "args": [
+   "psh Length",
+   "psh Usage",
+   "psh FVF",
+   "psh Pool",
+   "psh pBuffer",
+   "psh Data"
+  ]
+ },
+ {
+  "lib": "XGRAPHC",
+  "kind": "FUN",
+  "name": "XGSwizzleRect",
+  "address": 3015881,
+  "convention": "stdcall",
+  "args": [
+   "psh pSource",
+   "psh Pitch",
+   "psh pRect",
+   "psh pDest",
+   "psh Width",
+   "psh Height",
+   "psh pPoint",
+   "psh BytesPerPixel"
+  ]
+ },
+ {
+  "lib": "XAPILIB",
+  "kind": "VAR",
+  "name": "g_DeviceTypeInfoTableBegin",
+  "address": 3017860
+ },
+ {
+  "lib": "XAPILIB",
+  "kind": "VAR",
+  "name": "g_DeviceTypeInfoTableEnd",
+  "address": 3017868
+ },
+ {
+  "lib": "XAPILIB",
+  "kind": "VAR",
+  "name": "g_DeviceType_Gamepad",
+  "address": 3017904
+ },
+ {
+  "lib": "XAPILIB",
+  "kind": "VAR",
+  "name": "g_DeviceType_Gamepad",
+  "address": 3017904
+ },
+ {
+  "lib": "XAPILIB",
+  "kind": "VAR",
+  "name": "g_DeviceType_IRDongle",
+  "address": 3018004
+ },
+ {
+  "lib": "XAPILIB",
+  "kind": "VAR",
+  "name": "g_DeviceType_IRDongle",
+  "address": 3018004
+ },
+ {
+  "lib": "XAPILIB",
+  "kind": "VAR",
+  "name": "g_DeviceType_MU",
+  "address": 3018080
+ },
+ {
+  "lib": "XAPILIB",
+  "kind": "FUN",
+  "name": "MU_Init",
+  "address": 3018300,
+  "convention": "stdcall",
+  "args": [
+   "psh pThis"
+  ]
+ },
+ {
+  "lib": "XAPILIB",
+  "kind": "FUN",
+  "name": "XInitDevices",
+  "address": 3019091,
+  "convention": "stdcall",
+  "args": [
+   "psh dwPreallocTypeCount",
+   "psh PreallocTypes"
+  ]
+ },
+ {
+  "lib": "XAPILIB",
+  "kind": "FUN",
+  "name": "IUsbInit_GetMaxDeviceTypeCount",
+  "address": 3019337,
+  "convention": "thiscall",
+  "args": [
+   "ecx this",
+   "psh DeviceType"
+  ]
+ },
+ {
+  "lib": "XAPILIB",
+  "kind": "FUN",
+  "name": "XInputOpen",
+  "address": 3021810,
+  "convention": "stdcall",
+  "args": [
+   "psh DeviceType",
+   "psh dwPort",
+   "psh dwSlot",
+   "psh pPollingParameters"
+  ]
+ },
+ {
+  "lib": "XAPILIB",
+  "kind": "FUN",
+  "name": "XInputClose",
+  "address": 3021896,
+  "convention": "stdcall",
+  "args": [
+   "psh hDevice"
+  ]
+ },
+ {
+  "lib": "XAPILIB",
+  "kind": "FUN",
+  "name": "XInputGetCapabilities",
+  "address": 3021908,
+  "convention": "stdcall",
+  "args": [
+   "psh hDevice",
+   "psh pCapabilities"
+  ]
+ },
+ {
+  "lib": "XAPILIB",
+  "kind": "FUN",
+  "name": "XInputGetState",
+  "address": 3022380,
+  "convention": "stdcall",
+  "args": [
+   "psh hDevice",
+   "psh pState"
+  ]
+ },
+ {
+  "lib": "XAPILIB",
+  "kind": "FUN",
+  "name": "XInputSetState",
+  "address": 3022495,
+  "convention": "stdcall",
+  "args": [
+   "psh hDevice",
+   "psh pFeedback"
+  ]
+ },
+ {
+  "lib": "XAPILIB",
+  "kind": "FUN",
+  "name": "GetTypeInformation2",
+  "address": 3022546,
+  "convention": "fastcall",
+  "args": [
+   "cl XidType",
+   "edx pTypeIndex"
+  ]
+ },
+ {
+  "lib": "XAPILIB",
+  "kind": "FUN",
+  "name": "GetTypeInformation",
+  "address": 3022601,
+  "convention": "fastcall",
+  "args": [
+   "ecx XppType"
+  ]
+ },
+ {
+  "lib": "XAPILIB",
+  "kind": "FUN",
+  "name": "XGetDevices",
+  "address": 3022683,
+  "convention": "stdcall",
+  "args": [
+   "psh DeviceType"
+  ]
+ },
+ {
+  "lib": "XAPILIB",
+  "kind": "FUN",
+  "name": "XGetDeviceChanges",
+  "address": 3022717,
+  "convention": "stdcall",
+  "args": [
+   "psh DeviceType",
+   "psh pdwInsertions",
+   "psh pdwRemovals"
+  ]
+ },
+ {
+  "lib": "XAPILIB",
+  "kind": "FUN",
+  "name": "XID_fCloseDevice",
+  "address": 3025356,
+  "convention": "thiscall",
+  "args": [
+   "ecx this"
+  ]
+ },
+ {
+  "lib": "XAPILIB",
+  "kind": "VAR",
+  "name": "XapiThreadNotifyRoutineList",
+  "address": 3219852
+ },
+ {
+  "lib": "XAPILIB",
+  "kind": "VAR",
+  "name": "_tls_index",
+  "address": 3799464
+ },
+ {
+  "lib": "XAPILIB",
+  "kind": "VAR",
+  "name": "g_XapiCurrentTopLevelFilter",
+  "address": 4134356
+ }
+]

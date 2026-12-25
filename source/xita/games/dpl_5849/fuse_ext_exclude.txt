@@ -1,0 +1,5 @@
+# C5 flag returners (XBE_FUSE_EXT_EXCL): functions that hand status flags back to their caller. One hex entry a line.
+# decomp/tools/c5_flag_census.py fails a regen on any returner / flag-reading entry this list does not cover.
+# 2026-11-16 (M3): the CRT x87 range checks, cmp eax,7FF00000h; je; ...; ret (ZF to the caller)
+0026FEA5    # its ZF to the je at 0x26E4BF (0x26E490)
+0026FEE8    # its ZF through 0x26CB98 into 0x26CBB5's entry je

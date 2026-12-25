@@ -1,0 +1,16 @@
+# Never in this repository: game files, the translated game, builds
+*.xbe
+*.img
+*.L0*
+*.iso
+*.xiso
+*.bin
+*.elf
+*.velf
+*.self
+*.vpk
+*.suprx
+*.skprx
+*.gxp
+*.log
+build/

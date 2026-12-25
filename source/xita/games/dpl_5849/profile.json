@@ -1,0 +1,3013 @@
+{
+  "schema_version": 1,
+  "id": "dpl_5849",
+  "name": "Driver: Parallel Lines (Xbox retail, XDK 5849)",
+  "binary": {
+    "sha256": "1eb2e9c8d6d39e2ce749f560123bae30e818756aac0b6abdbd9e63e34100966e",
+    "title_id": "0x4947007F",
+    "base_address": "0x00010000",
+    "entry_point": "0x002426C9",
+    "size_of_image": "0x003F60E0"
+  },
+  "adapter": null,
+  "symbols_sha256": "8294df745e84c8c50aa8e8980c24fd708e89c880d8f8718812290428c78c1a91",
+  "roots": [
+    "0x000F0410",
+    "0x000F0B70",
+    "0x000F0E80",
+    "0x000F1230",
+    "0x000F2950",
+    "0x000F3E60",
+    "0x00157170",
+    "0x001D7500",
+    "0x0004A050",
+    "0x0004A950",
+    "0x0004D160",
+    "0x0005DDE0",
+    "0x00096050",
+    "0x000962B0",
+    "0x0019B5C0",
+    "0x00229020",
+    "0x00012CB0",
+    "0x000178C0",
+    "0x0001B5B0",
+    "0x00023D10",
+    "0x00028E40",
+    "0x00034020",
+    "0x00038C40",
+    "0x0003B790",
+    "0x00195060",
+    "0x001DB0E0",
+    "0x002279C0",
+    "0x00039A90",
+    "0x00054DC0",
+    "0x0005FCF0",
+    "0x000D4DF0",
+    "0x000D4F40",
+    "0x000F94C0",
+    "0x000FAE40",
+    "0x0010A7E4",
+    "0x0010A850",
+    "0x0010CDC0",
+    "0x0010E110",
+    "0x00132CA0",
+    "0x001387A0",
+    "0x001D7380",
+    "0x001DA0F0",
+    "0x00209390",
+    "0x00209750",
+    "0x0020CD50",
+    "0x0020CEC0",
+    "0x0020CF70",
+    "0x0020D1E0",
+    "0x0020D720",
+    "0x00242655",
+    "0x002653E0",
+    "0x00292EB0",
+    "0x00299A60",
+    "0x0029A530",
+    "0x0029A970",
+    "0x002D1500",
+    "0x002E0E3C",
+    "0x002E1843",
+    "0x002E255C",
+    "0x002E2FB0",
+    "0x0004DD40",
+    "0x000811E0",
+    "0x0009C0E0",
+    "0x0012F390",
+    "0x00134450",
+    "0x00151DC0",
+    "0x0018B8B0",
+    "0x00196EB0",
+    "0x0019BBD0",
+    "0x001AA2D0",
+    "0x0022AF40",
+    "0x0024C1C0",
+    "0x0024C1E0",
+    "0x0024C330",
+    "0x002A0350",
+    "0x00014550",
+    "0x00053CE0",
+    "0x0007BD50",
+    "0x0008FE00",
+    "0x000938F0",
+    "0x00093DC0",
+    "0x0009A460",
+    "0x000C03D0",
+    "0x000E4760",
+    "0x00133910",
+    "0x001343D0",
+    "0x00138F90",
+    "0x0014CA10",
+    "0x0014D860",
+    "0x00151B20",
+    "0x00188820",
+    "0x00188990",
+    "0x0018AA00",
+    "0x0018AD20",
+    "0x0018B3B0",
+    "0x00196780",
+    "0x0019C9C0",
+    "0x001A4140",
+    "0x001A8600",
+    "0x001AB160",
+    "0x001B50D0",
+    "0x001B7E00",
+    "0x001B9AE0",
+    "0x001DD8F0",
+    "0x0020BBC0",
+    "0x00228F70",
+    "0x0022B850",
+    "0x0024C390",
+    "0x0024D02F",
+    "0x0024CB20",
+    "0x0026CD43",
+    "0x00257CE4",
+    "0x00011050",
+    "0x00011180",
+    "0x00011490",
+    "0x00015E20",
+    "0x0003FAB0",
+    "0x0003FAC0",
+    "0x0003FAD0",
+    "0x0003FAE0",
+    "0x0003FAF0",
+    "0x0003FB00",
+    "0x0003FB10",
+    "0x0003FB20",
+    "0x0003FB50",
+    "0x0003FB80",
+    "0x0003FBB0",
+    "0x000402C0",
+    "0x000402F0",
+    "0x00040330",
+    "0x000403E0",
+    "0x00040400",
+    "0x00040420",
+    "0x00042750",
+    "0x00044750",
+    "0x00044760",
+    "0x00044910",
+    "0x00044930",
+    "0x00049360",
+    "0x00049460",
+    "0x00049F90",
+    "0x0004A360",
+    "0x0004A4C0",
+    "0x0004A870",
+    "0x0004ACC0",
+    "0x0004C0E0",
+    "0x0004C760",
+    "0x0004DFF0",
+    "0x00051370",
+    "0x000549C0",
+    "0x000549D0",
+    "0x00054BC0",
+    "0x00054EE0",
+    "0x0005DDA0",
+    "0x00069CC0",
+    "0x0007B660",
+    "0x00084960",
+    "0x00086040",
+    "0x00087160",
+    "0x00087370",
+    "0x000881E0",
+    "0x00088220",
+    "0x00088A70",
+    "0x00088D20",
+    "0x00089000",
+    "0x00089CC0",
+    "0x0008A110",
+    "0x0008A770",
+    "0x0008A830",
+    "0x0008A890",
+    "0x0008C990",
+    "0x0008CCD0",
+    "0x0008CFA0",
+    "0x0008DF70",
+    "0x0008EBE0",
+    "0x0008FD10",
+    "0x00095B00",
+    "0x000AB8E0",
+    "0x000BCD70",
+    "0x000BCD80",
+    "0x001379E0",
+    "0x00140360",
+    "0x001444E0",
+    "0x0014CAB0",
+    "0x0014CBD0",
+    "0x00151830",
+    "0x00181160",
+    "0x00181D60",
+    "0x00186DA0",
+    "0x001B1D70",
+    "0x001B4050",
+    "0x001C6420",
+    "0x001C6430",
+    "0x001DB630",
+    "0x001E1970",
+    "0x001E81F0",
+    "0x00227E90",
+    "0x0022AFA0",
+    "0x0022CE90",
+    "0x0023B4E0",
+    "0x0023F99F",
+    "0x00247D10",
+    "0x0024F440",
+    "0x0024F740",
+    "0x002508D0",
+    "0x00257EA0",
+    "0x00257F27",
+    "0x00258035",
+    "0x00258158",
+    "0x0025818A",
+    "0x0025825F",
+    "0x0025837A",
+    "0x002583A3",
+    "0x002583FD",
+    "0x002584CC",
+    "0x002584EA",
+    "0x002585B5",
+    "0x002585DE",
+    "0x00258674",
+    "0x00258705",
+    "0x00258723",
+    "0x002588D0",
+    "0x00258920",
+    "0x00260060",
+    "0x00263970",
+    "0x0026CAFC",
+    "0x0024AFBC",
+    "0x00258CC6",
+    "0x00258E01",
+    "0x00260951",
+    "0x00017EB0",
+    "0x000553D0",
+    "0x001887B0",
+    "0x001887D0",
+    "0x00189330",
+    "0x001899F0",
+    "0x00189A50",
+    "0x0018A1C0",
+    "0x0018A830",
+    "0x0024A854",
+    "0x0024D0AF",
+    "0x00257760",
+    "0x0025A8E0",
+    "0x0025AA10",
+    "0x0025AFD0",
+    "0x0025B510",
+    "0x0025BCF0",
+    "0x0025BE80",
+    "0x0025BFB0",
+    "0x0025CC50",
+    "0x0025CCD0",
+    "0x0025CDF0",
+    "0x0025CE40",
+    "0x0025CE70",
+    "0x0025E080",
+    "0x0025E200",
+    "0x0025E670",
+    "0x0025F400",
+    "0x002608AB",
+    "0x00269EE0",
+    "0x00075B70",
+    "0x0025BAA0",
+    "0x000BEB00",
+    "0x0024F720",
+    "0x0024FF70",
+    "0x002623E0",
+    "0x00276CF1",
+    "0x00276D6C",
+    "0x00276F40",
+    "0x0027702B",
+    "0x0026CA27",
+    "0x00011020",
+    "0x00011320",
+    "0x00011480",
+    "0x000119C0",
+    "0x00011EB0",
+    "0x00015710",
+    "0x00017BF0",
+    "0x0003F4E0",
+    "0x0003F5C0",
+    "0x0003F6A0",
+    "0x0003F910",
+    "0x0003FB90",
+    "0x0003FBA0",
+    "0x0003FC10",
+    "0x000403C0",
+    "0x00040440",
+    "0x00040470",
+    "0x000404A0",
+    "0x000404E0",
+    "0x00040510",
+    "0x000405D0",
+    "0x00040920",
+    "0x00042080",
+    "0x000420A0",
+    "0x000423A0",
+    "0x000423C0",
+    "0x000423D0",
+    "0x000424B0",
+    "0x000425E0",
+    "0x00042610",
+    "0x00042620",
+    "0x00042630",
+    "0x00042640",
+    "0x00042660",
+    "0x00042670",
+    "0x00042690",
+    "0x000426A0",
+    "0x000426B0",
+    "0x000426D0",
+    "0x000426E0",
+    "0x000426F0",
+    "0x00042700",
+    "0x00042710",
+    "0x00042720",
+    "0x00042730",
+    "0x00042740",
+    "0x00042760",
+    "0x00042770",
+    "0x00042780",
+    "0x00042790",
+    "0x000427A0",
+    "0x000427D0",
+    "0x000430A0",
+    "0x000431B0",
+    "0x00043380",
+    "0x00043BA0",
+    "0x00043CC0",
+    "0x00043D20",
+    "0x00043D50",
+    "0x00043E10",
+    "0x000441C0",
+    "0x00044210",
+    "0x00044580",
+    "0x000448B0",
+    "0x000448D0",
+    "0x000448F0",
+    "0x00049980",
+    "0x00049CA0",
+    "0x00049D20",
+    "0x0007AAC0",
+    "0x0007AB10",
+    "0x00084610",
+    "0x000885B0",
+    "0x0008AA40",
+    "0x0008AF90",
+    "0x0008B140",
+    "0x0008C270",
+    "0x00092A10",
+    "0x00092AE0",
+    "0x00092B40",
+    "0x00092D10",
+    "0x00092D80",
+    "0x000932F0",
+    "0x000933D0",
+    "0x000B69D0",
+    "0x00140740",
+    "0x00142100",
+    "0x001445F0",
+    "0x001470D0",
+    "0x001479E0",
+    "0x00148650",
+    "0x00150690",
+    "0x001660C0",
+    "0x00167570",
+    "0x0016C1B0",
+    "0x0016DB40",
+    "0x00180FB0",
+    "0x001878A0",
+    "0x001879C0",
+    "0x0018BDE0",
+    "0x00193E10",
+    "0x0022DE10",
+    "0x00232B30",
+    "0x00232F10",
+    "0x002330E0",
+    "0x00233220",
+    "0x002332D0",
+    "0x00233CE0",
+    "0x00233D00",
+    "0x00233D10",
+    "0x00233D90",
+    "0x00233FA0",
+    "0x00234110",
+    "0x00234120",
+    "0x00234F90",
+    "0x002354E0",
+    "0x00235500",
+    "0x00235C10",
+    "0x00237E10",
+    "0x00237E20",
+    "0x00237E30",
+    "0x00237EC0",
+    "0x00237EF0",
+    "0x00237F20",
+    "0x00237F40",
+    "0x00237F60",
+    "0x00237FA0",
+    "0x00238B00",
+    "0x00238B40",
+    "0x00238B80",
+    "0x00239770",
+    "0x00239780",
+    "0x0023B790",
+    "0x000153F0",
+    "0x0024F6D0",
+    "0x0024FC10",
+    "0x00255E6F",
+    "0x0025B5B0",
+    "0x0025BAF0",
+    "0x0025CB30",
+    "0x0025D740",
+    "0x00262000",
+    "0x00276EF5",
+    "0x00012070",
+    "0x00014540",
+    "0x000F7DB0",
+    "0x001A8AF0",
+    "0x00011F10",
+    "0x000156A0",
+    "0x00015780",
+    "0x00015890",
+    "0x00015CD0",
+    "0x000A75F0",
+    "0x0020DE20",
+    "0x00211320",
+    "0x00211440",
+    "0x00214050",
+    "0x00218630",
+    "0x0021F690",
+    "0x00221150",
+    "0x002212B0",
+    "0x00228FD0",
+    "0x00230D40",
+    "0x00257502",
+    "0x00264900",
+    "0x00264D50",
+    "0x0024F430",
+    "0x0026D27A",
+    "0x00257780",
+    "0x0003F980",
+    "0x0024A8FF",
+    "0x002546B0",
+    "0x000232F0",
+    "0x00234040",
+    "0x002352C0",
+    "0x00235440",
+    "0x00235520",
+    "0x00235740",
+    "0x00237540",
+    "0x00238200",
+    "0x00238270",
+    "0x002382E0",
+    "0x002383C0",
+    "0x00238430",
+    "0x002396D0",
+    "0x00239D40",
+    "0x0023A500",
+    "0x0023A5B0",
+    "0x0026CB98",
+    "0x0024A965",
+    "0x002559B2",
+    "0x002579F5",
+    "0x00257A63",
+    "0x002A0340",
+    "0x00011F70",
+    "0x00137A10",
+    "0x00137AD0",
+    "0x0024A99A",
+    "0x00252D10",
+    "0x00255C74",
+    "0x0025B340",
+    "0x0025BF50",
+    "0x0026FCA7",
+    "0x00271726",
+    "0x0026D284",
+    "0x0026FD44",
+    "0x0026FD7D",
+    "0x0026FD7F",
+    "0x0026FDA7",
+    "0x0026FDE6",
+    "0x000113E0",
+    "0x000116A0",
+    "0x00011E60",
+    "0x00014710",
+    "0x00015370",
+    "0x000153C0",
+    "0x00015410",
+    "0x000156B0",
+    "0x00015800",
+    "0x000158B0",
+    "0x00015DA0",
+    "0x00015E00",
+    "0x001DB120",
+    "0x001FA090",
+    "0x00200A70",
+    "0x00200B70",
+    "0x00200ED0",
+    "0x00200F30",
+    "0x002015E0",
+    "0x00201690",
+    "0x00201B30",
+    "0x00207A40",
+    "0x00207DE0",
+    "0x002082F0",
+    "0x0022C850",
+    "0x0022D100",
+    "0x0023A600",
+    "0x00151C20",
+    "0x00229C20",
+    "0x0026D420",
+    "0x0004A610",
+    "0x0004A630",
+    "0x00088270",
+    "0x0003F470",
+    "0x001E6590",
+    "0x0025A7F0",
+    "0x0018BF50",
+    "0x0018BFA0",
+    "0x0020E2F0",
+    "0x00255560",
+    "0x0025A980",
+    "0x0001EFC0",
+    "0x00025EC0",
+    "0x0003D6E0",
+    "0x0003D880",
+    "0x00252CF0",
+    "0x00252D30",
+    "0x00254730",
+    "0x00263A30",
+    "0x00264EC0",
+    "0x0024A0C0",
+    "0x0024A1A0",
+    "0x0024A90B",
+    "0x0024A927",
+    "0x0025AFA0",
+    "0x00262110",
+    "0x00014C00",
+    "0x00015970",
+    "0x000159E0",
+    "0x00095B60",
+    "0x0011D170",
+    "0x0011D1D0",
+    "0x0011D200",
+    "0x0011D230",
+    "0x0011D290",
+    "0x0011D2E0",
+    "0x0011D3C0",
+    "0x0011D420",
+    "0x0011D440",
+    "0x0011D480",
+    "0x00123620",
+    "0x00123E70",
+    "0x00123F20",
+    "0x00124120",
+    "0x00127B00",
+    "0x00127B30",
+    "0x00127FE0",
+    "0x00128080",
+    "0x0012B8F0",
+    "0x0012B910",
+    "0x0012BAC0",
+    "0x0012E5B0",
+    "0x0012E600",
+    "0x0012ED00",
+    "0x0012EDF0",
+    "0x0012EE90",
+    "0x0012F160",
+    "0x001F9E10",
+    "0x001FA490",
+    "0x001FCA80",
+    "0x001FE360",
+    "0x00207A20",
+    "0x00208110",
+    "0x0022D200",
+    "0x00116020",
+    "0x002109F0",
+    "0x0013FC00",
+    "0x00140030",
+    "0x00141340",
+    "0x00142080",
+    "0x00144FF0",
+    "0x0014A260",
+    "0x001667B0",
+    "0x0009E740",
+    "0x0011B670",
+    "0x0014CD30",
+    "0x00151A90",
+    "0x00153230",
+    "0x001537C0",
+    "0x00154060",
+    "0x00154C30",
+    "0x0018AEE0",
+    "0x001CCA50",
+    "0x001DC640",
+    "0x001DC650",
+    "0x001DCC10",
+    "0x0003F440",
+    "0x0011D1A0",
+    "0x0011D3E0",
+    "0x0020F9F0",
+    "0x00210660",
+    "0x00212E60",
+    "0x0022D0E0",
+    "0x00134390",
+    "0x001347E0",
+    "0x000A7C10",
+    "0x000B2730",
+    "0x00118DA0",
+    "0x00119270",
+    "0x0011AD40",
+    "0x001212A0",
+    "0x00122450",
+    "0x00122900",
+    "0x00123E20",
+    "0x00126500",
+    "0x00127B50",
+    "0x0012A000",
+    "0x0012BA80",
+    "0x0012DAC0",
+    "0x001E13C0",
+    "0x001A1C50",
+    "0x001A1E90",
+    "0x001A3150",
+    "0x001A3390",
+    "0x001A3570",
+    "0x001A3AF0",
+    "0x000B7A10",
+    "0x000B8EF0",
+    "0x000BF1E0",
+    "0x000F8180",
+    "0x0011B700",
+    "0x001C6C10",
+    "0x001CA110",
+    "0x00260E0D",
+    "0x0022D260",
+    "0x0022D270",
+    "0x0001A590",
+    "0x00033F30",
+    "0x00034300",
+    "0x00277231",
+    "0x001DE5B0",
+    "0x001DE910",
+    "0x001DEAD0",
+    "0x001DEB10",
+    "0x001DF090",
+    "0x001DF160",
+    "0x00242492",
+    "0x00242532",
+    "0x0004CF80",
+    "0x00050B40",
+    "0x00050DF0",
+    "0x00050FE0",
+    "0x00094A00",
+    "0x00094E50",
+    "0x000951E0",
+    "0x00151950",
+    "0x00194C20",
+    "0x00235280",
+    "0x0024CEA0",
+    "0x0024CF00",
+    "0x002636C0",
+    "0x0026C7A0",
+    "0x000115C0",
+    "0x00019D40",
+    "0x0001AA00",
+    "0x0001C160",
+    "0x0001CF20",
+    "0x0001D0E0",
+    "0x0002C050",
+    "0x0002C400",
+    "0x000319F0",
+    "0x001CBEC0",
+    "0x00247B50",
+    "0x002503C0",
+    "0x002503F0",
+    "0x000A7C60",
+    "0x0011A1C0",
+    "0x0011B610",
+    "0x00153DC0",
+    "0x00183920",
+    "0x001A0390",
+    "0x002279E0",
+    "0x00228F90",
+    "0x0022CDE0",
+    "0x00230F00",
+    "0x00230FD0",
+    "0x00231050",
+    "0x00231200",
+    "0x00231290",
+    "0x00231320",
+    "0x00231760",
+    "0x00231D10",
+    "0x00013880",
+    "0x000998F0",
+    "0x00156180",
+    "0x00156310",
+    "0x00181230",
+    "0x00181420",
+    "0x001815D0",
+    "0x00181CA0",
+    "0x00181EE0",
+    "0x0018C9E0",
+    "0x001CF630",
+    "0x001CFD40",
+    "0x000117C0",
+    "0x0001CEE0",
+    "0x00032060",
+    "0x00093D20",
+    "0x000943B0",
+    "0x00094E30",
+    "0x000950F0",
+    "0x000BCE00",
+    "0x000BDCF0",
+    "0x000BEAA0",
+    "0x000F8050",
+    "0x000F80B0",
+    "0x000F89E0",
+    "0x000F9300",
+    "0x00134280",
+    "0x00199D80",
+    "0x001C65D0",
+    "0x001CA920",
+    "0x001CA9B0",
+    "0x0011B630",
+    "0x0011B750",
+    "0x001A0B30",
+    "0x001A1660",
+    "0x001A23E0",
+    "0x001A24B0",
+    "0x001A8700",
+    "0x00095730",
+    "0x00095750",
+    "0x00095770",
+    "0x00095790",
+    "0x000957B0",
+    "0x000957D0",
+    "0x000957F0",
+    "0x00095810",
+    "0x00012D20",
+    "0x000156D0",
+    "0x00018AF0",
+    "0x0001AF90",
+    "0x001BD5B0",
+    "0x001BD840",
+    "0x001BD9B0",
+    "0x001BF220",
+    "0x001BF670",
+    "0x001C37D0",
+    "0x001C38E0",
+    "0x001C4AA0",
+    "0x001C4AD0",
+    "0x001C4B40",
+    "0x001C4E30",
+    "0x001C4EC0",
+    "0x001C99D0",
+    "0x0001CDB0",
+    "0x0001CFF0",
+    "0x001E6930",
+    "0x0022CED0",
+    "0x00028F50",
+    "0x0013E5B0",
+    "0x0013E6C0",
+    "0x0013F7A0",
+    "0x00140080",
+    "0x001400C0",
+    "0x001402F0",
+    "0x00140310",
+    "0x00140370",
+    "0x00141CA0",
+    "0x001423E0",
+    "0x001439F0",
+    "0x00143D70",
+    "0x00157B50",
+    "0x00157B90",
+    "0x00157FB0",
+    "0x00158280",
+    "0x001592D0",
+    "0x00159400",
+    "0x00159490",
+    "0x00159510",
+    "0x00159D80",
+    "0x0015A210",
+    "0x0015A4F0",
+    "0x0015ACC0",
+    "0x0015AE90",
+    "0x0015B270",
+    "0x0015B480",
+    "0x0015B6A0",
+    "0x0015B740",
+    "0x0015B800",
+    "0x00162280",
+    "0x00163C20",
+    "0x00164130",
+    "0x001644F0",
+    "0x001647C0",
+    "0x00164A40",
+    "0x00165320",
+    "0x00166AF0",
+    "0x00167130",
+    "0x00181170",
+    "0x001DC4D0",
+    "0x001DC4F0",
+    "0x001DC950",
+    "0x001DC990",
+    "0x001DCA30",
+    "0x001DCA90",
+    "0x001DCAF0",
+    "0x001DCB90",
+    "0x001DCBB0",
+    "0x001DCBD0",
+    "0x001DCE50",
+    "0x001DD120",
+    "0x00247010",
+    "0x00036AB0",
+    "0x00043C10",
+    "0x000BB0F0",
+    "0x000BB100",
+    "0x001EBF00",
+    "0x001FA5C0",
+    "0x001FA770",
+    "0x00200B20",
+    "0x0022CFC0",
+    "0x0022D070",
+    "0x000B75A0",
+    "0x000B9390",
+    "0x000B9580",
+    "0x000B9B60",
+    "0x000BC020",
+    "0x000BE4D0",
+    "0x000BE620",
+    "0x000C1580",
+    "0x000114C0",
+    "0x00017C60",
+    "0x001874C0",
+    "0x001BED20",
+    "0x001C6510",
+    "0x001C6580",
+    "0x001C67E0",
+    "0x001C8FC0",
+    "0x0003F630",
+    "0x000A69E0",
+    "0x000A7150",
+    "0x000C4440",
+    "0x000D9250",
+    "0x000EF7D0",
+    "0x000FBA60",
+    "0x000D0890",
+    "0x000D0EB0",
+    "0x000E9D00",
+    "0x001B2C80",
+    "0x001B2CB0",
+    "0x00227EF0",
+    "0x0022C700",
+    "0x001206D0",
+    "0x0026CEC5",
+    "0x0011D0D0",
+    "0x00120530",
+    "0x00121F50",
+    "0x00122840",
+    "0x00123020",
+    "0x001233C0",
+    "0x001236F0",
+    "0x00124160",
+    "0x00126A90",
+    "0x00127610",
+    "0x00127850",
+    "0x00127DB0",
+    "0x00129B90",
+    "0x0012D060",
+    "0x0012D710",
+    "0x0012D950",
+    "0x0012E800",
+    "0x00181C60",
+    "0x001E4EF0",
+    "0x001E5080",
+    "0x00049B70",
+    "0x0008F140",
+    "0x0018BD10",
+    "0x0018C350",
+    "0x0026C360",
+    "0x0026C570",
+    "0x0024EC50",
+    "0x0024F780",
+    "0x0025B180",
+    "0x0025C4C0",
+    "0x00263570",
+    "0x002635E0",
+    "0x002636A0",
+    "0x002636D0",
+    "0x0026A060",
+    "0x0026A8D0",
+    "0x00093D40",
+    "0x00093EB0",
+    "0x0009C410",
+    "0x001E6680",
+    "0x0023F420",
+    "0x00093900",
+    "0x00094E70",
+    "0x0012F200",
+    "0x001E04A0",
+    "0x001E0700",
+    "0x00011460",
+    "0x00095760",
+    "0x000957C0",
+    "0x000957E0",
+    "0x00095800",
+    "0x000A7C20",
+    "0x000F7990",
+    "0x0011A1E0",
+    "0x001E1300",
+    "0x001EBBC0",
+    "0x0020D0C0",
+    "0x0020D600",
+    "0x0020D6A0",
+    "0x0020D6C0",
+    "0x0020D990",
+    "0x0020E0F0",
+    "0x0020E280",
+    "0x0020EFE0",
+    "0x0020F030",
+    "0x00211870",
+    "0x002119A0",
+    "0x00218FF0",
+    "0x00219800",
+    "0x00219C10",
+    "0x002279D0",
+    "0x0022CDD0",
+    "0x0022CF40",
+    "0x0022D020",
+    "0x0022D1A0",
+    "0x0022D1B0",
+    "0x0022D590",
+    "0x00230F20",
+    "0x00230F90",
+    "0x00230FE0",
+    "0x00231000",
+    "0x0023FBD3",
+    "0x00241E06",
+    "0x00241E34",
+    "0x00094AC0",
+    "0x00195850",
+    "0x00196140",
+    "0x001978F0",
+    "0x00198EE0",
+    "0x0019EAC0",
+    "0x000126B0",
+    "0x00012B40",
+    "0x00014730",
+    "0x00014740",
+    "0x00015D70",
+    "0x0003F8C0",
+    "0x0004A020",
+    "0x001CAEF0",
+    "0x001EC2F0",
+    "0x001EC460",
+    "0x001ED880",
+    "0x0022D000",
+    "0x001DF780",
+    "0x0001A990",
+    "0x00080080",
+    "0x000C6BA0",
+    "0x000C6C10",
+    "0x001898F0",
+    "0x00189DD0",
+    "0x0018A630",
+    "0x0018A960",
+    "0x0018A980",
+    "0x0018AC90",
+    "0x0018AF90",
+    "0x0018B010",
+    "0x001960E0",
+    "0x00196740",
+    "0x001D60C0",
+    "0x001C5480",
+    "0x001D7030",
+    "0x001D6780",
+    "0x001D7070",
+    "0x001D7060",
+    "0x001D70C0",
+    "0x001D5E50",
+    "0x001D5EB0",
+    "0x001D5680",
+    "0x001D7310",
+    "0x001D5CB0",
+    "0x001D5970",
+    "0x001D5670",
+    "0x0026CB71",
+    "0x000D6710",
+    "0x000BC820",
+    "0x000C0170",
+    "0x0010C010",
+    "0x0010D1A0",
+    "0x0010D240",
+    "0x00132280",
+    "0x00132DA0",
+    "0x00132E10",
+    "0x00132EB0",
+    "0x0013A300",
+    "0x0019B280",
+    "0x0019C480",
+    "0x0019C590",
+    "0x0019C620",
+    "0x0019D260",
+    "0x0019DC10",
+    "0x0019DC50",
+    "0x0019E310",
+    "0x0019E350",
+    "0x0019EB30",
+    "0x0019F3E0",
+    "0x0019FA30",
+    "0x001A0120",
+    "0x001B50F0",
+    "0x001BD590",
+    "0x0001B970",
+    "0x001A0F30",
+    "0x000343A0",
+    "0x00023260",
+    "0x00023A70",
+    "0x000399A0",
+    "0x00039A10",
+    "0x0003B2A0",
+    "0x0003F140",
+    "0x0026E89B",
+    "0x00014B50",
+    "0x00014C60",
+    "0x00015080",
+    "0x00049F20",
+    "0x0004A2B0",
+    "0x001EBEA0",
+    "0x001EBEC0",
+    "0x001EC410",
+    "0x001ED220",
+    "0x001ED2F0",
+    "0x001ED380",
+    "0x001ED900",
+    "0x001F6030",
+    "0x00200B00",
+    "0x00200CE0",
+    "0x00207AA0",
+    "0x00207B40",
+    "0x00207BA0",
+    "0x00207C30",
+    "0x00208160",
+    "0x00059A20",
+    "0x0005E530",
+    "0x000669F0",
+    "0x00066DD0",
+    "0x000BB350",
+    "0x0023F7D0",
+    "0x0002BEA0",
+    "0x0006BA20",
+    "0x0006BB70",
+    "0x0006BEB0",
+    "0x0006DC30",
+    "0x0006ED30",
+    "0x00070200",
+    "0x00074F10",
+    "0x00077720",
+    "0x000777E0",
+    "0x00077D60",
+    "0x00078BC0",
+    "0x00079250",
+    "0x0010E1B0",
+    "0x002391F0",
+    "0x0023B410",
+    "0x000986E0",
+    "0x00098880",
+    "0x0007FEE0",
+    "0x000664A0",
+    "0x000664F0",
+    "0x00066570",
+    "0x00067860",
+    "0x00067880",
+    "0x00067A00",
+    "0x00067A90",
+    "0x00067C00",
+    "0x00067E20",
+    "0x00079830",
+    "0x000BEAF0",
+    "0x00138490",
+    "0x0013A4E0",
+    "0x0026D5D0",
+    "0x001381E0",
+    "0x00138300",
+    "0x00011880",
+    "0x000228E0",
+    "0x00036AE0",
+    "0x00038B60",
+    "0x00038C10",
+    "0x0003DCD0",
+    "0x0003EA30",
+    "0x00015420",
+    "0x00015490",
+    "0x00017CD0",
+    "0x0001E1C0",
+    "0x0001E3A0",
+    "0x00034210",
+    "0x0020C650"
+  ],
+  "lift": [
+    "D3DDevice_CreateTexture2",
+    "XGSetSurfaceHeader",
+    "XGSetTextureHeader",
+    "XGSetVertexBufferHeader",
+    "XGSwizzleRect",
+    "XCalculateSignatureBegin"
+  ],
+  "variables": {},
+  "function_overrides": {
+    "0x0021ADA0": {
+      "name": "DplCar21ADA0",
+      "stack_args": 1
+    },
+    "0x001E3B60": {
+      "name": "DplOccInst1E3B60",
+      "stack_args": 1
+    },
+    "0x0012FB90": {
+      "name": "DplG22",
+      "stack_args": 0
+    },
+    "0x00251A80": {
+      "name": "DplHudQ251A80",
+      "stack_args": 1
+    },
+    "0x0018BD50": {
+      "name": "DplWorldRay18BD50",
+      "stack_args": 1
+    },
+    "0x0018BA70": {
+      "name": "DplWorldRayHit18BA70",
+      "stack_args": 1
+    },
+    "0x0026C6F0": {
+      "name": "DplQv26C6F0",
+      "stack_args": 2
+    },
+    "0x0004B820": {
+      "name": "DplPedFill4B820",
+      "stack_args": 0
+    },
+    "0x0011DAB0": {
+      "name": "DplFx11DAB0",
+      "stack_args": 0
+    },
+    "0x00120850": {
+      "name": "DplDebrisSpawn120850",
+      "stack_args": 9
+    },
+    "0x000BD210": {
+      "name": "DplBD210",
+      "stack_args": 2
+    },
+    "0x001EB2B0": {
+      "name": "DplBD1EB2B0",
+      "stack_args": 2
+    },
+    "0x001EB330": {
+      "name": "DplBD1EB330",
+      "stack_args": 2
+    },
+    "0x000E9EB0": {
+      "name": "DplE9EB0",
+      "stack_args": 2
+    },
+    "0x000D16D0": {
+      "name": "DplE9D16D0",
+      "stack_args": 1
+    },
+    "0x000D2F00": {
+      "name": "DplD2F00",
+      "stack_args": 0
+    },
+    "0x001C7780": {
+      "name": "DplCamUpdC7780",
+      "stack_args": 0
+    },
+    "0x000BD780": {
+      "name": "DplT000BD780Timed",
+      "stack_args": 0
+    },
+    "0x001DDB50": {
+      "name": "DplPly1DDB50",
+      "stack_args": 1
+    },
+    "0x001DD840": {
+      "name": "DplPly1DD840",
+      "stack_args": 2
+    },
+    "0x0004B960": {
+      "name": "DplPly4B960",
+      "stack_args": 2
+    },
+    "0x001DD410": {
+      "name": "DplPly1DD410",
+      "stack_args": 2
+    },
+    "0x001DD350": {
+      "name": "DplPly1DD350",
+      "stack_args": 0
+    },
+    "0x001B08C0": {
+      "name": "DplPly1B08C0",
+      "stack_args": 0
+    },
+    "0x001FD330": {
+      "name": "DplPly1FD330",
+      "stack_args": 1
+    },
+    "0x001FDCF0": {
+      "name": "DplPly1FDCF0",
+      "stack_args": 1
+    },
+    "0x0014C200": {
+      "name": "DplPedFar14C200",
+      "stack_args": 0
+    },
+    "0x001BFDF0": {
+      "name": "DplCamLosBFDF0",
+      "stack_args": 0
+    },
+    "0x001BDAE0": {
+      "name": "DplCamLosBDAE0",
+      "stack_args": 7
+    },
+    "0x001A30A0": {
+      "name": "DplSkyEnv1A30A0",
+      "stack_args": 4
+    },
+    "0x000F45F0": {
+      "name": "DplSkyEnvF45F0",
+      "stack_args": 3
+    },
+    "0x000B6C60": {
+      "name": "DplSkyEnvB6C60",
+      "stack_args": 1
+    },
+    "0x000B70D0": {
+      "name": "DplSkyEnvB70D0",
+      "stack_args": 0
+    },
+    "0x000F4090": {
+      "name": "DplSkelGov",
+      "stack_args": 0
+    },
+    "0x00040980": {
+      "name": "DplPhys40980",
+      "stack_args": 1
+    },
+    "0x00040A10": {
+      "name": "DplPhys40A10",
+      "stack_args": 0
+    },
+    "0x00040A90": {
+      "name": "DplPhys40A90",
+      "stack_args": 0
+    },
+    "0x00075C10": {
+      "name": "DplPhys75C10",
+      "stack_args": 0
+    },
+    "0x000B5690": {
+      "name": "DplPhysB5690",
+      "stack_args": 0
+    },
+    "0x00132DC0": {
+      "name": "DplPhys132DC0",
+      "stack_args": 1
+    },
+    "0x00140000": {
+      "name": "DplPhys140000",
+      "stack_args": 0
+    },
+    "0x0016D3E0": {
+      "name": "DplPhys16D3E0",
+      "stack_args": 0
+    },
+    "0x001C9A60": {
+      "name": "DplPhys1C9A60",
+      "stack_args": 0
+    },
+    "0x001D7600": {
+      "name": "DplImgFind1D7600",
+      "stack_args": 2
+    },
+    "0x002326E0": {
+      "name": "DplPhys2326E0",
+      "stack_args": 0
+    },
+    "0x002326F0": {
+      "name": "DplPhys2326F0",
+      "stack_args": 0
+    },
+    "0x00232790": {
+      "name": "DplPhys232790",
+      "stack_args": 0
+    },
+    "0x002327A0": {
+      "name": "DplPhys2327A0",
+      "stack_args": 0
+    },
+    "0x00234140": {
+      "name": "DplPhys234140",
+      "stack_args": 0
+    },
+    "0x00234160": {
+      "name": "DplPhys234160",
+      "stack_args": 0
+    },
+    "0x00239780": {
+      "name": "DplPhys239780",
+      "stack_args": 0
+    },
+    "0x00247D10": {
+      "name": "DplPhys247D10",
+      "stack_args": 0
+    },
+    "0x00232760": {
+      "name": "DplPhys232760",
+      "stack_args": 4
+    },
+    "0x00232780": {
+      "name": "DplPhys232780",
+      "stack_args": 3
+    },
+    "0x00232830": {
+      "name": "DplPhys232830",
+      "stack_args": 3
+    },
+    "0x0003FFA0": {
+      "name": "DplPhys3FFA0",
+      "stack_args": 3
+    },
+    "0x00043BA0": {
+      "name": "DplPhys43BA0",
+      "stack_args": 1
+    },
+    "0x00049A50": {
+      "name": "DplPhys49A50",
+      "stack_args": 0
+    },
+    "0x0007A370": {
+      "name": "DplPhys7A370",
+      "stack_args": 11
+    },
+    "0x00095000": {
+      "name": "DplPhys95000",
+      "stack_args": 1
+    },
+    "0x001879C0": {
+      "name": "DplPhys1879C0",
+      "stack_args": 3
+    },
+    "0x001E7390": {
+      "name": "DplPhys1E7390",
+      "stack_args": 1
+    },
+    "0x00232700": {
+      "name": "DplPhys232700",
+      "stack_args": 2
+    },
+    "0x00233D40": {
+      "name": "DplPhys233D40",
+      "stack_args": 2
+    },
+    "0x00235E20": {
+      "name": "DplPhys235E20",
+      "stack_args": 2
+    },
+    "0x00236300": {
+      "name": "DplPhys236300",
+      "stack_args": 2
+    },
+    "0x00237E30": {
+      "name": "DplPhys237E30",
+      "stack_args": 0
+    },
+    "0x002389E0": {
+      "name": "DplPhys2389E0",
+      "stack_args": 5
+    },
+    "0x0023AC90": {
+      "name": "DplPhys23AC90",
+      "stack_args": 1
+    },
+    "0x0023ADA0": {
+      "name": "DplPhys23ADA0",
+      "stack_args": 2
+    },
+    "0x0023ADC0": {
+      "name": "DplPhys23ADC0",
+      "stack_args": 2
+    },
+    "0x0023B700": {
+      "name": "DplPhys23B700",
+      "stack_args": 0
+    },
+    "0x00014600": {
+      "name": "DplPhysWorldStep",
+      "stack_args": 1
+    },
+    "0x0018BEE0": {
+      "name": "DplGroundCallback",
+      "stack_args": 0
+    },
+    "0x000188F0": {
+      "name": "DplBox188F0",
+      "stack_args": 3
+    },
+    "0x0001DF50": {
+      "name": "DplInt1DF50",
+      "stack_args": 2
+    },
+    "0x00029580": {
+      "name": "DplBox29580",
+      "stack_args": 2
+    },
+    "0x0002C780": {
+      "name": "DplBox2C780",
+      "stack_args": 1
+    },
+    "0x0002C9E0": {
+      "name": "DplBox2C9E0",
+      "stack_args": 4
+    },
+    "0x0002D7C0": {
+      "name": "DplBox2D7C0",
+      "stack_args": 4
+    },
+    "0x0002E8D0": {
+      "name": "DplBox2E8D0",
+      "stack_args": 0
+    },
+    "0x0002EC50": {
+      "name": "DplBox2EC50",
+      "stack_args": 4
+    },
+    "0x0002F0E0": {
+      "name": "DplBox2F0E0",
+      "stack_args": 1
+    },
+    "0x0002F250": {
+      "name": "DplBox2F250",
+      "stack_args": 2
+    },
+    "0x0002F6A0": {
+      "name": "DplBox2F6A0",
+      "stack_args": 2
+    },
+    "0x00030010": {
+      "name": "DplBox30010",
+      "stack_args": 1
+    },
+    "0x00212E60": {
+      "name": "DplLamps212E60",
+      "stack_args": 0
+    },
+    "0x002CE370": {
+      "name": "DplBinkOpen",
+      "stack_args": 2
+    },
+    "0x002CF800": {
+      "name": "DplBinkWait",
+      "stack_args": 1
+    },
+    "0x002CFB60": {
+      "name": "DplBinkSetVolume",
+      "stack_args": 3
+    },
+    "0x002CFCF0": {
+      "name": "DplBinkCopyToBuffer",
+      "stack_args": 7
+    },
+    "0x002CFD30": {
+      "name": "DplBinkDoFrame",
+      "stack_args": 1
+    },
+    "0x002D02F0": {
+      "name": "DplBinkNextFrame",
+      "stack_args": 1
+    },
+    "0x002D0490": {
+      "name": "DplBinkClose",
+      "stack_args": 1
+    },
+    "0x002E1C54": {
+      "name": "DplXInputGetCapabilities",
+      "stack_args": 2
+    },
+    "0x002B542D": {
+      "name": "DplWmaCreate",
+      "stack_args": 2
+    },
+    "0x002B5285": {
+      "name": "DplWmaAddRef",
+      "stack_args": 1
+    },
+    "0x002B53F7": {
+      "name": "DplWmaRelease",
+      "stack_args": 1
+    },
+    "0x002B4FDF": {
+      "name": "DplWmaGetInfo",
+      "stack_args": 2
+    },
+    "0x002B5021": {
+      "name": "DplWmaGetStatus",
+      "stack_args": 2
+    },
+    "0x002B5307": {
+      "name": "DplWmaProcess",
+      "stack_args": 3
+    },
+    "0x002B501C": {
+      "name": "DplWmaDiscontinuity",
+      "stack_args": 1
+    },
+    "0x002B52A3": {
+      "name": "DplWmaFlush",
+      "stack_args": 1
+    },
+    "0x002B50DA": {
+      "name": "DplWmaSeek",
+      "stack_args": 4
+    },
+    "0x002B5140": {
+      "name": "DplWmaGetLength",
+      "stack_args": 2
+    },
+    "0x002B4F0F": {
+      "name": "DplWmaDoWork",
+      "stack_args": 1
+    },
+    "0x002B50A0": {
+      "name": "DplWmaGetFileHeader",
+      "stack_args": 2
+    },
+    "0x002B5056": {
+      "name": "DplWmaGetContentDesc",
+      "stack_args": 2
+    },
+    "0x002A6020": {
+      "name": "DplD3DXVec4Transform",
+      "stack_args": 3
+    },
+    "0x002A60B9": {
+      "name": "DplD3DXMatrixMultiply",
+      "stack_args": 3
+    },
+    "0x0024F7B0": {
+      "name": "DplModelLookup",
+      "stack_args": 2
+    },
+    "0x00255C9D": {
+      "name": "DplRotate16",
+      "stack_args": 3
+    },
+    "0x00255D3C": {
+      "name": "DplDrawEntryLess",
+      "stack_args": 0
+    },
+    "0x0025B8D0": {
+      "name": "DplBuildScreenQuads",
+      "stack_args": 2
+    },
+    "0x00011550": {
+      "name": "DplVec3SetNormalised",
+      "stack_args": 1
+    },
+    "0x0002E770": {
+      "name": "DplMat33FromRows",
+      "stack_args": 1
+    },
+    "0x000114F0": {
+      "name": "DplVec3Scale",
+      "stack_args": 2
+    },
+    "0x00011700": {
+      "name": "DplVec3Sub",
+      "stack_args": 2
+    },
+    "0x00011760": {
+      "name": "DplVec3Add",
+      "stack_args": 2
+    },
+    "0x002544D0": {
+      "name": "DplTextureStateSet",
+      "stack_args": 3
+    },
+    "0x00254910": {
+      "name": "DplRenderStatesFlush",
+      "stack_args": 1
+    },
+    "0x00254790": {
+      "name": "DplTextureStatesFlush",
+      "stack_args": 2
+    },
+    "0x00254A60": {
+      "name": "DplRenderStateBlockApply",
+      "stack_args": 2
+    },
+    "0x00254B10": {
+      "name": "DplTextureStateBlockApply",
+      "stack_args": 3
+    },
+    "0x00252D80": {
+      "name": "DplStatesSubmitFrame",
+      "stack_args": 0
+    },
+    "0x00252E40": {
+      "name": "DplShaderStateBlock",
+      "stack_args": 1
+    },
+    "0x00253060": {
+      "name": "DplMaterialFlagStates",
+      "stack_args": 5
+    },
+    "0x002650C0": {
+      "name": "DplHandleTableInit",
+      "stack_args": 0
+    },
+    "0x00255600": {
+      "name": "DplVertexBufferTableCreate",
+      "stack_args": 0
+    },
+    "0x00255690": {
+      "name": "DplIndexBufferTableCreate",
+      "stack_args": 0
+    },
+    "0x00255910": {
+      "name": "DplVertexBufferLookup",
+      "stack_args": 0
+    },
+    "0x00255940": {
+      "name": "DplIndexBufferLookup",
+      "stack_args": 0
+    },
+    "0x002532B0": {
+      "name": "DplMaterialApply",
+      "stack_args": 1
+    },
+    "0x00253660": {
+      "name": "DplDrawStateCommit",
+      "stack_args": 1
+    },
+    "0x001E0F20": {
+      "name": "DplBoxFrustumTest",
+      "stack_args": 1
+    },
+    "0x00276DB1": {
+      "name": "DplXVec4Transform",
+      "stack_args": 3
+    },
+    "0x00276DF7": {
+      "name": "DplXMatrixMultiply",
+      "stack_args": 3
+    },
+    "0x00264EE0": {
+      "name": "DplEffectCommit",
+      "stack_args": 0
+    },
+    "0x0024CF20": {
+      "name": "DplArenaAlloc",
+      "stack_args": 0
+    },
+    "0x0024D042": {
+      "name": "DplComponentSize",
+      "stack_args": 2
+    },
+    "0x0024D13E": {
+      "name": "DplRecordAlloc",
+      "stack_args": 3
+    },
+    "0x00268A04": {
+      "name": "DplFogStates",
+      "stack_args": 3
+    },
+    "0x0024AADB": {
+      "name": "DplShaderResolve",
+      "stack_args": 2
+    },
+    "0x00135000": {
+      "name": "DplUpdateTimed",
+      "stack_args": 2
+    },
+    "0x00248EE0": {
+      "name": "DplRenderFrameTimed",
+      "stack_args": 0
+    },
+    "0x001E0CC0": {
+      "name": "DplOccluderTest",
+      "stack_args": 1
+    },
+    "0x0026888D": {
+      "name": "DplShaderDrawConstants",
+      "stack_args": 1
+    },
+    "0x00134E50": {
+      "name": "DplTick2Timed",
+      "stack_args": 2
+    },
+    "0x00269DF0": {
+      "name": "DplDrawPrimitive",
+      "stack_args": 0
+    },
+    "0x00264CC0": {
+      "name": "DplEffectSetFloat",
+      "stack_args": 2
+    },
+    "0x00257B3F": {
+      "name": "DplShaderParamsDraw",
+      "stack_args": 1
+    },
+    "0x00257BF7": {
+      "name": "DplShaderParamsDraw2",
+      "stack_args": 3
+    },
+    "0x00265750": {
+      "name": "DplDrawRun265750",
+      "stack_args": 2
+    },
+    "0x00265B10": {
+      "name": "DplDrawRun265B10",
+      "stack_args": 2
+    },
+    "0x00265ED0": {
+      "name": "DplDrawRun265ED0",
+      "stack_args": 2
+    },
+    "0x00266290": {
+      "name": "DplDrawRun266290",
+      "stack_args": 2
+    },
+    "0x00266650": {
+      "name": "DplDrawRun266650",
+      "stack_args": 2
+    },
+    "0x00266A10": {
+      "name": "DplDrawRun266A10",
+      "stack_args": 2
+    },
+    "0x00266DD0": {
+      "name": "DplDrawRun266DD0",
+      "stack_args": 2
+    },
+    "0x00267190": {
+      "name": "DplDrawRun267190",
+      "stack_args": 2
+    },
+    "0x00267550": {
+      "name": "DplDrawRun267550",
+      "stack_args": 2
+    },
+    "0x00267910": {
+      "name": "DplDrawRun267910",
+      "stack_args": 2
+    },
+    "0x00267CD0": {
+      "name": "DplDrawRun267CD0",
+      "stack_args": 2
+    },
+    "0x00268090": {
+      "name": "DplDrawRun268090",
+      "stack_args": 2
+    },
+    "0x001E0B20": {
+      "name": "DplRoomTest",
+      "stack_args": 2
+    },
+    "0x001DBBA0": {
+      "name": "DplMainLoop",
+      "stack_args": 0
+    },
+    "0x002524E0": {
+      "name": "DplT002524E0Timed",
+      "stack_args": 2
+    },
+    "0x002502A0": {
+      "name": "DplT002502A0Timed",
+      "stack_args": 4
+    },
+    "0x00251130": {
+      "name": "DplCullBatch251130",
+      "stack_args": 2
+    },
+    "0x00250F80": {
+      "name": "DplCullBatch250F80",
+      "stack_args": 2
+    },
+    "0x002513C0": {
+      "name": "DplT002513C0Timed",
+      "stack_args": 1
+    },
+    "0x002506B0": {
+      "name": "DplT002506B0Timed",
+      "stack_args": 5
+    },
+    "0x00251760": {
+      "name": "DplCull",
+      "stack_args": 3
+    },
+    "0x00268450": {
+      "name": "DplDrawRun268450",
+      "stack_args": 2
+    },
+    "0x00265400": {
+      "name": "DplDrawRunV265400",
+      "stack_args": 2
+    },
+    "0x0025C680": {
+      "name": "DplSsa25C680",
+      "stack_args": 1
+    },
+    "0x0004ACC0": {
+      "name": "DplLoc4ACC0",
+      "stack_args": 1
+    },
+    "0x0025F630": {
+      "name": "DplRec25F630",
+      "stack_args": 3
+    },
+    "0x0025D8E0": {
+      "name": "DplRec25D8E0",
+      "stack_args": 4
+    },
+    "0x0025E570": {
+      "name": "DplRec25E570",
+      "stack_args": 2
+    },
+    "0x0025E500": {
+      "name": "DplRec25E500",
+      "stack_args": 2
+    },
+    "0x0025E3E0": {
+      "name": "DplRec25E3E0",
+      "stack_args": 5
+    },
+    "0x001889F0": {
+      "name": "DplClipPolygonPlane",
+      "stack_args": 5
+    },
+    "0x00188FB0": {
+      "name": "DplViewFromCamera",
+      "stack_args": 1
+    },
+    "0x00189330": {
+      "name": "DplPortalRect",
+      "stack_args": 2
+    },
+    "0x0025D020": {
+      "name": "DplRec25D020",
+      "stack_args": 1
+    },
+    "0x0025BFB0": {
+      "name": "DplRec25BFB0",
+      "stack_args": 1
+    },
+    "0x00011050": {
+      "name": "DplFn11050",
+      "stack_args": 1
+    },
+    "0x00011180": {
+      "name": "DplFn11180",
+      "stack_args": 1
+    },
+    "0x002519C0": {
+      "name": "DplT002519C0Timed",
+      "stack_args": 1
+    },
+    "0x00044930": {
+      "name": "DplPhys44930",
+      "stack_args": 5
+    },
+    "0x000427F0": {
+      "name": "DplPhys427F0",
+      "stack_args": 1
+    },
+    "0x0007B660": {
+      "name": "DplT0007B660Timed",
+      "stack_args": 32
+    },
+    "0x0008CFA0": {
+      "name": "DplT0008CFA0Timed",
+      "stack_args": 1
+    },
+    "0x0018A1C0": {
+      "name": "DplVehPart",
+      "stack_args": 4
+    },
+    "0x0024A854": {
+      "name": "DplRec24A854",
+      "stack_args": 2
+    },
+    "0x0024D0AF": {
+      "name": "DplRec24D0AF",
+      "stack_args": 2
+    },
+    "0x0025E080": {
+      "name": "DplRec25E080",
+      "stack_args": 2
+    },
+    "0x0025E200": {
+      "name": "DplRec25E200",
+      "stack_args": 2
+    },
+    "0x0025CCD0": {
+      "name": "DplRec25CCD0",
+      "stack_args": 3
+    },
+    "0x00269EE0": {
+      "name": "DplRec269EE0",
+      "stack_args": 1
+    },
+    "0x00264C50": {
+      "name": "DplEffectSetVector",
+      "stack_args": 2
+    },
+    "0x00012070": {
+      "name": "DplPartMatrix",
+      "stack_args": 1
+    },
+    "0x00012590": {
+      "name": "DplMatCache",
+      "stack_args": 1
+    },
+    "0x00012210": {
+      "name": "DplPartMatrixCompute",
+      "stack_args": 1
+    },
+    "0x00011FD0": {
+      "name": "DplPartPos",
+      "stack_args": 1
+    },
+    "0x001E65B0": {
+      "name": "DplQuatUnpack",
+      "stack_args": 0
+    },
+    "0x001A8AF0": {
+      "name": "DplLightSample",
+      "stack_args": 2
+    },
+    "0x001A8750": {
+      "name": "DplLightSample2",
+      "stack_args": 2
+    },
+    "0x001A7750": {
+      "name": "DplLightGrid",
+      "stack_args": 2
+    },
+    "0x001A54E0": {
+      "name": "DplLightLerp",
+      "stack_args": 4
+    },
+    "0x001A6920": {
+      "name": "DplLightCell",
+      "stack_args": 3
+    },
+    "0x001A6AF0": {
+      "name": "DplLight6AF0",
+      "stack_args": 2
+    },
+    "0x001A50E0": {
+      "name": "DplLight50E0",
+      "stack_args": 1
+    },
+    "0x001A5F50": {
+      "name": "DplLight5F50",
+      "stack_args": 4
+    },
+    "0x001A4F10": {
+      "name": "DplLight4F10",
+      "stack_args": 1
+    },
+    "0x001A5BB0": {
+      "name": "DplLight5BB0",
+      "stack_args": 3
+    },
+    "0x001A6360": {
+      "name": "DplLight6360",
+      "stack_args": 2
+    },
+    "0x00049F90": {
+      "name": "DplFn49F90",
+      "stack_args": 1
+    },
+    "0x00011CB0": {
+      "name": "DplVec3MulMat33",
+      "stack_args": 2
+    },
+    "0x00011320": {
+      "name": "DplAtan2",
+      "stack_args": 2
+    },
+    "0x000112A0": {
+      "name": "DplFn112A0",
+      "stack_args": 1
+    },
+    "0x00189A50": {
+      "name": "DplVehNodeVisible",
+      "stack_args": 4
+    },
+    "0x00135B00": {
+      "name": "DplViewSphereTest",
+      "stack_args": 8
+    },
+    "0x00135AC0": {
+      "name": "DplViewLodClass",
+      "stack_args": 2
+    },
+    "0x0026CA27": {
+      "name": "DplCrtFloor",
+      "stack_args": 0
+    },
+    "0x0026CAFC": {
+      "name": "DplCrtFtol2",
+      "stack_args": 0
+    },
+    "0x001A5200": {
+      "name": "DplLight5200",
+      "stack_args": 2
+    },
+    "0x0025BCF0": {
+      "name": "DplLightFill",
+      "stack_args": 5
+    },
+    "0x00222B90": {
+      "name": "DplEntityUpdate",
+      "stack_args": 1
+    },
+    "0x00268B47": {
+      "name": "DplLightSetApplyNative",
+      "stack_args": 1
+    },
+    "0x002611AE": {
+      "name": "DplEnvFogParams",
+      "stack_args": 2
+    },
+    "0x002608BA": {
+      "name": "DplFogVector",
+      "stack_args": 4
+    },
+    "0x00256EEE": {
+      "name": "DplEnvSetVectors",
+      "stack_args": 1
+    },
+    "0x0025752B": {
+      "name": "DplEnvSetMatrices",
+      "stack_args": 1
+    },
+    "0x002571BE": {
+      "name": "DplEnvSetLightMatrix",
+      "stack_args": 1
+    },
+    "0x0025CB30": {
+      "name": "DplRec25CB30",
+      "stack_args": 2
+    },
+    "0x00255BE8": {
+      "name": "DplRec255BE8",
+      "stack_args": 4
+    },
+    "0x00268EA8": {
+      "name": "DplFogParamsApply",
+      "stack_args": 1
+    },
+    "0x00268CCD": {
+      "name": "DplInstanceLightApplyNative",
+      "stack_args": 1
+    },
+    "0x00234450": {
+      "name": "DplPhys234450",
+      "stack_args": 2
+    },
+    "0x00234180": {
+      "name": "DplPhys234180",
+      "stack_args": 2
+    },
+    "0x002387A0": {
+      "name": "DplPhys2387A0",
+      "stack_args": 3
+    },
+    "0x00236750": {
+      "name": "DplPhys236750",
+      "stack_args": 8
+    },
+    "0x00234720": {
+      "name": "DplPhys234720",
+      "stack_args": 2
+    },
+    "0x0023A390": {
+      "name": "DplPhys23A390",
+      "stack_args": 8
+    },
+    "0x00239800": {
+      "name": "DplPhys239800",
+      "stack_args": 6
+    },
+    "0x00235130": {
+      "name": "DplPhys235130",
+      "stack_args": 3
+    },
+    "0x00044580": {
+      "name": "DplPhys44580",
+      "stack_args": 5
+    },
+    "0x00044210": {
+      "name": "DplPhys44210",
+      "stack_args": 3
+    },
+    "0x00017BF0": {
+      "name": "DplPhys17BF0",
+      "stack_args": 2
+    },
+    "0x0024AFCB": {
+      "name": "DplT0024AFCBTimed",
+      "stack_args": 2
+    },
+    "0x002559F5": {
+      "name": "DplT002559F5Timed",
+      "stack_args": 2
+    },
+    "0x0024AA2F": {
+      "name": "DplT0024AA2FTimed",
+      "stack_args": 1
+    },
+    "0x0025BBD0": {
+      "name": "DplRec25BBD0",
+      "stack_args": 2
+    },
+    "0x0025CE70": {
+      "name": "DplRec25CE70",
+      "stack_args": 3
+    },
+    "0x0025E670": {
+      "name": "DplRec25E670",
+      "stack_args": 3
+    },
+    "0x0026D27A": {
+      "name": "DplCrtFmod",
+      "stack_args": 0
+    },
+    "0x00202300": {
+      "name": "DplStep202300",
+      "stack_args": 7
+    },
+    "0x0025F400": {
+      "name": "DplRec25F400",
+      "stack_args": 2
+    },
+    "0x0025AA10": {
+      "name": "DplRec25AA10",
+      "stack_args": 2
+    },
+    "0x0025CE40": {
+      "name": "DplRec25CE40",
+      "stack_args": 2
+    },
+    "0x0025CDF0": {
+      "name": "DplRec25CDF0",
+      "stack_args": 2
+    },
+    "0x0025BE80": {
+      "name": "DplRec25BE80",
+      "stack_args": 6
+    },
+    "0x0022AF40": {
+      "name": "DplT0022AF40Timed",
+      "stack_args": 1
+    },
+    "0x00151DC0": {
+      "name": "DplT00151DC0Timed",
+      "stack_args": 1
+    },
+    "0x000BCFD0": {
+      "name": "DplDensityRecompute",
+      "stack_args": 1
+    },
+    "0x0023A600": {
+      "name": "DplPhys23A600",
+      "stack_args": 7
+    },
+    "0x002330E0": {
+      "name": "DplPhys2330E0",
+      "stack_args": 3
+    },
+    "0x00232F10": {
+      "name": "DplPhys232F10",
+      "stack_args": 4
+    },
+    "0x00232B30": {
+      "name": "DplPhys232B30",
+      "stack_args": 2
+    },
+    "0x00235440": {
+      "name": "DplPhys235440",
+      "stack_args": 1
+    },
+    "0x002352C0": {
+      "name": "DplPhys2352C0",
+      "stack_args": 1
+    },
+    "0x00235740": {
+      "name": "DplPhys235740",
+      "stack_args": 1
+    },
+    "0x00235FA0": {
+      "name": "DplPhys235FA0",
+      "stack_args": 2
+    },
+    "0x00235E70": {
+      "name": "DplPhys235E70",
+      "stack_args": 3
+    },
+    "0x00235660": {
+      "name": "DplPhys235660",
+      "stack_args": 2
+    },
+    "0x00235560": {
+      "name": "DplPhys235560",
+      "stack_args": 4
+    },
+    "0x00238270": {
+      "name": "DplPhys238270",
+      "stack_args": 2
+    },
+    "0x00238170": {
+      "name": "DplPhys238170",
+      "stack_args": 4
+    },
+    "0x002383C0": {
+      "name": "DplPhys2383C0",
+      "stack_args": 2
+    },
+    "0x00238200": {
+      "name": "DplPhys238200",
+      "stack_args": 2
+    },
+    "0x00238080": {
+      "name": "DplPhys238080",
+      "stack_args": 5
+    },
+    "0x002396D0": {
+      "name": "DplPhys2396D0",
+      "stack_args": 1
+    },
+    "0x00234040": {
+      "name": "DplPhys234040",
+      "stack_args": 1
+    },
+    "0x00042720": {
+      "name": "DplPhys42720",
+      "stack_args": 1
+    },
+    "0x000409E0": {
+      "name": "DplPhys409E0",
+      "stack_args": 1
+    },
+    "0x002160C0": {
+      "name": "DplPhys2160C0",
+      "stack_args": 3
+    },
+    "0x00235A10": {
+      "name": "DplPhys235A10",
+      "stack_args": 5
+    },
+    "0x00131290": {
+      "name": "DplParticleSubmit",
+      "stack_args": 2
+    },
+    "0x00257780": {
+      "name": "DplRec257780",
+      "stack_args": 4
+    },
+    "0x0025AFD0": {
+      "name": "DplRec25AFD0",
+      "stack_args": 2
+    },
+    "0x0025B340": {
+      "name": "DplRec25B340",
+      "stack_args": 2
+    },
+    "0x00260060": {
+      "name": "DplRec260060",
+      "stack_args": 2
+    },
+    "0x00268DF8": {
+      "name": "DplMaterialAmountsApplyNative",
+      "stack_args": 1
+    },
+    "0x0018BDE0": {
+      "name": "DplWorldQuery",
+      "stack_args": 2
+    },
+    "0x0018BC00": {
+      "name": "DplWorldQueryHit",
+      "stack_args": 1
+    },
+    "0x00235FE0": {
+      "name": "DplPhys235FE0",
+      "stack_args": 6
+    },
+    "0x00236270": {
+      "name": "DplPhys236270",
+      "stack_args": 4
+    },
+    "0x00235800": {
+      "name": "DplPhys235800",
+      "stack_args": 3
+    },
+    "0x001FA0A0": {
+      "name": "DplPhys1FA0A0",
+      "stack_args": 1
+    },
+    "0x0020FEF0": {
+      "name": "DplPhys20FEF0",
+      "stack_args": 1
+    },
+    "0x00095780": {
+      "name": "DplVehicleShadowFlag",
+      "stack_args": 0
+    },
+    "0x000957A0": {
+      "name": "DplBlobShadowFlag",
+      "stack_args": 0
+    },
+    "0x00235C60": {
+      "name": "DplPhys235C60",
+      "stack_args": 4
+    },
+    "0x0003FC10": {
+      "name": "DplPhys3FC10",
+      "stack_args": 1
+    },
+    "0x000553D0": {
+      "name": "DplVec3Cross",
+      "stack_args": 2
+    },
+    "0x00251EA0": {
+      "name": "DplView251EA0",
+      "stack_args": 1
+    },
+    "0x00252250": {
+      "name": "DplView252250",
+      "stack_args": 1
+    },
+    "0x002524D0": {
+      "name": "DplView2524D0",
+      "stack_args": 1
+    },
+    "0x00251C80": {
+      "name": "DplView251C80",
+      "stack_args": 1
+    },
+    "0x002524C0": {
+      "name": "DplView2524C0",
+      "stack_args": 1
+    },
+    "0x00237FA0": {
+      "name": "DplPhys237FA0",
+      "stack_args": 3
+    },
+    "0x00237540": {
+      "name": "DplPhys237540",
+      "stack_args": 6
+    },
+    "0x00239D40": {
+      "name": "DplPhys239D40",
+      "stack_args": 6
+    },
+    "0x00015890": {
+      "name": "DplBodyApplyImpulse",
+      "stack_args": 1
+    },
+    "0x00256345": {
+      "name": "DplDrawSortN",
+      "stack_args": 1
+    },
+    "0x001E1970": {
+      "name": "DplOcc1E1970",
+      "stack_args": 16
+    },
+    "0x00269CB0": {
+      "name": "DplTexBind",
+      "stack_args": 3
+    },
+    "0x002699E0": {
+      "name": "DplEffectPassBegin",
+      "stack_args": 2
+    },
+    "0x00269057": {
+      "name": "DplTechniqueSelect",
+      "stack_args": 3
+    },
+    "0x00269024": {
+      "name": "DplParamComp2MatrixNative",
+      "stack_args": 1
+    },
+    "0x00268FA5": {
+      "name": "DplParamComp5VectorNative",
+      "stack_args": 1
+    },
+    "0x0024C1E0": {
+      "name": "DplFrameDraw",
+      "stack_args": 1
+    },
+    "0x0024C330": {
+      "name": "DplPresent",
+      "stack_args": 1
+    },
+    "0x0024EC40": {
+      "name": "DplViewGet",
+      "stack_args": 1
+    },
+    "0x0024C1B0": {
+      "name": "DplViewViewport",
+      "stack_args": 2
+    },
+    "0x001FE6C0": {
+      "name": "DplPartnerTick",
+      "stack_args": 0
+    },
+    "0x00214050": {
+      "name": "DplVehicleLamps",
+      "stack_args": 0
+    },
+    "0x001DFEA0": {
+      "name": "DplRenderFire",
+      "stack_args": 0
+    },
+    "0x0014AC60": {
+      "name": "DplUpd14AC60",
+      "stack_args": 2
+    },
+    "0x00154D80": {
+      "name": "DplBone154D80",
+      "stack_args": 15
+    },
+    "0x00134A40": {
+      "name": "DplFxSpawn",
+      "stack_args": 3
+    },
+    "0x001349F0": {
+      "name": "DplFxSpawnLoop",
+      "stack_args": 3
+    },
+    "0x00255170": {
+      "name": "DplUpWrite",
+      "stack_args": 3
+    },
+    "0x0018A710": {
+      "name": "DplVehWalk",
+      "stack_args": 1
+    },
+    "0x0011EAB0": {
+      "name": "DplT0011EAB0Timed",
+      "stack_args": 1
+    },
+    "0x001A3BB0": {
+      "name": "DplT001A3BB0Timed",
+      "stack_args": 1
+    },
+    "0x000BE6A0": {
+      "name": "DplT000BE6A0Timed",
+      "stack_args": 1
+    },
+    "0x001C9C80": {
+      "name": "DplT001C9C80Timed",
+      "stack_args": 2
+    },
+    "0x001C9D50": {
+      "name": "DplT001C9D50Timed",
+      "stack_args": 0
+    },
+    "0x00251A20": {
+      "name": "DplRec251A20",
+      "stack_args": 1
+    },
+    "0x00250230": {
+      "name": "DplT00250230Timed",
+      "stack_args": 1
+    },
+    "0x00044760": {
+      "name": "DplPhys44760",
+      "stack_args": 1
+    },
+    "0x001B01B0": {
+      "name": "DplClockFire",
+      "stack_args": 0
+    },
+    "0x001DBE80": {
+      "name": "DplStateStep",
+      "stack_args": 0
+    },
+    "0x001DF620": {
+      "name": "DplHeapAlloc",
+      "stack_args": 2
+    },
+    "0x001DF110": {
+      "name": "DplHeapFree",
+      "stack_args": 2
+    },
+    "0x001DF530": {
+      "name": "DplHeap1DF530",
+      "stack_args": 1
+    },
+    "0x001DF470": {
+      "name": "DplHeap1DF470",
+      "stack_args": 0
+    },
+    "0x001DF030": {
+      "name": "DplHeap1DF030",
+      "stack_args": 0
+    },
+    "0x001E14D0": {
+      "name": "DplMeshSubmit",
+      "stack_args": 2
+    },
+    "0x00252B00": {
+      "name": "DplPartSubmit",
+      "stack_args": 1
+    },
+    "0x002475C0": {
+      "name": "DplAnim2475C0",
+      "stack_args": 2
+    },
+    "0x002474F0": {
+      "name": "DplAnim2474F0",
+      "stack_args": 2
+    },
+    "0x00247380": {
+      "name": "DplAnim247380",
+      "stack_args": 2
+    },
+    "0x00247280": {
+      "name": "DplAnim247280",
+      "stack_args": 6
+    },
+    "0x002471C0": {
+      "name": "DplAnim2471C0",
+      "stack_args": 2
+    },
+    "0x002481B0": {
+      "name": "DplAnim2481B0",
+      "stack_args": 1
+    },
+    "0x00247210": {
+      "name": "DplAnim247210",
+      "stack_args": 2
+    },
+    "0x001CB810": {
+      "name": "DplAnim1CB810",
+      "stack_args": 2
+    },
+    "0x00248120": {
+      "name": "DplAnim248120",
+      "stack_args": 0
+    },
+    "0x00248140": {
+      "name": "DplAnim248140",
+      "stack_args": 1
+    },
+    "0x001CC120": {
+      "name": "DplBoneCh1CC120",
+      "stack_args": 7
+    },
+    "0x001CBC90": {
+      "name": "DplBoneCh1CBC90",
+      "stack_args": 1
+    },
+    "0x001CBC20": {
+      "name": "DplBoneCh1CBC20",
+      "stack_args": 3
+    },
+    "0x001CC9C0": {
+      "name": "DplBoneCh1CC9C0",
+      "stack_args": 0
+    },
+    "0x00247740": {
+      "name": "DplBoneCh247740",
+      "stack_args": 1
+    },
+    "0x00247150": {
+      "name": "DplBoneCh247150",
+      "stack_args": 0
+    },
+    "0x0004DD40": {
+      "name": "DplWorld4DD40",
+      "stack_args": 1
+    },
+    "0x001AA2D0": {
+      "name": "DplLitter1AA2D0",
+      "stack_args": 2
+    },
+    "0x001E6AD0": {
+      "name": "DplClip1E6AD0",
+      "stack_args": 4
+    },
+    "0x0018DA60": {
+      "name": "DplEnterLog18DA60",
+      "stack_args": 13
+    },
+    "0x001410D0": {
+      "name": "DplEnterLog1410D0",
+      "stack_args": 0
+    },
+    "0x0026A0A0": {
+      "name": "DplMesh26A0A0",
+      "stack_args": 1
+    },
+    "0x001EB0B0": {
+      "name": "DplEnt1EB0B0",
+      "stack_args": 2
+    },
+    "0x001EB180": {
+      "name": "DplEnt1EB180",
+      "stack_args": 1
+    },
+    "0x00128920": {
+      "name": "DplFx128920",
+      "stack_args": 3
+    },
+    "0x00099370": {
+      "name": "DplBoxTest99370",
+      "stack_args": 4
+    },
+    "0x001DD550": {
+      "name": "DplInput1DD550",
+      "stack_args": 2
+    },
+    "0x001DD370": {
+      "name": "DplInput1DD370",
+      "stack_args": 1
+    },
+    "0x0009F280": {
+      "name": "DplInputMgr9F280",
+      "stack_args": 2
+    },
+    "0x0009F390": {
+      "name": "DplInputMgr9F390",
+      "stack_args": 2
+    },
+    "0x001D3B80": {
+      "name": "DplInputPad1D3B80",
+      "stack_args": 2
+    },
+    "0x001D3BD0": {
+      "name": "DplInputPad1D3BD0",
+      "stack_args": 2
+    },
+    "0x001D2DC0": {
+      "name": "DplSnd1D2DC0",
+      "stack_args": 0
+    },
+    "0x00032A80": {
+      "name": "DplColl32A80",
+      "stack_args": 2
+    },
+    "0x000F94E0": {
+      "name": "DplF94E0",
+      "stack_args": 0
+    },
+    "0x002328E0": {
+      "name": "DplPhys2328E0",
+      "stack_args": 4
+    },
+    "0x0024A0C0": {
+      "name": "DplTexSet24A0C0",
+      "stack_args": 2
+    },
+    "0x00241E4B": {
+      "name": "DplOvlResult241E4B",
+      "stack_args": 4
+    },
+    "0x00199040": {
+      "name": "DplPropHit199040",
+      "stack_args": 2
+    },
+    "0x001DF8D0": {
+      "name": "DplTick60World",
+      "stack_args": 1
+    },
+    "0x001F7DC0": {
+      "name": "DplTick60Ped",
+      "stack_args": 0
+    },
+    "0x00142FD0": {
+      "name": "DplTick60Dist142FD0",
+      "stack_args": 1
+    },
+    "0x001C40D0": {
+      "name": "DplTick60Atan1C40D0",
+      "stack_args": 0
+    },
+    "0x001C4610": {
+      "name": "DplTick60Atan1C4610",
+      "stack_args": 0
+    },
+    "0x00185E70": {
+      "name": "DplTick60Tbl185E70",
+      "stack_args": 0
+    },
+    "0x001E1130": {
+      "name": "DplT001E1130Timed",
+      "stack_args": 1
+    },
+    "0x001D6720": {
+      "name": "DplT001D6720Timed",
+      "stack_args": 1
+    },
+    "0x001D6E60": {
+      "name": "DplT001D6E60Timed",
+      "stack_args": 0
+    },
+    "0x001D6F90": {
+      "name": "DplT001D6F90Timed",
+      "stack_args": 0
+    },
+    "0x0018B1A0": {
+      "name": "DplT0018B1A0Timed",
+      "stack_args": 2
+    },
+    "0x0018AF50": {
+      "name": "DplT0018AF50Timed",
+      "stack_args": 1
+    },
+    "0x00199160": {
+      "name": "DplT00199160Timed",
+      "stack_args": 1
+    },
+    "0x001343D0": {
+      "name": "DplTick60Part1343D0",
+      "stack_args": 0
+    },
+    "0x0019C9C0": {
+      "name": "DplTick60Debris19C9C0",
+      "stack_args": 0
+    },
+    "0x001C9DD0": {
+      "name": "DplTick60Step1C9DD0",
+      "stack_args": 0
+    },
+    "0x001BC700": {
+      "name": "DplTick60Cam1BC700",
+      "stack_args": 0
+    },
+    "0x001C38E0": {
+      "name": "DplTick60Cam1C38E0",
+      "stack_args": 1
+    },
+    "0x000387E0": {
+      "name": "DplGrp387E0",
+      "stack_args": 1
+    },
+    "0x0003DDE0": {
+      "name": "DplGrp3DDE0",
+      "stack_args": 0
+    },
+    "0x0003BC50": {
+      "name": "DplCs3BC50",
+      "stack_args": 7
+    },
+    "0x001F9060": {
+      "name": "DplBike1F9060",
+      "stack_args": 0
+    },
+    "0x0005C7A0": {
+      "name": "DplTick60Chase5C7A0",
+      "stack_args": 0
+    },
+    "0x0005DCF0": {
+      "name": "DplTick60Chase5DCF0",
+      "stack_args": 5
+    },
+    "0x000556B0": {
+      "name": "DplTick60Chase556B0",
+      "stack_args": 1
+    },
+    "0x0019E500": {
+      "name": "DplT0019E500Timed",
+      "stack_args": 2
+    },
+    "0x0023F450": {
+      "name": "DplTick60Light23F450",
+      "stack_args": 2
+    },
+    "0x0001E320": {
+      "name": "DplNp1E320",
+      "stack_args": 2
+    },
+    "0x0005EFA0": {
+      "name": "DplTick60ChaseHist5EFA0",
+      "stack_args": 1
+    },
+    "0x00018AF0": {
+      "name": "DplSweep18AF0",
+      "stack_args": 8
+    },
+    "0x0023F99F": {
+      "name": "DplQpc",
+      "stack_args": 1
+    },
+    "0x00071E50": {
+      "name": "DplT00071E50Timed",
+      "stack_args": 1
+    },
+    "0x00099540": {
+      "name": "DplWater99540",
+      "stack_args": 1
+    },
+    "0x0012D560": {
+      "name": "DplFx60Spawn12D560",
+      "stack_args": 13
+    },
+    "0x000669F0": {
+      "name": "DplRoadStep",
+      "stack_args": 6
+    },
+    "0x00066DD0": {
+      "name": "DplRoadAhead",
+      "stack_args": 3
+    },
+    "0x000668B0": {
+      "name": "DplRoadRefresh",
+      "stack_args": 0
+    },
+    "0x00067C30": {
+      "name": "DplRoadHop",
+      "stack_args": 3
+    },
+    "0x00138600": {
+      "name": "DplContactSound",
+      "stack_args": 1
+    },
+    "0x001CB250": {
+      "name": "DplKeySearch1CB250",
+      "stack_args": 1
+    },
+    "0x00026540": {
+      "name": "DplPhys26540",
+      "stack_args": 1
+    },
+    "0x000119C0": {
+      "name": "DplPhys119C0",
+      "stack_args": 2
+    },
+    "0x00038C40": {
+      "name": "DplPhys38C40",
+      "stack_args": 1
+    },
+    "0x0001EDE0": {
+      "name": "DplPhys1EDE0",
+      "stack_args": 0
+    },
+    "0x000277E0": {
+      "name": "DplPhys277E0",
+      "stack_args": 4
+    },
+    "0x000BB100": {
+      "name": "DplMisFindBB100",
+      "stack_args": 1
+    },
+    "0x00012CB0": {
+      "name": "DplWs12CB0",
+      "stack_args": 2
+    },
+    "0x00026BD0": {
+      "name": "DplPhys26BD0",
+      "stack_args": 0
+    },
+    "0x00028670": {
+      "name": "DplPhys28670",
+      "stack_args": 0
+    },
+    "0x00034020": {
+      "name": "DplPhys34020",
+      "stack_args": 1
+    },
+    "0x0022FAF0": {
+      "name": "DplPhys22FAF0",
+      "stack_args": 1
+    }
+  },
+  "image_live_pages": [
+    "0x00326000",
+    "0x00337000",
+    "0x00389000",
+    "0x0038F000",
+    "0x00390000",
+    "0x00391000",
+    "0x00392000",
+    "0x003DF000",
+    "0x003E5000",
+    "0x0030B000",
+    "0x0030E000",
+    "0x00310000",
+    "0x00311000",
+    "0x0031D000",
+    "0x0031E000",
+    "0x00321000",
+    "0x00322000",
+    "0x00328000",
+    "0x00329000",
+    "0x0032C000",
+    "0x00331000",
+    "0x00332000",
+    "0x00338000",
+    "0x00339000",
+    "0x00375000",
+    "0x00386000",
+    "0x00387000",
+    "0x0038C000",
+    "0x0038D000",
+    "0x00395000",
+    "0x00396000",
+    "0x0039B000",
+    "0x0039C000",
+    "0x003F1000",
+    "0x00300000",
+    "0x0033D000",
+    "0x0033E000",
+    "0x0033F000",
+    "0x00341000",
+    "0x00342000",
+    "0x00343000",
+    "0x00345000",
+    "0x00346000",
+    "0x00347000",
+    "0x00361000",
+    "0x00362000",
+    "0x00363000",
+    "0x0038E000",
+    "0x00349000",
+    "0x0034A000",
+    "0x0034B000",
+    "0x0034D000",
+    "0x0034E000",
+    "0x0034F000",
+    "0x00351000",
+    "0x00352000",
+    "0x00353000",
+    "0x00355000",
+    "0x00356000",
+    "0x00357000",
+    "0x00359000",
+    "0x0035A000",
+    "0x0035B000",
+    "0x0035D000",
+    "0x0035E000",
+    "0x0035F000",
+    "0x0030F000",
+    "0x00385000",
+    "0x0038A000",
+    "0x003AD000",
+    "0x003AF000",
+    "0x003F0000",
+    "0x003B0000",
+    "0x002A3000",
+    "0x00312000",
+    "0x003A2000",
+    "0x00393000",
+    "0x00394000",
+    "0x00340000",
+    "0x00344000",
+    "0x00348000",
+    "0x0034C000",
+    "0x00350000",
+    "0x00354000",
+    "0x00358000",
+    "0x0035C000",
+    "0x00360000",
+    "0x00364000",
+    "0x00365000",
+    "0x00366000",
+    "0x00367000",
+    "0x00368000",
+    "0x00369000",
+    "0x0036A000",
+    "0x0036B000",
+    "0x0036C000",
+    "0x0036D000",
+    "0x0036E000",
+    "0x0036F000",
+    "0x00370000",
+    "0x00371000",
+    "0x00372000",
+    "0x00373000",
+    "0x00374000",
+    "0x00325000",
+    "0x003A3000",
+    "0x003B1000",
+    "0x002EE000",
+    "0x002FF000",
+    "0x00335000",
+    "0x00336000",
+    "0x0039A000",
+    "0x003E4000"
+  ]
+}

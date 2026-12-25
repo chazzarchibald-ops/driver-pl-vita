@@ -1,0 +1,641 @@
+/*
+ * xv_x86rt.c - out-of-line runtime for recompiled x86 code (see xv_x86rt.h).
+ * Portable C: builds for the Vita (arm-vita-eabi-gcc) and for the host test harness.
+ */
+#include <stdio.h>
+#if !defined(__vita__) && !defined(_WIN32)
+#include <execinfo.h>
+#endif
+#include <stdlib.h>
+#include <time.h>
+#include "xv_x86rt.h"
+#include "kernel/xk_object_jobs.h"
+#include "kernel/xk_light_census.h"
+#include "xv_prof_threads.h"   /* r281: XV_PROF_THREADS (the profiling build): xv_cur_fn per host thread */
+
+#ifndef XV_RT_LOG
+#  if defined(__vita__)
+     /* the app's log sink (console and the log file), so traps reach the card log too */
+     void xv_logf(const char *fmt, ...);
+#    define XV_RT_LOG(...) xv_logf("[xv/x86] " __VA_ARGS__)
+#  else
+#    define XV_RT_LOG(...) fprintf(stderr, "[xv/x86] " __VA_ARGS__)
+#  endif
+#endif
+
+static unsigned g_unimpl_count;
+
+void xv_unimpl(xctx *c, uint32_t eip, const char *what)
+{
+    XV_LIGHT_CENSUS_CANCEL(c,XV_LC_STOP);
+#ifdef XV_EXPERIMENTAL_OBJECT_JOBS
+    if(xv_is_object_job(c))xv_object_job_stop(c,eip,what);
+#endif
+    if (g_unimpl_count < 64)
+        XV_RT_LOG("unimplemented %s at %08X (eax=%08X esp=%08X)\n", what, eip, c->r[0], c->r[4]);
+    g_unimpl_count++;
+}
+
+/* A guest context that runs on another host thread than the owner's fibers (DPL: the render passes on the
+ * render thread, dpl/dpl_offload.c). For it, xv_call uses only the immutable tables and a cache of its own - the
+ * owner's target cache is for the owner's fibers (A1, 11-11: one atomic word a slot) - xv_preempt never yields into the owner's
+ * scheduler, and its HLE calls go through xv_aux_hle (the generated XV_HLE_CALL), the port's guard. */
+xctx *volatile xv_aux_ctx;
+/* a second context run off the owner thread (the port's tick thread, dpl_tick.c, 2026-10-20): the same treatment as
+ * xv_aux_ctx - no fiber preemption, its own indirect-call cache, kernel imports through the guard - on its own host
+ * thread, so the two auxiliary contexts never share a cache */
+xctx *volatile xv_aux_ctx2;
+/* The port's overlap watch (DPL dpl_offload.c): while the draw passes run on another thread beside the owner's,
+ * the owner's clock reads (x_rdtsc) and kernel imports are reported once each - what the overlapped window does with
+ * time. 0 = off (the usual): one load per call. */
+volatile int xv_overlap_watch;
+void xv_overlap_kernel(xctx *c, uint32_t target) __attribute__((weak));
+void xv_overlap_time(void) __attribute__((weak));
+void __attribute__((weak)) xv_aux_hle(xctx *c, uint32_t addr, void (*fn)(xctx *)) { (void)addr; fn(c); }
+
+/* Guest threads are cooperative fibers; real Xbox threads are preemptive.  Generated code calls this
+ * on backward branches so busy-wait loops (Bink IO polling etc.) cannot starve other threads. */
+void __attribute__((weak)) xk_yield(void);
+void xv_preempt(xctx *c)
+{
+    if (c == xv_aux_ctx || c == xv_aux_ctx2 || c->par) {         /* not one of the owner's fibers (r284: + dpl_par's typed parts): nothing to yield to */
+        c->preempt = 20000;
+        /* r265 (the r264x freeze: core 0 waited for a batch that never ended, and the aux contexts were never sampled):
+         * every 4096th preempt of an aux context, where it is - read on its own thread, so through its own table */
+        static volatile uint32_t naux;
+        const uint32_t k = __atomic_add_fetch(&naux, 1u, __ATOMIC_RELAXED);
+        if ((k & 0xFFFu) == 0) {
+            char bt[96]; int o = 0; uint32_t bp = c->r[5];
+            bt[0] = 0;
+            for (int i = 0; i < 6 && bp > c->r[4] && bp - c->r[4] < 0x10000u && !(bp & 3u); ++i) {
+                o += snprintf(bt + o, sizeof bt - (size_t)o, " %08X", X_M32(bp + 4));
+                const uint32_t nb = X_M32(bp);
+                if (nb <= bp) break;
+                bp = nb;
+            }
+#if defined(__vita__)
+            const int32_t rel = (int32_t)((uintptr_t)__builtin_return_address(0) - (uintptr_t)xv_preempt);
+#else
+            const int32_t rel = 0;
+#endif
+            XV_RT_LOG("aux preempt #%u (%s) esp=%08X regs %08X %08X %08X %08X %08X %08X %08X; returns up the ebp chain:%s; "
+                      "ARM caller relative-to-xv_preempt %d\n", k, c == xv_aux_ctx2 ? "tick" : "aux", c->r[4], c->r[0], c->r[1],
+                      c->r[2], c->r[3], c->r[5], c->r[6], c->r[7], bt, (int)rel);
+        }
+        return;
+    }
+    XV_LIGHT_CENSUS_CANCEL(c,XV_LC_HANDOFF);
+#ifdef XV_EXPERIMENTAL_OBJECT_JOBS
+    if(xv_is_object_job(c)) {
+#if defined(__vita__)
+        uintptr_t caller=(uintptr_t)__builtin_return_address(0);
+        XV_RT_LOG("object job spin ARM caller %08X relative-to-xv_preempt %d\n",
+                  (unsigned)caller,(int32_t)(caller-(uintptr_t)xv_preempt));
+#endif
+        XV_RT_LOG("object job spin regs %08X %08X %08X %08X %08X %08X %08X %08X\n",
+                  c->r[0],c->r[1],c->r[2],c->r[3],c->r[4],c->r[5],c->r[6],c->r[7]);
+        xv_object_job_stop(c,0,"job instruction budget exceeded");
+    }
+#endif
+    static uint64_t n;
+    /* Slice between cooperative yields.  Halo's vblank wait (0xBB060) is a pure busy loop when its
+     * sleep flag is off, so the game thread only lets the vblank thread fire at these yields: 200k
+     * back-edges was ~10 ms per fire on the Vita (28% of the frame spinning).  XV_PREEMPT_SLICE tunes it. */
+    static int slice = -1; if (slice < 0) { const char *e = getenv("XV_PREEMPT_SLICE"); slice = (e && atoi(e) > 100) ? atoi(e) : 20000; }
+    c->preempt = slice;
+    { extern void xd3d_lockstep_preempt(xctx *) __attribute__((weak)); if (xd3d_lockstep_preempt) xd3d_lockstep_preempt(c); }
+    if (++n <= 5 || (n & 0x3FF) == 0) {
+        XV_RT_LOG("preempt #%llu esp=%08X\n", (unsigned long long)n, c->r[4]);
+        if ((n & 0x3FF) == 0) {   /* every 1024th: who - a spin shows the same esp again (r238: a freeze after a spawn) */
+            #ifndef xv_cur_fn
+            extern volatile uint32_t xv_cur_fn __attribute__((weak));
+            #endif
+            XV_RT_LOG("  fn %08X eip_hint %08X regs %08X %08X %08X %08X %08X %08X %08X; stack %08X %08X %08X %08X %08X %08X %08X %08X\n",
+                      &xv_cur_fn ? xv_cur_fn : 0u, c->eip_hint, c->r[0], c->r[1], c->r[2], c->r[3], c->r[5], c->r[6], c->r[7],
+                      X_M32(c->r[4]), X_M32(c->r[4] + 4), X_M32(c->r[4] + 8), X_M32(c->r[4] + 12),
+                      X_M32(c->r[4] + 16), X_M32(c->r[4] + 20), X_M32(c->r[4] + 24), X_M32(c->r[4] + 28));
+            {   /* r260 (the r259x freeze: fn is only the last traced call): [esp-4] (the return of its last call), the ebp
+                 * chain's return addresses (up to 6 frames within 64 KB above esp) and this preempt's ARM caller - the
+                 * looping function itself: add the offset to xv_preempt's address in the build's ELF (vita/elf/) */
+                char bt[96]; int o = 0; uint32_t bp = c->r[5];
+                bt[0] = 0;
+                for (int k = 0; k < 6 && bp > c->r[4] && bp - c->r[4] < 0x10000u && !(bp & 3u); ++k) {
+                    o += snprintf(bt + o, sizeof bt - (size_t)o, " %08X", X_M32(bp + 4));
+                    const uint32_t nb = X_M32(bp);
+                    if (nb <= bp) break;
+                    bp = nb;
+                }
+#if defined(__vita__)
+                const int32_t rel = (int32_t)((uintptr_t)__builtin_return_address(0) - (uintptr_t)xv_preempt);
+#else
+                const int32_t rel = 0;
+#endif
+                XV_RT_LOG("  [esp-4] %08X; returns up the ebp chain:%s; ARM caller relative-to-xv_preempt %d\n",
+                          X_M32(c->r[4] - 4), bt, (int)rel);
+            }
+        }
+        if (getenv("XV_SPIN_BT")) {
+            #ifndef xv_cur_fn
+            extern volatile uint32_t xv_cur_fn;
+            #endif
+#if defined(__vita__)
+            /* Resolve an untraced build's busy loop with its ELF: add this
+             * relative offset to xv_preempt's symbol address. ASLR cancels. */
+            uintptr_t caller = (uintptr_t)__builtin_return_address(0);
+            XV_RT_LOG("spin ARM caller %08X relative-to-xv_preempt %d\n",
+                      (unsigned)caller, (int32_t)(caller - (uintptr_t)xv_preempt));
+#endif
+            XV_RT_LOG("spin fn %08X regs %08X %08X %08X %08X %08X %08X %08X %08X\n",
+                      xv_cur_fn, c->r[0], c->r[1], c->r[2], c->r[3],
+                      c->r[4], c->r[5], c->r[6], c->r[7]);
+            if (xv_cur_fn == 0x51E90u)
+                XV_RT_LOG("spin polygon %08X count %08X vertices %08X\n",
+                          c->r[3], X_M32(c->r[3] + 0x34), X_M32(c->r[3] + 0x38));
+        }
+#ifndef __vita__
+        if ((n & 0x3FF) == 0 && getenv("XV_SPIN_BT")) {   /* host: who is spinning (guest stack + host backtrace + HLE histogram) */
+            char sb[200]; int k = 0;
+            for (unsigned i = 0; i < 24 && k < 180; ++i) { uint32_t w = X_M32(c->r[4] + 4 * i); if (w >= 0x11000 && w < 0x3A0000) k += snprintf(sb + k, sizeof sb - k, " %X", w); }
+            XV_RT_LOG("  guest stack:%s\n", sb);
+#ifndef _WIN32
+            void *bt[24]; int m = backtrace(bt, 24); backtrace_symbols_fd(bt, m, 2);
+#endif
+            extern void xd3d_hist_dump(const char *) __attribute__((weak)); extern void xd3d_hist_reset(void) __attribute__((weak));
+            if (xd3d_hist_dump) { xd3d_hist_dump("[spin]"); xd3d_hist_reset(); }
+            extern void xk_dump_threads(void) __attribute__((weak)); if (xk_dump_threads) xk_dump_threads();
+        }
+#endif
+    }
+    if (xk_yield) xk_yield();
+}
+
+/* XV_STACK_CHECK builds of --stack-fast code: each stack access's fast pointer (xram + stk_bias + address)
+ * against the page-table walk. A mismatch means a stack that is not one contiguous run, or an [esp/ebp+k]
+ * that is not on the stack; the walked pointer is used, so the run stays correct while it reports. */
+void *xv_stack_check(void *fast, void *walked, uint32_t address)
+{
+    if (fast != walked) {
+        static unsigned n;
+        #ifndef xv_cur_fn
+        extern volatile uint32_t xv_cur_fn __attribute__((weak));
+        #endif
+        if (n++ < 32) XV_RT_LOG("[stack] fast path mismatch at %08X (fn %08X): fast %p, page table %p\n",
+                                address, &xv_cur_fn ? xv_cur_fn : 0, fast, walked);
+    }
+    return walked;
+}
+
+void xv_trap(xctx *c, uint32_t eip)
+{
+    XV_LIGHT_CENSUS_CANCEL(c,XV_LC_STOP);
+#ifdef XV_EXPERIMENTAL_OBJECT_JOBS
+    if(xv_is_object_job(c))xv_object_job_stop(c,eip,"guest trap");
+#endif
+    /* Optional diagnostic target exit. A returning handler still traps below. */
+    extern void xv_runtime_trap(xctx *, uint32_t) __attribute__((weak));
+    if (xv_runtime_trap) xv_runtime_trap(c, eip);
+    XV_RT_LOG("TRAP at %08X: eax=%08X ecx=%08X edx=%08X ebx=%08X esp=%08X ebp=%08X esi=%08X edi=%08X\n",
+              eip, c->r[0], c->r[1], c->r[2], c->r[3], c->r[4], c->r[5], c->r[6], c->r[7]);
+    { char sb[512]; int n = 0;                                 /* guest stack words that look like code addresses */
+      for (unsigned i = 0; i < 64 && n < 480; ++i) { uint32_t w = X_M32(c->r[4] + 4 * i); if (w >= 0x11000 && w < 0x3A0000) n += snprintf(sb + n, sizeof sb - n, " %X", w); }
+      XV_RT_LOG("TRAP stack code ptrs:%s\n", sb); }
+    /* XV_TRAP_DUMP="addr:len,addr:len": guest memory to look at when a trap happens (DPL port aid) */
+    { const char *spec = getenv("XV_TRAP_DUMP");
+      while (spec && *spec) {
+          char *end; uint32_t a = (uint32_t)strtoul(spec, &end, 16), len = 64;
+          if (*end == ':') len = (uint32_t)strtoul(end + 1, &end, 16);
+          if (len > 0x400) len = 0x400;
+          for (uint32_t o = 0; o < len; o += 16)
+              XV_RT_LOG("  %08X: %08X %08X %08X %08X\n", a + o, X_M32(a + o), X_M32(a + o + 4), X_M32(a + o + 8), X_M32(a + o + 12));
+          spec = *end == ',' ? end + 1 : end;
+          if (spec == end && *end && *end != ',') break;
+      } }
+    for (;;) {
+        if (xk_yield) xk_yield(); else abort();
+    }
+}
+
+uint64_t x_rdtsc(void)
+{
+    if (__builtin_expect(xv_overlap_watch, 0) && xv_overlap_time) xv_overlap_time();
+#if defined(__vita__)
+    extern uint64_t xk_guest_us(void) __attribute__((weak));   /* xk_thread.c: the guest clock (XV_TIME_SCALE) */
+    if (xk_guest_us) return xk_guest_us() * 733u;
+    extern uint64_t sceKernelGetProcessTimeWide(void);
+    return sceKernelGetProcessTimeWide() * 733u;        /* ~733 MHz Pentium III */
+#else
+    struct timespec ts; clock_gettime(CLOCK_MONOTONIC, &ts);
+    return ((uint64_t)ts.tv_sec * 1000000000ull + (uint64_t)ts.tv_nsec) * 733ull / 1000ull;   /* 733 MHz */
+#endif
+}
+
+xv_fn_t xv_lookup(uint32_t eip)
+{
+    unsigned lo = 0, hi = xv_fn_table_count;
+    while (lo < hi) {
+        unsigned mid = (lo + hi) >> 1;
+        if (xv_fn_table[mid].eip < eip) lo = mid + 1;
+        else if (xv_fn_table[mid].eip > eip) hi = mid;
+        else return xv_fn_table[mid].fn;
+    }
+    return NULL;
+}
+
+/* r298: the call-site caches' slow path (xv_icall.h). A site's cache holds the xv_fn_table entry it called last;
+ * one that missed 8 times (many targets) holds xv_icall_mega, which never matches, and is left alone. */
+int xv_icall_on = 1;                                /* exported switch (the menu's CALL CACHE): 0 = every call through xv_call */
+int xv_fm_movs_on = 0;                              /* exported switch (the menu's FAST COPIES, E4 ADD96 BA166): 1 = rep movs with a constant count in place (xv_fm_movs.h) */
+static const xv_fn_entry_t xv_icall_mega = { 0xFFFFFFFFu, NULL };
+void xv_call(xctx *c, uint32_t target);
+void xv_call_ic(xctx *c, uint32_t target, const xv_fn_entry_t **site, uint8_t *misses)
+{
+    if (xv_icall_on && __atomic_load_n(site, __ATOMIC_RELAXED) != &xv_icall_mega) {
+        if (*misses >= 8u) __atomic_store_n(site, &xv_icall_mega, __ATOMIC_RELAXED);
+        else {
+            ++*misses;
+            unsigned lo = 0, hi = xv_fn_table_count;
+            while (lo < hi) {
+                const unsigned mid = (lo + hi) >> 1;
+                if (xv_fn_table[mid].eip < target) lo = mid + 1;
+                else if (xv_fn_table[mid].eip > target) hi = mid;
+                else { if (xv_fn_table[mid].fn) __atomic_store_n(site, &xv_fn_table[mid], __ATOMIC_RELAXED); break; }
+            }
+        }
+    }
+    xv_call(c, target);
+}
+
+/* HLE functions reachable through function pointers (vtables, callbacks) */
+extern const xv_fn_entry_t xv_hle_table[];
+extern const unsigned xv_hle_table_count;
+extern const xv_fn_entry_t xv_hle_extra[] __attribute__((weak));   /* xd3d.c: vtable-only HLE methods */
+
+int xk_dispatch_magic(xctx *c, uint32_t target) __attribute__((weak));
+extern const unsigned xv_guest_trace_enabled __attribute__((weak));
+#ifndef xv_cur_fn
+extern volatile uint32_t xv_cur_fn __attribute__((weak));
+#endif
+
+#ifdef XV_HLE_DISPATCH_CACHE
+#include "xv_hle_dispatch_cache.h"
+#else
+/* A1 (port, 11-11): the owner's target cache (xv_call below) holds a pointer to the resolved entry of one of the three
+ * immutable tables, so decomp rows are cached as well as guest functions. One aligned 32-bit word per slot: a racing or
+ * stale slot can only miss (the entry's eip is checked), never call the wrong function; hits store nothing.
+ * xv_call_rowcache = 0 resolves rows on every call (A1 without row caching; the A1-vs-R427 number is a build A/B). */
+int xv_call_rowcache = 1;                           /* exported switch (the menu's CALL ROW CACHE) */
+unsigned xv_call_miss_guest, xv_call_miss_row;    /* exported: owner-path misses that resolved to a guest function / to a row
+                                                   * or vtable HLE (written by the owner thread only) */
+static const xv_fn_entry_t *ocache[4096] __attribute__((aligned(64)));   /* 16 KB (was 32 KB of eip / fn pairs) */
+static int owner_is_guest(const xv_fn_entry_t *e)
+{
+    const uintptr_t p = (uintptr_t)e, lo = (uintptr_t)xv_fn_table;
+    return p >= lo && p < lo + (uintptr_t)xv_fn_table_count * sizeof xv_fn_table[0];
+}
+/* today's resolution, in today's order: the guest table (an entry with a function), then the rows (the first entry
+ * with this eip and a function), then the vtable-only HLE methods (the first entry with this eip; none = unknown) */
+static const xv_fn_entry_t *owner_resolve(uint32_t target)
+{
+    unsigned lo = 0, hi = xv_fn_table_count;
+    while (lo < hi) {
+        const unsigned mid = (lo + hi) >> 1;
+        if (xv_fn_table[mid].eip < target) lo = mid + 1;
+        else if (xv_fn_table[mid].eip > target) hi = mid;
+        else { if (xv_fn_table[mid].fn) return &xv_fn_table[mid]; break; }
+    }
+    for (unsigned i = 0; i < xv_hle_table_count; ++i)
+        if (xv_hle_table[i].eip == target && xv_hle_table[i].fn) return &xv_hle_table[i];
+    if (xv_hle_extra)                              /* HLE symbols only ever reached through vtables */
+        for (unsigned i = 0; xv_hle_extra[i].eip; ++i)
+            if (xv_hle_extra[i].eip == target) return xv_hle_extra[i].fn ? &xv_hle_extra[i] : NULL;
+    return NULL;
+}
+/* the miss path, out of line: a CALL ROW CACHE flip clears every slot first (noticed on the next miss), then the entry is
+ * resolved and stored (a row only while xv_call_rowcache is on); NULL = an unknown target, nothing stored */
+static __attribute__((noinline, cold)) const xv_fn_entry_t *owner_miss(uint32_t target, unsigned slot)
+{
+    static int seen = 1;                           /* = xv_call_rowcache's initializer */
+    if (__builtin_expect(xv_call_rowcache != seen, 0)) {
+        for (unsigned i = 0; i < 4096u; ++i) __atomic_store_n(&ocache[i], NULL, __ATOMIC_RELAXED);
+        seen = xv_call_rowcache;
+    }
+    const xv_fn_entry_t *e = owner_resolve(target);
+    if (!e) return NULL;
+    if (owner_is_guest(e)) { ++xv_call_miss_guest; __atomic_store_n(&ocache[slot], e, __ATOMIC_RELAXED); }
+    else { ++xv_call_miss_row; if (seen) __atomic_store_n(&ocache[slot], e, __ATOMIC_RELAXED); }
+    return e;
+}
+#endif
+
+void xv_call(xctx *c, uint32_t target)
+{
+#ifdef XV_EXPERIMENTAL_OBJECT_JOBS
+    if(xv_is_object_job(c)) {
+        /* Immutable guest table only: do not race the ordinary dispatch cache
+         * or enter an HLE callback through a vtable. */
+        xv_fn_t job_fn=xv_lookup(target);
+        if(!job_fn&&(target==0x19384Fu||target==0x193884u)&&xv_hle_extra) {
+            /* Immutable audio vtable only. The owner-service boundary verifies
+             * the active quiescent pump and exact original refill call site. */
+            for(unsigned i=0;xv_hle_extra[i].eip;i++)
+                if(xv_hle_extra[i].eip==target) {
+                    xv_object_job_hle(c,target,xv_hle_extra[i].fn);return;
+                }
+        }
+        if(!job_fn)xv_object_job_stop(c,target,"indirect non-guest target");
+        extern void xv_object_job_indirect(xctx *,unsigned);
+        xv_object_job_indirect(c,target);job_fn(c);xv_object_job_indirect(c,0);return;
+    }
+#endif
+    if (c == xv_aux_ctx || c == xv_aux_ctx2 || c->par) {     /* off the owner thread: the immutable tables only (above); r284: + typed parts */
+        /* its own target cache: only the aux context's thread reads or writes it, so no store can be seen half done
+         * (the owner's cache below is the one two threads must not share); hle: the entry goes through the guard */
+        static struct { uint32_t eip; uint32_t hle; xv_fn_t fn; } acache2[6][1024];   /* [0] xv_aux_ctx, [1] xv_aux_ctx2, [2..5] typed parts 1..4 */
+        typeof(acache2[0][0]) *const acache = acache2[c->par ? (c->par <= 4u ? 1u + c->par : 5u) : (unsigned)(c == xv_aux_ctx2)];
+        unsigned aslot = (target >> 2) & 1023u;
+        if (acache[aslot].eip == target && acache[aslot].fn) {
+            if (acache[aslot].hle) xv_aux_hle(c, target, acache[aslot].fn); else acache[aslot].fn(c);
+            return;
+        }
+        if ((target & 0xFFFF0000u) == 0xFE000000u && xk_dispatch_magic) {   /* a kernel import: through the guard */
+            extern void xv_aux_kernel(xctx *c, uint32_t target) __attribute__((weak));
+            if (xv_aux_kernel) xv_aux_kernel(c, target);
+            if (xk_dispatch_magic(c, target)) return;
+        }
+        xv_fn_t afn = xv_lookup(target);
+        if (afn) { acache[aslot].fn = afn; acache[aslot].hle = 0; acache[aslot].eip = target; afn(c); return; }
+        for (unsigned i = 0; i < xv_hle_table_count; ++i)
+            if (xv_hle_table[i].eip == target && xv_hle_table[i].fn) {
+                acache[aslot].fn = xv_hle_table[i].fn; acache[aslot].hle = 1; acache[aslot].eip = target;
+                xv_aux_hle(c, target, xv_hle_table[i].fn); return; }
+        if (xv_hle_extra)
+            for (unsigned i = 0; xv_hle_extra[i].eip; ++i)
+                if (xv_hle_extra[i].eip == target) {
+                    acache[aslot].fn = xv_hle_extra[i].fn; acache[aslot].hle = 1; acache[aslot].eip = target;
+                    xv_aux_hle(c, target, xv_hle_extra[i].fn); return; }
+        XV_RT_LOG("[fail] aux context: indirect call to unknown target %08X (ecx=%08X [esp]=%08X)\n", target, c->r[1], X_M32(c->r[4]));
+        xv_trap(c, target);
+        return;
+    }
+    { static uint64_t n; static int on = -1; if (on < 0) on = getenv("XV_CALL_SAMPLE") != NULL;
+      if (on && (++n & 0xFFFFF) == 0) XV_RT_LOG("call sample #%lluM: target %08X\n", (unsigned long long)(n >> 20), target); }
+    int traced = &xv_guest_trace_enabled && xv_guest_trace_enabled && &xv_cur_fn;
+    uint32_t caller = traced ? xv_cur_fn : 0;
+    if ((target & 0xFFFF0000u) == 0xFE000000u && xk_dispatch_magic) {
+        if (__builtin_expect(xv_overlap_watch, 0) && xv_overlap_kernel) xv_overlap_kernel(c, target);
+        if (traced) xv_cur_fn = target;
+        int handled = xk_dispatch_magic(c, target);
+        if (traced) xv_cur_fn = caller;
+        if (handled) return;
+    }
+#ifndef XV_HLE_DISPATCH_CACHE
+    /* A1 (port, 11-11): one pointer per slot into the immutable tables (owner_resolve / owner_miss above) */
+    const unsigned slot = (target >> 4) & 4095u;   /* 87 % of targets are 16-byte aligned: >> 2 used 2,032 slots */
+    const xv_fn_entry_t *e = __atomic_load_n(&ocache[slot], __ATOMIC_RELAXED);
+    if (__builtin_expect(!e || e->eip != target, 0)) {
+        e = owner_miss(target, slot);
+        if (!e) {
+            XV_RT_LOG("indirect call to unknown target %08X (eax=%08X [eax]=%08X ecx=%08X [esp]=%08X [esp+4]=%08X)\n", target,
+                      c->r[0], X_M32(c->r[0]), c->r[1], X_M32(c->r[4]), X_M32(c->r[4] + 4));
+            if (getenv("XV_LENIENT")) { c->r[0] = 0; c->r[4] += 4; return; }
+            xv_trap(c, target);
+            return;
+        }
+    }
+    if (traced && !owner_is_guest(e)) xv_cur_fn = 0x80000000u | target;
+    e->fn(c);
+#else
+    /* Cache repeated guest targets before the binary search. Call volume varies
+     * by scene; measure it instead of inferring a per-frame cost from code size. */
+    static struct { uint32_t eip; xv_fn_t fn; } cache[4096];
+    unsigned slot = (target >> 2) & 4095;
+    xv_fn_t fn = cache[slot].eip == target ? cache[slot].fn : NULL;
+#ifdef XV_HLE_DISPATCH_CACHE
+    int is_hle;
+    /* A cached HLE result has already passed the guest-first lookup. These
+     * linked tables are immutable. Keep its classification separate from the
+     * guest cache so tracing, callbacks and lookup priority remain unchanged. */
+    if (!fn && (fn = hle_dispatch_find(target))) {
+        is_hle = 1;
+        goto dispatch_resolved;
+    }
+#endif
+    if (!fn) fn = xv_lookup(target);
+    if (fn) { cache[slot].eip = target; cache[slot].fn = fn; }
+#ifdef XV_HLE_DISPATCH_CACHE
+    is_hle = !fn;
+#else
+    int is_hle = !fn;
+#endif
+    if (!fn) {
+        for (unsigned i = 0; i < xv_hle_table_count; ++i)
+            if (xv_hle_table[i].eip == target && xv_hle_table[i].fn) { fn = xv_hle_table[i].fn; break; }
+    }
+    if (!fn && xv_hle_extra) {                      /* HLE symbols only ever reached through vtables */
+        for (unsigned i = 0; xv_hle_extra[i].eip; ++i)
+            if (xv_hle_extra[i].eip == target) { fn = xv_hle_extra[i].fn; break; }
+    }
+    if (!fn) {
+        XV_RT_LOG("indirect call to unknown target %08X (eax=%08X [eax]=%08X ecx=%08X [esp]=%08X [esp+4]=%08X)\n", target,
+                  c->r[0], X_M32(c->r[0]), c->r[1], X_M32(c->r[4]), X_M32(c->r[4] + 4));
+        if (getenv("XV_LENIENT")) { c->r[0] = 0; c->r[4] += 4; return; }
+        xv_trap(c, target);
+        return;
+    }
+#ifdef XV_HLE_DISPATCH_CACHE
+    if (is_hle) hle_dispatch_store(target, fn);
+dispatch_resolved:
+    if (is_hle) hle_dispatch_hle_calls++; else hle_dispatch_guest_calls++;
+#endif
+    if (traced && is_hle) xv_cur_fn = 0x80000000u | target;
+    fn(c);
+#endif
+    /* Generated indirect calls and callback dispatch return here. Their callee
+     * may have changed the sampler marker; subsequent caller work belongs to
+     * the caller, just as XV_FN_BACK handles direct generated calls. */
+    if (traced) xv_cur_fn = caller;
+}
+
+/* ---- 80-bit extended precision <-> double ---------------------------------------- */
+/* Rare cross-page copies stay out of the recompiled game's hot instruction stream. */
+void x_guest_read_pages(void *dst, uint32_t a, size_t size)
+{
+    uint8_t *p = dst;
+    while (size) {
+        size_t n = 4096u - (a & 0xFFFu);
+        if (n > size) n = size;
+        memcpy(p, X_G(a), n);
+        p += n; a += (uint32_t)n; size -= n;
+    }
+}
+void x_guest_write_pages(uint32_t a, const void *src, size_t size)
+{
+    const uint8_t *p = src;
+    while (size) {
+        size_t n = 4096u - (a & 0xFFFu);
+        if (n > size) n = size;
+        memcpy(X_GW(a), p, n);
+        p += n; a += (uint32_t)n; size -= n;
+    }
+}
+
+double x87_load_f80(xctx *c, uint32_t a)
+{
+    (void)c;
+    uint64_t mant; uint16_t se;
+    x_guest_read(&mant, a, 8); x_guest_read(&se, a + 8, 2);
+    int sign = se >> 15; int exp = se & 0x7FFF;
+    if (exp == 0 && mant == 0) return sign ? -0.0 : 0.0;
+    if (exp == 0x7FFF) return (mant << 1) ? NAN : (sign ? -INFINITY : INFINITY);
+    double d = ldexp((double)mant, exp - 16383 - 63);
+    return sign ? -d : d;
+}
+
+void x87_store_f80(xctx *c, uint32_t a, double v)
+{
+    (void)c;
+    uint64_t mant = 0; uint16_t se = 0;
+    int sign = signbit(v) ? 1 : 0;
+    if (isnan(v)) { se = 0x7FFF; mant = 0xC000000000000000ull; }
+    else if (isinf(v)) { se = 0x7FFF; mant = 0x8000000000000000ull; }
+    else if (v == 0.0) { se = 0; mant = 0; }
+    else {
+        int e; double m = frexp(fabs(v), &e);           /* v = m * 2^e, m in [0.5,1) */
+        mant = (uint64_t)ldexp(m, 64);
+        se = (uint16_t)(e - 1 + 16383);
+    }
+    se |= (uint16_t)(sign << 15);
+    x_guest_write(a, &mant, 8); x_guest_write(a + 8, &se, 2);
+}
+
+/* ---- string instructions ------------------------------------------------------------ */
+#define STEP(sz) (c->df ? -(int32_t)(sz) : (int32_t)(sz))
+
+static inline uint32_t ld(xctx *c, uint32_t a, unsigned sz)
+{
+    (void)c;
+    if (sz == 1) return X_M8(a);
+    if (sz == 2) { uint16_t v; x_guest_read(&v, a, 2); return v; }
+    uint32_t v; x_guest_read(&v, a, 4); return v;
+}
+static inline void st(xctx *c, uint32_t a, unsigned sz, uint32_t v)
+{
+    (void)c;
+    if (sz == 1) X_W8(a) = (uint8_t)v;
+    else if (sz == 2) { uint16_t w = (uint16_t)v; x_guest_write(a, &w, 2); }
+    else x_guest_write(a, &v, 4);
+}
+
+/* XV_WATCH_ADDR (a debug watch on REP MOVS / STOS destinations). A3 (11-11): the rep paths test one flag inline
+ * (WATCH below) and call this only while the variable is unread (-1) or set (1); unset, a rep pays one load and branch,
+ * not a call and the length multiply. Same outcome as before: an unset or zero address never logs. */
+static int watch_on = -1;
+static uint32_t watch_wa;
+static __attribute__((noinline, cold)) void watch_range(xctx *c, const char *op, uint32_t dst, uint32_t len)
+{
+    if (watch_on < 0) {
+        const char *e = getenv("XV_WATCH_ADDR");
+        watch_wa = e ? (uint32_t)strtoul(e, NULL, 16) : 0u;
+        watch_on = watch_wa != 0u;
+    }
+    const uint32_t wa = watch_wa;
+    if (!wa || !(dst <= wa && wa < dst + len)) return;
+    char sb[200]; int k = 0;
+    for (unsigned i = 0; i < 24 && k < 180; ++i) { uint32_t w = X_M32(c->r[4] + 4 * i); if (w >= 0x11000 && w < 0x3A0000) k += snprintf(sb + k, sizeof sb - k, " %X", w); }
+    XV_RT_LOG("WATCH %s hits %08X: dst %08X len %u esp %08X stack:%s\n", op, wa, dst, len, c->r[4], sb);
+}
+/* (uses the caller's c and sz) */
+#define WATCH(op) do { if (__builtin_expect(watch_on != 0, 0)) watch_range(c, (op), c->df ? c->r[7] - c->r[1] * sz : c->r[7], c->r[1] * sz); } while (0)
+void x_str_movs(xctx *c, unsigned sz, int mode)
+{
+    if (mode != X_STR_ONCE) WATCH("movs");
+    if (mode == X_STR_ONCE) { st(c, c->r[7], sz, ld(c, c->r[6], sz)); c->r[6] += STEP(sz); c->r[7] += STEP(sz); return; }
+    while (!c->df && c->r[1]) { /* Copy whole elements within both translated pages. */
+        unsigned n = 4096u - (c->r[6] & 0xFFFu);
+        unsigned dst_n = 4096u - (c->r[7] & 0xFFFu);
+        if (dst_n < n) n = dst_n;
+        unsigned count = n >> (sz >> 1);   /* A3 (11-11): sz is 1, 2 or 4 (every caller passes a constant); the A9 has no divide */
+        if (count > c->r[1]) count = c->r[1];
+        n = count * sz;
+        uint8_t *src = X_G(c->r[6]), *dst = X_GW(c->r[7]);
+        /* Forward overlapping REP MOVS propagates earlier writes; memmove would snapshot them. */
+        if (!count || ((uintptr_t)dst > (uintptr_t)src && (uintptr_t)dst - (uintptr_t)src < n)) {
+            st(c, c->r[7], sz, ld(c, c->r[6], sz)); count = 1; n = sz;
+        } else memmove(dst, src, n);
+        c->r[6] += n; c->r[7] += n; c->r[1] -= count;
+    }
+    while (c->r[1]) { st(c, c->r[7], sz, ld(c, c->r[6], sz)); c->r[6] += STEP(sz); c->r[7] += STEP(sz); c->r[1]--; }
+}
+
+void x_str_stos(xctx *c, unsigned sz, int mode)
+{
+    uint32_t v = c->r[0];
+    if (mode != X_STR_ONCE) WATCH("stos");
+    if (mode == X_STR_ONCE) { st(c, c->r[7], sz, v); c->r[7] += STEP(sz); return; }
+    uint32_t byte = v & 0xFFu;
+    int repeated_byte = sz == 1 || (sz == 2 && (v & 0xFFFFu) == byte * 0x101u) ||
+                        (sz == 4 && v == byte * 0x01010101u);
+    while (!c->df && repeated_byte && c->r[1]) {
+        /* Zero/byte-pattern word and dword fills need one translation per
+         * page, not per element. Keep an element crossing a page boundary on
+         * the existing split-write path; adjacent guest pages may not be
+         * adjacent in the host arena. Backward/nonuniform fills stay scalar. */
+        unsigned count = (4096u - (c->r[7] & 0xFFFu)) >> (sz >> 1);   /* A3: sz 1, 2 or 4, no runtime divide */
+        if (count > c->r[1]) count = c->r[1];
+        if (!count) { st(c, c->r[7], sz, v); count = 1; }
+        else memset(X_GW(c->r[7]), (int)byte, count * sz);
+        c->r[7] += count * sz; c->r[1] -= count;
+    }
+    while (c->r[1]) { st(c, c->r[7], sz, v); c->r[7] += STEP(sz); c->r[1]--; }
+}
+
+void x_str_lods(xctx *c, unsigned sz, int mode)
+{
+    do {
+        if (mode != X_STR_ONCE && !c->r[1]) break;
+        uint32_t v = ld(c, c->r[6], sz);
+        if (sz == 1) X_R8L(0) = (uint8_t)v; else if (sz == 2) X_R16(0) = (uint16_t)v; else c->r[0] = v;
+        c->r[6] += STEP(sz);
+        if (mode != X_STR_ONCE) c->r[1]--;
+    } while (mode != X_STR_ONCE);
+}
+
+static inline void cmp_flags(xctx *c, uint32_t a, uint32_t b, unsigned sz)
+{
+    uint32_t m = sz == 4 ? 0xFFFFFFFFu : ((1u << (sz * 8)) - 1u);
+    X_FLAGS(XK_SUB, a, b, (a - b) & m, sz * 8);
+}
+
+void x_str_cmps(xctx *c, unsigned sz, int mode)
+{
+    for (;;) {
+        if (mode != X_STR_ONCE && !c->r[1]) return;
+        uint32_t a = ld(c, c->r[6], sz), b = ld(c, c->r[7], sz);
+        cmp_flags(c, a, b, sz);
+        c->r[6] += STEP(sz); c->r[7] += STEP(sz);
+        if (mode == X_STR_ONCE) return;
+        c->r[1]--;
+        if (mode == X_STR_REPE && a != b) return;
+        if (mode == X_STR_REPNE && a == b) return;
+    }
+}
+
+void x_str_scas(xctx *c, unsigned sz, int mode)
+{
+    uint32_t v = sz == 1 ? (c->r[0] & 0xFF) : sz == 2 ? (c->r[0] & 0xFFFF) : c->r[0];
+    for (;;) {
+        if (mode != X_STR_ONCE && !c->r[1]) return;
+        uint32_t b = ld(c, c->r[7], sz);
+        cmp_flags(c, v, b, sz);
+        c->r[7] += STEP(sz);
+        if (mode == X_STR_ONCE) return;
+        c->r[1]--;
+        if (mode == X_STR_REPE && v != b) return;
+        if (mode == X_STR_REPNE && v == b) return;
+    }
+}
+
+#ifndef __vita__
+/* Debugger convenience (gdb: print xv_guest_ptr(0x2F8CA0)): host address of a guest address (main.c has the Vita one). */
+void *xv_guest_ptr(uint32_t a) { return X_G(a); }
+#endif

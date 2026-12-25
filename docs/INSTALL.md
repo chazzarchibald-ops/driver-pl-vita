@@ -1,0 +1,111 @@
+# How to install
+
+> The VPK is on the [releases page](https://github.com/chazzarchibald-ops/driver-pl-vita/releases).
+
+## What you need
+
+| | |
+|---|---|
+| **Console** | PS Vita or PS TV with HENkaku or Ensō. Tested on one Vita with firmware 3.65; nothing else has been tried yet |
+| **Shader compiler** | `libshacccg.suprx`, set up with ShaRKF00D (step 1) |
+| **500 MHz** | PSVshell or another overclocking plugin (step 2) |
+| **Fourth core** | The CapUnlocker plugin (step 2) |
+| **Space** | About 3.5 GB on the memory card; 1.5 to 3 GB more with the prototype's files |
+| **Game** | Your own Xbox disc image, the **USA / Europe copy** (English, French, German, Spanish, Italian). Its `default.xbe` is dated February 15, 2006. No other copy has been tested, and the port refuses a different `default.xbe` |
+| **Prototype** | Optional: the Xbox prototype of January 6, 2006, for its music, videos and lines |
+
+## 1. The shader compiler (ShaRKF00D)
+
+The port translates the game's graphics programs, the shaders, on the Vita itself. For that it needs a file of Sony's called `libshacccg.suprx`. It cannot be included here, but your own Vita can make it. If you already play other homebrew 3D games, you most likely have it: look for `ur0:data/libshacccg.suprx` in VitaShell.
+
+If it is not there, take **one** of these ways:
+
+**A. ShaRKF00D**
+1. Install Sony's *PSM Runtime* with its **2.01 update**. ShaRKF00D does not work with version 1.00 alone.
+2. Install [ShaRKF00D.vpk](https://github.com/OsirizX/ShaRKF00D/releases) with VitaShell and start it.
+3. It shows nothing and closes by itself. That is normal.
+
+**B. ShaRKBR33D, the easy way**
+1. Connect the Vita to Wi-Fi.
+2. Install [ShaRKBR33D.vpk](https://github.com/Rinnegatamante/ShaRKBR33D/releases) with VitaShell and start it. It fetches the PSM Runtime and does the steps of ShaRKF00D for you.
+
+**C. [VitaDB Downloader](https://github.com/Rinnegatamante/VitaDB-Downloader)** contains the same installer.
+
+Whichever you take, check afterwards that `ur0:data/libshacccg.suprx` is there. You only do this once for all homebrew.
+
+## 2. The plugins
+
+| Plugin | Why | Needed? |
+|---|---|---|
+| [PSVshell](https://github.com/Electry/PSVshell) (firmware 3.60 and 3.65), or another overclocking plugin such as [PSVshellPlus](https://github.com/GrapheneCt/PSVshellPlus) | Runs the processor at 500 MHz. Without a plugin a game gets 444 MHz at most | **Yes**, for the speed described here |
+| [CapUnlocker](https://github.com/GrapheneCt/CapUnlocker) | Lets the game use the fourth core. Cars, music and helpers run there; without it they crowd core 1 | **Yes**, for the speed described here |
+| [kubridge](https://github.com/bythos14/kubridge) | Better crash reports | No |
+
+No other plugin is needed.
+
+**Install them**
+1. Copy `PSVshell.skprx` and `CapUnlocker.skprx` to `ur0:tai/`.
+2. Open `ur0:tai/config.txt` and add both under the line `*KERNEL`:
+
+   ```text
+   *KERNEL
+   ur0:tai/CapUnlocker.skprx
+   ur0:tai/PSVshell.skprx
+   ```
+
+3. Restart the Vita.
+
+[AutoPlugin 2](https://github.com/ONElua/AutoPlugin2) can also install both from a menu. Use only one overclocking plugin at a time. PSVshellPlus has more files; follow its own page.
+
+**Set 500 MHz in PSVshell**
+1. Start the game.
+2. Press **SELECT + Up** until the full menu of PSVshell is open.
+3. Go to CPU, press Cross so that its number turns blue, and press Right until it says 500.
+4. Go to *save profile* and press Cross. From then on it is set each time the game starts.
+
+500 MHz is more than Sony planned for. The Vita gets warmer and the battery empties faster; you do it at your own risk.
+
+## 3. Install the VPK
+
+Copy the VPK to the Vita, open it in VitaShell and install it. The bubble is called **Driver PL Vita**.
+
+## 4. Prepare the game files
+
+Take the files out of your disc image with an Xbox disc tool such as [extract-xiso](https://github.com/XboxDev/extract-xiso). You need `default.xbe`, `driver4.img` and `driver4.L00` to `driver4.L08`.
+
+## 5. Copy them to the Vita
+
+By USB or FTP, so that it looks like this:
+
+```text
+ux0:data/DPLVita/
+├── game/                         the retail game (needed)
+│   ├── default.xbe
+│   ├── driver4.img
+│   └── driver4.L00 ... driver4.L08
+└── proto/                        the prototype (optional)
+    └── driver4.img, driver4.L00 ... driver4.L07
+```
+
+The optional prototype files take about 3 GB.
+
+## 6. First start
+
+- The port checks `default.xbe` and tells you on the screen if it is missing or a different version.
+- It then compiles its shaders. This happens once and again after some updates. Circle skips it; the rest is then compiled while you play, with small stutters.
+- Open the options with **SELECT + Circle**. The prototype's files are switched on in the page SPECIAL.
+
+## Updating
+
+Install the new VPK over the old one. Saves, settings and game files are in `ux0:data/DPLVita/` and stay where they are.
+
+## If something goes wrong
+
+| Problem | Try |
+|---|---|
+| A message about `default.xbe` | The file is missing or from another version of the disc |
+| Black screen at the start | The shader compiler is missing: check that `libshacccg.suprx` is in `ur0:data/` (step 1) |
+| ShaRKF00D ran, but the file is not there | The PSM Runtime is missing or not updated to 2.01. Try ShaRKBR33D |
+| Lower fps than expected | Check in PSVshell that the CPU says 500 MHz, and that CapUnlocker is in `config.txt`. Then lower TRAFFIC DENSITY, PEDESTRIAN DENSITY and DRAW DISTANCE on the page PERFORMANCE |
+| The game freezes | Wait about 40 seconds before you restart, so that the freeze report reaches the memory card. Then send `ux0:data/DPLVita/dpl.log` |
+| A setting broke the picture | Hold L + R while the game starts and set it back there |
