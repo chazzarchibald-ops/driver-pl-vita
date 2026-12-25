@@ -11,6 +11,7 @@ The port's own code and the parts of Xita it changes, under the GNU GPL version 
 | `xita/recomp/`, `xita/runtime/`, `xita/dashboard/` | Xita's Xbox system, sound and Direct3D layers, with our changes |
 | `xita/recompiler/`, `xita/games/dpl_5849/` | Xita's recompiler with our changes, and this game's profile |
 | `tools/` | The shader generator and a build step |
+| `tools/win_files/` | DPL Vita Files, the Windows program that makes the Vita's game folder from your own disc images. `build.sh` builds it with the C# compiler that is part of Windows |
 
 Based on [Xita](https://github.com/Xita-Project/xita) at revision `896d6512b6d8` (2026-10-01). We changed its files between October and December 2026.
 

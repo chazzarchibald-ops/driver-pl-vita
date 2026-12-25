@@ -10,7 +10,8 @@ Driver PL Vita is an unofficial fan project. It exists to study how an original 
 |---|---|---|
 | This repository | The port's source code and documents, and Xita's files as we changed them | The game shown in the pictures |
 | The VPK | The port itself | The game's program, translated and compiled for the Vita, some of its shaders, and pictures made from its title artwork |
-| Neither | | The game's files: disc image, city, cars, music, videos |
+| The Windows program | The program, with lists of file names, positions, sizes and checksums | Nothing |
+| None of these | | The game's files: disc image, city, cars, music, videos |
 
 The source of the translated program is not published.
 

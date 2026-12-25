@@ -71,11 +71,28 @@ Copy the VPK to the Vita, open it in VitaShell and install it. The bubble is cal
 
 ## 4. Prepare the game files
 
-Take the files out of your disc image with an Xbox disc tool such as [extract-xiso](https://github.com/XboxDev/extract-xiso). You need `default.xbe`, `driver4.img` and `driver4.L00` to `driver4.L08`.
+**With our Windows program**
+
+`DPLVitaFiles.exe`, from the [releases page](https://github.com/chazzarchibald-ops/driver-pl-vita/releases), makes the folder for the Vita from your own disc images. It checks that they are the right versions and checks every file it writes. It needs Windows 10 or 11, contains no game files and downloads nothing.
+
+<img src="../images/windows-program.png" width="60%" alt="The Windows program with a retail and a prototype image chosen, both recognised as the right version">
+
+1. Start `DPLVitaFiles.exe`. It is not signed, so Windows may warn you the first time: choose *More info*, then *Run anyway*. Its SHA-256 is on the releases page, and its source is in [source/tools/win_files](../source/tools/win_files).
+2. Under **1**, choose your image of the retail game: `.iso`, `.xiso`, `.bin` or `.cue`, or a folder with the disc's files. Unpack a `.7z`, `.zip` or `.rar` first.
+3. Under **2**, choose the prototype if you want its music, videos and spoken lines. It can be left empty.
+   - *Only its videos and music* takes 1.5 GB.
+   - *The prototype's own disc files* takes 3 GB. This is the form we have used on the Vita; the first one has only been tested on a PC.
+4. Under **3**, choose a folder on your PC and press **Make the files**.
+
+**By hand**
+
+Take `default.xbe`, `driver4.img` and `driver4.L00` to `driver4.L08` out of your disc image with an Xbox disc tool such as [extract-xiso](https://github.com/XboxDev/extract-xiso), and put them in a folder `DPLVita/game`.
+
+For the prototype, put its `driver4.img` and `driver4.L00` to `driver4.L07` in `DPLVita/proto`, together with six small lists from [source/tools/win_files/res](../source/tools/win_files/res): `cut_tracks.tsv`, `list_combined_music.tsv`, `list_fmv.tsv`, `list_music.tsv`, `mapping_fmv.tsv` and `mapping_music.tsv`. Without the lists the port does not use the prototype's files.
 
 ## 5. Copy them to the Vita
 
-By USB or FTP, so that it looks like this:
+Copy the folder `DPLVita` to `ux0:data/` by USB or FTP, so that it looks like this:
 
 ```text
 ux0:data/DPLVita/
@@ -84,10 +101,9 @@ ux0:data/DPLVita/
 │   ├── driver4.img
 │   └── driver4.L00 ... driver4.L08
 └── proto/                        the prototype (optional)
-    └── driver4.img, driver4.L00 ... driver4.L07
+    ├── the small lists (.tsv)
+    └── videos/, music/, speech/  or  driver4.img, driver4.L00 ... driver4.L07
 ```
-
-The optional prototype files take about 3 GB.
 
 ## 6. First start
 
@@ -104,6 +120,7 @@ Install the new VPK over the old one. Saves, settings and game files are in `ux0
 | Problem | Try |
 |---|---|
 | A message about `default.xbe` | The file is missing or from another version of the disc |
+| The prototype's music or videos do not play | Check that the small lists (`.tsv`) are in `ux0:data/DPLVita/proto/`, and that the rows on the page SPECIAL say PROTOTYPE |
 | Black screen at the start | The shader compiler is missing: check that `libshacccg.suprx` is in `ur0:data/` (step 1) |
 | ShaRKF00D ran, but the file is not there | The PSM Runtime is missing or not updated to 2.01. Try ShaRKBR33D |
 | Lower fps than expected | Check in PSVshell that the CPU says 500 MHz, and that CapUnlocker is in `config.txt`. Then lower TRAFFIC DENSITY, PEDESTRIAN DENSITY and DRAW DISTANCE on the page PERFORMANCE |

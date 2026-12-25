@@ -1,0 +1,116 @@
+name	source	archive	offset	size	seconds	kind	match	score	note
+MUSIC\01.XA	retail	L03	0x7F8B000	3429738	212.9	song	PROTO 01	0.937	the prototype has it (fingerprint)
+MUSIC\02.XA	retail	L03	0x82D0800	2826364	175.4	song			
+MUSIC\03.XA	retail	L03	0x8583000	2569482	159.4	song			
+MUSIC\04.XA	retail	L03	0x87F6800	3089220	191.7	song	PROTO 04	0.983	the prototype has it (fingerprint)
+MUSIC\05.XA	retail	L03	0x8AE9000	5885052	365.6	song	PROTO 05	0.815	the prototype has it (fingerprint)
+MUSIC\06.XA	retail	L03	0x9086000	3710516	230.3	song	PROTO 06	0.943	the prototype has it (fingerprint)
+MUSIC\07.XA	retail	L03	0x9410000	2706884	167.9	song	PROTO 07	0.676	the prototype has it (fingerprint)
+MUSIC\08.XA	retail	L03	0x96A5000	2605326	161.6	song	PROTO 08	0.893	the prototype has it (fingerprint)
+MUSIC\09.XA	retail	L03	0x9921800	3250518	201.7	song	PROTO 09	0.899	the prototype has it (fingerprint)
+MUSIC\10.XA	retail	L03	0x9C3B800	2420132	150.1	song	PROTO 10	0.859	the prototype has it (fingerprint)
+MUSIC\11.XA	retail	L03	0x9E8A800	6207648	385.6	song			
+MUSIC\12.XA	retail	L03	0xA476800	2784546	172.8	song			
+MUSIC\13.XA	retail	L03	0xA71E800	5968688	370.8	song	PROTO 13	0.739	the prototype has it (fingerprint)
+MUSIC\14.XA	retail	L03	0xACD0000	7366604	457.7	song			
+MUSIC\15.XA	retail	L03	0xB3D6800	2742728	170.2	song			
+MUSIC\16.XA	retail	L03	0xB674800	3202726	198.8	song			
+MUSIC\18.XA	retail	L03	0xB982800	3979346	247.1	song			
+MUSIC\19.XA	retail	L03	0xBD4E800	5012848	311.3	song	PROTO 19	0.913	the prototype has it (fingerprint)
+MUSIC\20.XA	retail	L03	0xC216800	3017532	187.2	song	PROTO 20	0.916	the prototype has it (fingerprint)
+MUSIC\21.XA	retail	L03	0xC4F7800	3358050	208.4	song			
+MUSIC\22.XA	retail	L03	0xC82B800	3250518	201.7	song	PROTO 22	0.914	the prototype has it (fingerprint)
+MUSIC\23.XA	retail	L03	0xCB45800	2569482	159.4	song			
+MUSIC\24.XA	retail	L03	0xCDB9000	6691542	415.7	song	PROTO 24	0.908	the prototype has it (fingerprint)
+MUSIC\25.XA	retail	L03	0xD41B000	3925580	243.7	song	PROTO 25	0.970	the prototype has it (fingerprint)
+MUSIC\26.XA	retail	L03	0xD7D9800	5030770	312.4	song	PROTO 26	0.956	the prototype has it (fingerprint)
+MUSIC\27.XA	retail	L03	0xDCA6000	3835970	238.1	song	PROTO 27	0.924	the prototype has it (fingerprint)
+MUSIC\28.XA	retail	L03	0xE04F000	4266098	264.9	song	PROTO 28	0.900	the prototype has it (fingerprint)
+MUSIC\29.XA	retail	L03	0xE461000	6679594	415.0	song	PROTO 29	0.704	the prototype has it (fingerprint)
+MUSIC\30.XA	retail	L03	0xEAC0000	2969740	184.3	song	PROTO 30	0.921	the prototype has it (fingerprint)
+MUSIC\31.XA	retail	L03	0xED95800	2898052	179.8	song	PROTO 31	0.945	the prototype has it (fingerprint)
+MUSIC\32.XA	retail	L03	0xF059800	3298310	204.7	song	PROTO 32	0.936	the prototype has it (fingerprint)
+MUSIC\33.XA	retail	L03	0xF37F000	3561166	221.1	song			
+MUSIC\34.XA	retail	L03	0xF6E4800	3638828	225.9	song	PROTO 34	0.873	the prototype has it (fingerprint)
+MUSIC\35.XA	retail	L03	0xFA5D000	3340128	207.3	song	PROTO 35	0.876	the prototype has it (fingerprint)
+MUSIC\36.XA	retail	L03	0xFD8C800	2951818	183.2	song	PROTO 36	0.778	the prototype has it (fingerprint)
+MUSIC\37.XA	retail	L03	0x1005D800	3626880	225.1	song	PROTO 37	0.768	the prototype has it (fingerprint)
+MUSIC\38.XA	retail	L03	0x103D3000	3250518	201.7	song	PROTO 38	0.890	the prototype has it (fingerprint)
+MUSIC\39.XA	retail	L03	0x106ED000	3704542	230.0	song	PROTO 39	0.784	the prototype has it (fingerprint)
+MUSIC\40.XA	retail	L03	0x10A75800	3387920	210.3	song	PROTO 40	0.810	the prototype has it (fingerprint)
+MUSIC\41.XA	retail	L03	0x10DB1000	5030770	312.4	song			
+MUSIC\42.XA	retail	L03	0x1127D800	2748702	170.5	song			
+MUSIC\43.XA	retail	L03	0x1151D000	5407132	335.9	song			
+MUSIC\49.XA	retail	L03	0x11A45800	3071298	190.6	song	PROTO 49	0.956	the prototype has it (fingerprint)
+MUSIC\50.XA	retail	L03	0x11D33800	4349734	270.1	song	PROTO 50	0.929	the prototype has it (fingerprint)
+MUSIC\51.XA	retail	L03	0x12159800	2025848	125.6	song	PROTO 51	0.574	the prototype has it (fingerprint)
+MUSIC\52.XA	retail	L03	0x12348800	2981688	185.0	song	PROTO 52	0.784	the prototype has it (fingerprint)
+MUSIC\53.XA	retail	L03	0x12620800	1494162	92.5	song	PROTO 41	0.890	the prototype has it (fingerprint)
+MUSIC\54.XA	retail	L03	0x1278D800	7808680	485.2	song	PROTO 54	0.885	the prototype has it (fingerprint)
+MUSIC\55.XA	retail	L02	0xC4000	4451292	276.4	song	PROTO 55	0.953	the prototype has it (fingerprint)
+MUSIC\56.XA	retail	L02	0x503000	3853892	239.3	song	PROTO 56	0.770	the prototype has it (fingerprint)
+MUSIC\57.XA	retail	L02	0x8B0000	3579088	222.2	song	PROTO 42	0.938	the prototype has it (fingerprint)
+MUSIC\58.XA	retail	L02	0xC1A000	4027138	250.0	song	PROTO 58	0.778	the prototype has it (fingerprint)
+MUSIC\59.XA	retail	L02	0xFF1800	2718832	168.7	song	PROTO 59	0.743	the prototype has it (fingerprint)
+MUSIC\60.XA	retail	L02	0x1289800	3441686	213.6	song	PROTO 60	0.879	the prototype has it (fingerprint)
+MUSIC\61.XA	retail	L02	0x15D2000	2629222	163.1	song	PROTO 61	0.930	the prototype has it (fingerprint)
+MUSIC\62.XA	retail	L02	0x1854000	4373630	271.6	song	PROTO 62	0.757	the prototype has it (fingerprint)
+MUSIC\63.XA	retail	L02	0x1C80000	4391552	272.7	song	PROTO 63	0.859	the prototype has it (fingerprint)
+MUSIC\64.XA	retail	L02	0x20B0800	4546876	282.4	song	PROTO 64	0.846	the prototype has it (fingerprint)
+MUSIC\65.XA	retail	L02	0x2507000	3214674	199.5	song	PROTO 65	0.884	the prototype has it (fingerprint)
+MUSIC\66.XA	retail	L02	0x2818000	3543244	219.9	song	PROTO 66	0.941	the prototype has it (fingerprint)
+MUSIC\67.XA	retail	L02	0x2B79800	5227912	324.7	song	PROTO 67	0.938	the prototype has it (fingerprint)
+MUSIC\68.XA	retail	L02	0x3076000	4797784	298.0	song	PROTO 68	0.897	the prototype has it (fingerprint)
+MUSIC\69.XA	retail	L02	0x3509800	3423764	212.5	song	PROTO 69	0.780	the prototype has it (fingerprint)
+MUSIC\70.XA	retail	L02	0x384D800	5986610	371.9	song	PROTO 43	0.788	the prototype has it (fingerprint)
+MUSIC\71.XA	retail	L02	0x3E03800	6249466	388.2	song	PROTO 71	0.783	the prototype has it (fingerprint)
+MUSIC\72.XA	retail	L02	0x43F9800	2993636	185.8	song	PROTO 72	0.827	the prototype has it (fingerprint)
+MUSIC\73.XA	retail	L02	0x46D4800	2503768	155.3	song	PROTO 73	0.930	the prototype has it (fingerprint)
+MUSIC\74.XA	retail	L02	0x4938000	3943502	244.8	song	PROTO 74	0.843	the prototype has it (fingerprint)
+MUSIC\75.XA	retail	L02	0x4CFB000	3011558	186.9	song	PROTO 75	0.895	the prototype has it (fingerprint)
+MUSIC\76.XA	retail	L02	0x4FDA800	3883762	241.1	song	PROTO 76	0.950	the prototype has it (fingerprint)
+MUSIC\77.XA	retail	L02	0x538F000	2904026	180.2	song	PROTO 44	0.903	the prototype has it (fingerprint)
+MUSIC\78.XA	retail	L02	0x5654000	2856234	177.2	song	PROTO 45	0.919	the prototype has it (fingerprint)
+MUSIC\79.XA	retail	L02	0x590D800	3238570	201.0	song	PROTO 47	0.881	the prototype has it (fingerprint)
+MUSIC\80.XA	retail	L02	0x5C24800	2521690	156.4	song	PROTO 48	0.540	the prototype has it (fingerprint)
+MUSIC\81.XA	retail	L02	0x5E8C800	4051034	251.5	song			
+MUSIC\82.XA	retail	L02	0x626A000	2163250	134.1	song			
+MUSIC\83.XA	retail	L02	0x647A800	3429738	212.9	song			
+MUSIC\84.XA	retail	L02	0x67C0000	3961424	245.9	song			
+MUSIC\85.XA	retail	L02	0x6B87800	3375972	209.5	song			
+MUSIC\86.XA	retail	L02	0x6EC0000	5532586	343.7	song			
+MUSIC\87.XA	retail	L02	0x7407000	3435712	213.2	song			
+MUSIC\88.XA	retail	L02	0x774E000	3148960	195.4	song			
+MUSIC\89.XA	retail	L02	0x7A4F000	3602984	223.7	song			
+MUSIC\90.XA	retail	L02	0x7DBF000	3620906	224.8	song			
+MUSIC\91.XA	retail	L02	0x8133800	5490768	341.1	song			
+MUSIC\92.XA	retail	L02	0x8670800	3614932	224.4	song			
+MUSIC\A.XA	retail	L02	0x89E3800	5311548	329.9	score	PROTO A	0.487	the prototype has it (fingerprint)
+MUSIC\B.XA	retail	L02	0x8EF4800	4947134	307.2	score	PROTO B	0.787	the prototype has it (fingerprint)
+MUSIC\C.XA	retail	L02	0x93AC800	4517006	280.5	score	PROTO C	0.741	the prototype has it (fingerprint)
+MUSIC\D.XA	retail	L02	0x97FB800	5251808	326.2	score	PROTO D	0.614	the prototype has it (fingerprint)
+MUSIC\E.XA	retail	L02	0x9CFE000	6655698	413.5	score	PROTO E	0.827	the prototype has it (fingerprint)
+MUSIC\F.XA	retail	L02	0xA357000	5138302	319.1	score	PROTO F	0.767	the prototype has it (fingerprint)
+MUSIC\G.XA	retail	L02	0xA83D800	3758308	233.3	score	PROTO G	0.946	the prototype has it (fingerprint)
+MUSIC\H.XA	retail	L02	0xABD3800	4421422	274.6	score	PROTO H	0.950	the prototype has it (fingerprint)
+MUSIC\CITY.XA	retail	L02	0xB00B000	4319864	268.2	city	PROTO CITY	0.835	the prototype has it (fingerprint)
+PROTO 02	proto	L02	0xA865800	3399868	211.0	song		0.224	unique; best retail match MUSIC\21.XA 0.224
+PROTO 03	proto	L02	0xABA4000	2904026	180.2	song		0.235	unique; best retail match MUSIC\54.XA 0.235
+PROTO 11	proto	L02	0xC4F6000	3065324	190.2	song		0.238	unique; best retail match MUSIC\76.XA 0.238
+PROTO 12	proto	L02	0xC7E2800	5717780	355.2	song		0.199	unique; best retail match MUSIC\26.XA 0.199
+PROTO 14	proto	L02	0xD303800	5180120	321.7	song		0.204	unique; best retail match MUSIC\26.XA 0.204
+PROTO 15	proto	L02	0xD7F4800	2844286	176.5	song		0.216	unique; best retail match MUSIC\50.XA 0.216
+PROTO 16	proto	L02	0xDAAB000	5006874	311.0	song		0.200	unique; best retail match MUSIC\69.XA 0.200
+PROTO 17	proto	L02	0xDF71800	4254150	264.1	song		0.203	unique; best retail match MUSIC\15.XA 0.203
+PROTO 18	proto	L02	0xE380800	7163488	445.1	song		0.190	unique; best retail match MUSIC\67.XA 0.190
+PROTO 21	proto	L02	0xF1FD000	4893368	303.9	song		0.191	unique; best retail match MUSIC\67.XA 0.191
+PROTO 23	proto	L02	0xF9C0800	3053376	189.5	song		0.197	unique; best retail match MUSIC\36.XA 0.197
+PROTO 33	proto	L02	0x11ED9000	4905316	304.6	song		0.240	unique; best retail match MUSIC\66.XA 0.240
+PROTO 46	proto	L01	0x2686000	3399868	211.0	song		0.185	unique; best retail match MUSIC\40.XA 0.185
+PROTO 53	proto	L01	0x3BC7800	3835970	238.1	song		0.323	unique; best retail match MUSIC\21.XA 0.323
+PROTO 57	proto	L01	0x4ECF000	3877788	240.7	song		0.332	unique; best retail match MUSIC\91.XA 0.332
+PROTO 70	proto	L01	0x7EB1000	3973372	246.7	song		0.235	unique; best retail match MUSIC\30.XA 0.235
+PROTO driver4.L00 0x11B7F800	proto	L00	0x11B7F800	1231306	76.2	unnamed		0.260	unique; best retail match MUSIC\91.XA 0.260
+PROTO driver4.L00 0x1204E000	proto	L00	0x1204E000	729490	45.0	unnamed		0.394	unique; best retail match MUSIC\88.XA 0.394; near the threshold: listen
+PROTO driver4.L00 0x12100800	proto	L00	0x12100800	197804	11.9	unnamed		0.395	unique; best retail match MUSIC\91.XA 0.395; near the threshold: listen
+PROTO driver4.L00 0x12131000	proto	L00	0x12131000	185856	11.1	unnamed		0.370	unique; best retail match MUSIC\77.XA 0.370; near the threshold: listen

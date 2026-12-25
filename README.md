@@ -94,12 +94,12 @@ The VPK is on the [releases page](https://github.com/chazzarchibald-ops/driver-p
 - **The processor at 500 MHz,** with [PSVshell](https://github.com/Electry/PSVshell) or another overclocking plugin of your choice. ([How to set it](docs/INSTALL.md#2-the-plugins))
 - **[CapUnlocker](https://github.com/GrapheneCt/CapUnlocker),** the plugin that lets the game use the Vita's fourth core.
 - Your own Xbox disc image of the game, the **USA / Europe copy** (English, French, German, Spanish, Italian). No other copy has been tested.
-- About 3.5 GB free on the memory card, and about 3 GB more if you add the prototype's files.
+- About 3.5 GB free on the memory card, and 1.5 to 3 GB more if you add the prototype's files.
 
 **Steps**
 1. Set up the shader compiler and the two plugins, then restart the Vita.
 2. Install the VPK with VitaShell.
-3. Take the game files out of your disc image with an Xbox disc tool such as [extract-xiso](https://github.com/XboxDev/extract-xiso).
+3. Make the game files from your disc image with our Windows program `DPLVitaFiles.exe`, also on the releases page. Without Windows, use an Xbox disc tool such as [extract-xiso](https://github.com/XboxDev/extract-xiso). ([Both ways](docs/INSTALL.md#4-prepare-the-game-files))
 4. Copy them to the Vita:
 
    ```text
@@ -112,6 +112,28 @@ The VPK is on the [releases page](https://github.com/chazzarchibald-ops/driver-p
 5. Start the game and set the processor to 500 MHz. The first start compiles shaders and takes longer.
 
 If a game file is missing or is the wrong version, the port says so on the screen.
+
+## The Windows program
+
+The VPK has no game files, so you have to make them from your own disc image. **DPL Vita Files** (`DPLVitaFiles.exe`, on the [releases page](https://github.com/chazzarchibald-ops/driver-pl-vita/releases)) does that for you.
+
+<img src="images/windows-program.png" width="60%" alt="The Windows program with a retail and a prototype image chosen, both recognised as the right version">
+
+**What it does**
+1. **Checks your disc image.** It says at once whether this is the version the port needs. If not, it tells you what you have: another date, the prototype, a changed copy or another game.
+2. **Takes out the game.** It copies the 11 files the port needs into the folder `DPLVita/game`.
+3. **Takes out the prototype's extras, if you have it.** That is 51 videos, 93 music tracks and 44 speech recordings from the Xbox prototype of January 6, 2006, for the songs, cutscenes and lines that differ from the finished game. You can also take the prototype's disc files as they are.
+4. **Adds the small lists** that tell the port which prototype video, song or line belongs where.
+5. **Checks every file it makes** against a known checksum, so a damaged image is noticed on the PC and not in the game.
+
+Afterwards you copy the folder `DPLVita` to `ux0:data/` on the Vita.
+
+**What it does not do**
+- It contains no game files, downloads nothing and does not use the internet.
+- It does not change your disc images or anything else in the folder you choose.
+- It does not convert anything. The files are exact copies of what is on the disc.
+
+You can stop it at any time; the next run goes on where it left off. It needs Windows 10 or 11 and nothing else. It is not signed, so Windows may warn you the first time. Its source code is in [source/tools/win_files](source/tools/win_files), and the steps are in the [install guide](docs/INSTALL.md#4-prepare-the-game-files).
 
 ## Controls
 
@@ -150,7 +172,7 @@ All figures were measured on one Vita with its processor at 500 MHz and with Cap
 
 ## What is in this repository
 
-The write-up, pictures and licences, and the port's own source code in [source/](source/README.md): the renderer, the menu, the weather, the work on the four cores, the game functions we wrote new by hand, and Xita's files as we changed them. The parts made from the game's program are left out, so this source does not build the game by itself.
+The write-up, pictures and licences, and the port's own source code in [source/](source/README.md): the renderer, the menu, the weather, the work on the four cores, the game functions we wrote new by hand, the Windows program that prepares the game files, and Xita's files as we changed them. The parts made from the game's program are left out, so this source does not build the game by itself.
 
 The repository will never contain game files, the source of the translated game program, the game's shaders, or Sony or Microsoft software.
 
