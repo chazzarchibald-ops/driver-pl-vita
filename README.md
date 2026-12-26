@@ -99,8 +99,9 @@ The VPK is on the [releases page](https://github.com/chazzarchibald-ops/driver-p
 **Steps**
 1. Set up the shader compiler and the two plugins, then restart the Vita.
 2. Install the VPK with VitaShell.
-3. Make the game files from your disc image with our Windows program `DPLVitaFiles.exe`, also on the releases page. Without Windows, use an Xbox disc tool such as [extract-xiso](https://github.com/XboxDev/extract-xiso). ([Both ways](docs/INSTALL.md#4-prepare-the-game-files))
-4. Copy them to the Vita:
+3. Copy the data files: unpack `DPLVita-data-files.zip` from the [releases page](https://github.com/chazzarchibald-ops/driver-pl-vita/releases) to `ux0:data/` on the Vita. It makes the folders `game` and `proto`, with six small lists in `proto`. The prototype's files do not work without these lists.
+4. Take the game files out of your disc image with our Windows program `DPLVitaFiles.exe`, also on the releases page, or by hand with an Xbox disc tool such as [extract-xiso](https://github.com/XboxDev/extract-xiso). ([Both ways](docs/INSTALL.md#4-prepare-the-game-files))
+5. Copy them to the Vita, into the folder `game`:
 
    ```text
    ux0:data/DPLVita/game/
@@ -109,18 +110,17 @@ The VPK is on the [releases page](https://github.com/chazzarchibald-ops/driver-p
    └── driver4.L00 ... driver4.L08
    ```
 
-5. Start the game and set the processor to 500 MHz. The first start compiles shaders and takes longer.
+6. Start the game and set the processor to 500 MHz. The first start compiles shaders and takes longer.
 
 If a game file is missing or is the wrong version, the port says so on the screen.
 
 **Optional: the prototype's music, videos and spoken lines**
 
-These come from the Xbox prototype of January 6, 2006, and go into a folder of their own called `proto`, next to `game`. The Windows program makes that folder for you if you choose the prototype's image under **2**. To do it by hand, with your own image:
+These come from the Xbox prototype of January 6, 2006, and go into the folder `proto`, next to `game`. The Windows program prepares them for you if you choose the prototype's image under **2**. To do it by hand, with your own image:
 
-1. Unpack the image with the disc tool, into a different folder than the retail game: both discs have files with the same names.
-2. On the Vita, make the folder `proto` in `ux0:data/DPLVita/`.
-3. Copy the prototype's `driver4.L00` to `driver4.L07` into it. They take 3 GB.
-4. Put the six small lists into it too. They are in this repository, in [source/tools/win_files/res](source/tools/win_files/res): press **Code**, then **Download ZIP** to get them all at once. Without them the port ignores the prototype.
+1. Copy the data files to the Vita first, as in step 3 above. They put the six small lists into `proto`.
+2. Take the files out of the prototype's image with the disc tool, into a different folder than the retail game: both discs have files with the same names.
+3. Copy the prototype's `driver4.L00` to `driver4.L07` into `ux0:data/DPLVita/proto/`, next to the lists. They take 3 GB.
 
    ```text
    ux0:data/DPLVita/
@@ -135,7 +135,7 @@ These come from the Xbox prototype of January 6, 2006, and go into a folder of t
        └── mapping_music.tsv
    ```
 
-5. In the game, press **SELECT + Circle**, open the page **SPECIAL** and set MUSIC, VIDEOS and DIALOGUE to PROTOTYPE.
+4. In the game, press **SELECT + Circle**, open the page **SPECIAL** and set MUSIC, VIDEOS and DIALOGUE to PROTOTYPE.
 
 The same with more detail: [the prototype by hand](docs/INSTALL.md#the-prototype-by-hand-optional).
 
