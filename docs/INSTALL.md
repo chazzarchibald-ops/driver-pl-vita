@@ -71,7 +71,7 @@ Copy the VPK to the Vita, open it in VitaShell and install it. The bubble is cal
 
 ## 4. Prepare the game files
 
-**With our Windows program**
+### With our Windows program
 
 `DPLVitaFiles.exe`, from the [releases page](https://github.com/chazzarchibald-ops/driver-pl-vita/releases), makes the folder for the Vita from your own disc images. It checks that they are the right versions and checks every file it writes. It needs Windows 10 or 11, contains no game files and downloads nothing.
 
@@ -84,11 +84,41 @@ Copy the VPK to the Vita, open it in VitaShell and install it. The bubble is cal
    - *The prototype's own disc files* takes 3 GB. This is the form we have used on the Vita; the first one has only been tested on a PC.
 4. Under **3**, choose a folder on your PC and press **Make the files**.
 
-**By hand**
+### The retail game by hand
 
-Take `default.xbe`, `driver4.img` and `driver4.L00` to `driver4.L08` out of your disc image with an Xbox disc tool such as [extract-xiso](https://github.com/XboxDev/extract-xiso), and put them in a folder `DPLVita/game`.
+You need an Xbox disc tool such as [extract-xiso](https://github.com/XboxDev/extract-xiso/releases), for Windows, Mac or Linux. Unpack a `.7z`, `.zip` or `.rar` first.
 
-For the prototype, put its `driver4.img` and `driver4.L00` to `driver4.L07` in `DPLVita/proto`, together with six small lists from [source/tools/win_files/res](../source/tools/win_files/res): `cut_tracks.tsv`, `list_combined_music.tsv`, `list_fmv.tsv`, `list_music.tsv`, `mapping_fmv.tsv` and `mapping_music.tsv`. Without the lists the port does not use the prototype's files.
+1. Take the files out of your disc image. With extract-xiso, in a terminal:
+
+   ```text
+   extract-xiso -d retail "your retail image.iso"
+   ```
+
+2. Make a folder `DPLVita` with a folder `game` in it.
+3. Copy these 11 files from `retail` to `DPLVita/game`: `default.xbe`, `driver4.img`, and `driver4.L00` to `driver4.L08`.
+
+### The prototype by hand (optional)
+
+This adds the music, videos and spoken lines of the Xbox prototype of January 6, 2006. The game itself stays the retail one.
+
+1. Take the files out of the prototype's image, **into a folder of its own**. Both discs have files with the same names, so never mix them. A `.bin` image is given in the same way:
+
+   ```text
+   extract-xiso -d prototype "your prototype image.iso"
+   ```
+
+2. Check that it is the right prototype: its `driver4.L00` has 1,017,118,720 bytes. The retail game's has 927,989,760.
+3. Make a folder `proto` in `DPLVita`, next to `game`.
+4. Copy `driver4.L00` to `driver4.L07` from `prototype` to `DPLVita/proto`. They take 3 GB. The port does not read the prototype's `default.xbe`, `driver4.img` and `driver4.L07`, so you can leave these out if you are short of space.
+5. Get the six small lists. They tell the port where each song, video and line is, and **without them it ignores the prototype.** On the [main page](https://github.com/chazzarchibald-ops/driver-pl-vita) press **Code**, then **Download ZIP**, unpack it and open `source/tools/win_files/res`. Copy these to `DPLVita/proto`:
+   - `cut_tracks.tsv`
+   - `list_combined_music.tsv`
+   - `list_fmv.tsv`
+   - `list_music.tsv`
+   - `mapping_fmv.tsv`
+   - `mapping_music.tsv`
+
+If you only want the smaller form, with just the videos and music (1.5 GB), use the Windows program: it cuts them out of the disc's files and checks each one.
 
 ## 5. Copy them to the Vita
 
@@ -102,14 +132,21 @@ ux0:data/DPLVita/
 │   └── driver4.L00 ... driver4.L08
 └── proto/                        the prototype (optional)
     ├── the small lists (.tsv)
-    └── videos/, music/, speech/  or  driver4.img, driver4.L00 ... driver4.L07
+    └── driver4.L00 ... driver4.L07   or   videos/, music/, speech/
 ```
 
 ## 6. First start
 
 - The port checks `default.xbe` and tells you on the screen if it is missing or a different version.
 - It then compiles its shaders. This happens once and again after some updates. Circle skips it; the rest is then compiled while you play, with small stutters.
-- Open the options with **SELECT + Circle**. The prototype's files are switched on in the page SPECIAL.
+- Open the options with **SELECT + Circle**.
+- If you added the prototype's files, switch them on in the options, on the page SPECIAL:
+
+  | Row | Choices |
+  |---|---|
+  | MUSIC | RETAIL, PROTOTYPE, or RETAIL + PROTO: the retail music plus the songs that were cut |
+  | VIDEOS | RETAIL or PROTOTYPE |
+  | DIALOGUE | RETAIL or PROTOTYPE, for the 22 lines that differ. This row only shows when the files are there |
 
 ## Updating
 
@@ -120,7 +157,7 @@ Install the new VPK over the old one. Saves, settings and game files are in `ux0
 | Problem | Try |
 |---|---|
 | A message about `default.xbe` | The file is missing or from another version of the disc |
-| The prototype's music or videos do not play | Check that the small lists (`.tsv`) are in `ux0:data/DPLVita/proto/`, and that the rows on the page SPECIAL say PROTOTYPE |
+| The prototype's music or videos do not play, or there is no DIALOGUE row | Check that the six small lists (`.tsv`) are in `ux0:data/DPLVita/proto/` itself, not in a folder inside it, and that the rows on the page SPECIAL say PROTOTYPE |
 | Black screen at the start | The shader compiler is missing: check that `libshacccg.suprx` is in `ur0:data/` (step 1) |
 | ShaRKF00D ran, but the file is not there | The PSM Runtime is missing or not updated to 2.01. Try ShaRKBR33D |
 | Lower fps than expected | Check in PSVshell that the CPU says 500 MHz, and that CapUnlocker is in `config.txt`. Then lower TRAFFIC DENSITY, PEDESTRIAN DENSITY and DRAW DISTANCE on the page PERFORMANCE |

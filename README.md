@@ -113,6 +113,32 @@ The VPK is on the [releases page](https://github.com/chazzarchibald-ops/driver-p
 
 If a game file is missing or is the wrong version, the port says so on the screen.
 
+**Optional: the prototype's music, videos and spoken lines**
+
+These come from the Xbox prototype of January 6, 2006, and go into a folder of their own called `proto`, next to `game`. The Windows program makes that folder for you if you choose the prototype's image under **2**. To do it by hand, with your own image:
+
+1. Unpack the image with the disc tool, into a different folder than the retail game: both discs have files with the same names.
+2. On the Vita, make the folder `proto` in `ux0:data/DPLVita/`.
+3. Copy the prototype's `driver4.L00` to `driver4.L07` into it. They take 3 GB.
+4. Put the six small lists into it too. They are in this repository, in [source/tools/win_files/res](source/tools/win_files/res): press **Code**, then **Download ZIP** to get them all at once. Without them the port ignores the prototype.
+
+   ```text
+   ux0:data/DPLVita/
+   ├── game/                        the retail game, as above
+   └── proto/                       the prototype
+       ├── driver4.L00 ... driver4.L07
+       ├── cut_tracks.tsv
+       ├── list_combined_music.tsv
+       ├── list_fmv.tsv
+       ├── list_music.tsv
+       ├── mapping_fmv.tsv
+       └── mapping_music.tsv
+   ```
+
+5. In the game, press **SELECT + Circle**, open the page **SPECIAL** and set MUSIC, VIDEOS and DIALOGUE to PROTOTYPE.
+
+The same with more detail: [the prototype by hand](docs/INSTALL.md#the-prototype-by-hand-optional).
+
 ## The Windows program
 
 The VPK has no game files, so you have to make them from your own disc image. **DPL Vita Files** (`DPLVitaFiles.exe`, on the [releases page](https://github.com/chazzarchibald-ops/driver-pl-vita/releases)) does that for you.
