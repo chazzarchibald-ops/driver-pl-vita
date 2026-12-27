@@ -11,6 +11,7 @@
 
 <p align="center">
   <a href="#features">Features</a> ·
+  <a href="#the-hd-look">HD look</a> ·
   <a href="#screenshots">Screenshots</a> ·
   <a href="#how-to-install">Install</a> ·
   <a href="#controls">Controls</a> ·
@@ -51,6 +52,18 @@ This is a fan port of the Xbox version of *Driver: Parallel Lines*. It is not an
 - Music, videos and 22 spoken lines from the January 2006 Xbox prototype, if you have it.
 
 The full list, page by page, is in [docs/FEATURES.md](docs/FEATURES.md).
+
+## The HD look
+
+**Coming in release 0.9.1.** TK in 1978 and his first car in finer detail, cars that mirror the sky and the street around them, and the light of the game's own cutscenes. Every part is a switch in the options menu and starts off, so the original look stays until you change it.
+
+<img src="images/hd-look.jpg" width="100%" alt="TK aims a shotgun beside his silver car under a deep blue sky; the hood mirrors the sky, and his jacket, face and hair are drawn in fine detail">
+
+| The original look | The HD look |
+|:---:|:---:|
+| <img src="images/original-look.jpg" alt="The same place in the game's own look: a hazy sky, a plain grey car and the original model of TK"> | <img src="images/hd-look.jpg" alt="The same place with the HD models, car reflections and cutscene light switched on"> |
+
+Both pictures were taken at the same spot on a real Vita.
 
 ## Screenshots
 
