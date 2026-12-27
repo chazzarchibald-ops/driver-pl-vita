@@ -32,6 +32,7 @@ In November we also went through 79 Vita ports to see how they share work betwee
 - [ShaRKF00D](https://github.com/OsirizX/ShaRKF00D) by OsirizX, [ShaRKBR33D](https://github.com/Rinnegatamante/ShaRKBR33D) by Rinnegatamante and [PSVshell](https://github.com/Electry/PSVshell) by Electry, which players need to set the port up.
 - [iced-x86](https://github.com/icedland/iced) reads the Xbox code, [XbSymbolDatabase](https://github.com/Cxbx-Reloaded/XbSymbolDatabase) names the Xbox library functions, [xxHash](https://github.com/Cyan4973/xxHash) finds changed data.
 - [Ghidra](https://ghidra-sre.org) for reading the game, [xemu](https://github.com/xemu-project/xemu) for comparing with the Xbox, [vitacompanion](https://github.com/devnoname120/vitacompanion) and [vita-parse-core](https://github.com/xyzz/vita-parse-core) for testing on the Vita.
+- [Human Base Meshes](https://www.blender.org/download/demo-files/) of Blender (CC0): the start of the HD TK's head. [Blender](https://www.blender.org) for viewing and thinning the models.
 - The font of "Port by badmanwazzy37" is Righteous, by Astigmatic (SIL Open Font License).
 
 ## The game

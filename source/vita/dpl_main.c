@@ -24,6 +24,7 @@
 #include "dpl_safefile.h"   /* ideas_1129 SAFE SAVE: env.txt / options.txt read as the menu reads them (.bak / .tmp) */
 #include "dpl_render.h"
 #include "dpl_xbe.h"        /* R479: the program from the player's default.xbe */
+#include "dpl_first.h"      /* port (12-26): a first start: folders, lists, known shaders, the loading screen */
 #include "gxm/xgl_seen.h"   /* R457: COMPILE SHADERS, the GPU layer's seen list (dpl/gxm/xgl_prog.c) */
 #include <kubridge.h>
 #if __has_include("dpl_build_tag.h")
@@ -105,7 +106,7 @@ static int load_program(uint8_t *dst)
     char yours[64];
     snprintf(yours, sizeof yours, "Yours has %d bytes, it should have %u.", r.bytes, (unsigned)DPL_XBE_FILE);
     const char *const missing[] = { "This port plays your own copy of the game.", "", "Copy the game's files to this folder on the Vita:",
-                                    "    ux0:data/DPLVita/game", "", "The file default.xbe is not there." };
+                                    "    ux0:data/DPLVita/game", "", "The folder is there, but default.xbe is not in it." };
     const char *const other[] = { "default.xbe is there, but this port cannot use it.", "", "It needs the file of the Xbox version for",
                                   "USA and Europe, not changed in any way.", "",
                                   r.xbe == DPL_XBE_SIZE || r.xbe == DPL_XBE_NOT_XBE ? yours : "Yours has the right size but other contents.",
@@ -222,14 +223,19 @@ static int guest_main(SceSize args, void *argp)
         if (seen < 0) dpl_logf("[dpl] [fail] COMPILE SHADERS: xgl_seen_load(key version %u) returned %d: no seen list this boot\n",
                                (unsigned)dpl_prog_key_version, seen);
         else dpl_logf("[dpl] COMPILE SHADERS: seen list loaded, %d programs (key version %u)\n", seen,
-                      (unsigned)dpl_prog_key_version); }
+                      (unsigned)dpl_prog_key_version);
+        if (seen >= 0) dpl_first_seeds(); }                /* port (12-26): and the programs that come with the port */
+    dpl_loading(5);
+    dpl_first_files();                                  /* port (12-26): folders and the prototype's lists, also when the game's files are not there yet */
+    dpl_loading(10);
     { extern void dpl_settings_prepare(void); dpl_settings_prepare(); }   /* r324: L + R watched while the image loads */
     uint8_t *dst = g_xram + xk_mem_image_arena_offset();
     if (!load_program(dst)) return -1;
     dpl_logf("[dpl] arena %u MB at %p, image %u KB at %08X, %u ms\n", arena >> 20, g_xram, size >> 10, base,
              (unsigned)((sceKernelGetProcessTimeWide() - t0) / 1000));
 
-    { extern void dpl_settings_boot(void); dpl_settings_boot(); }   /* r321: SPECIAL CONFIGURATIONS (LiveArea button or L + R) */
+    dpl_loading(35);
+    if (!dpl_settings_boot()) return -1;                /* the font, the shaders of a first start, r321: SPECIAL CONFIGURATIONS (LiveArea button or L + R) */
     {   /* R443 (port, 11-15): PAD RECORD / PAD REPLAY's BOOT START (the rows' AT NEXT BOOT, vita/xk_os_vita_dpl.c dpl_pad_boot):
          * pad_boot.txt read once and renamed pad_boot.done, FIXED DT's rate set (dpl_fixdt_hz) and the run armed at frame 0, the
          * first frame started after boot. Here, before the guest's first instruction (xk_init / the entry thread below): its CRT

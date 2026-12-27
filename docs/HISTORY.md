@@ -2,7 +2,7 @@
 
 The work always went in the same circle: measure on the Vita, find what costs the most, try something, measure again. Many ideas failed. They are written down here so that nobody has to repeat them, and because the failures taught us as much as the successes.
 
-Builds are numbered R1, R2 and so on. Release 0.9 grew out of build R488.
+Builds are numbered R1, R2 and so on. Release 0.9 is build R489, release 0.9.1 is R496.
 
 - [The way to 30 fps](#the-way-to-30-fps)
 - [Month by month](#month-by-month)
@@ -81,6 +81,12 @@ No tests on the Vita. The last build of November waited on the memory card.
 - **December 11 to 14.** The car job was rebuilt twice, and similar draws began to share their set-up. Over 56 places on two drives: 17.4 to 22.5 fps.
 - **December 15 to 22.** The heaviest functions left were written again by hand: animation, collisions, water, sprites, prop physics, visibility. One wrong refusal in the ground check was found too: police crashes went from 12.6 to 21.8 fps.
 - **December 22 to 25.** Rain, snow, wet roads, our own glow and blur, PlayStation buttons and the new menu. A fault that made long sessions slower was found and fixed.
+
+### December 26 and 27: release 0.9.1
+
+- **The first start.** Release 0.9 sat on a black screen for about 95 seconds, because it made 512 empty folders on the memory card before the first picture. Now it takes about 4 seconds to the loading screen.
+- **The HD look.** New models of TK and his first car, measured against eight pictures from the cutscenes, plus the cutscenes' light and cars that mirror the real street.
+- **The black square around the steering wheel,** reported by a player. The Xbox can leave out the empty points of a picture with a setting the port had never read. Only the insides of the cars rely on it.
 
 ## What worked
 

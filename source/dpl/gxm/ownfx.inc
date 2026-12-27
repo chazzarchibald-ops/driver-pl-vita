@@ -11,17 +11,20 @@
 #if OWN_PART == 1
 int dpl_own_glow = 0, dpl_own_blur = 1;       /* the rows GLOW and SPEED BLUR (dpl_menu.c); initializers = the rows' defaults, the blur ON since gxm109 (the user); either one ON holds dpl_glow_real at 0 there */
 typedef struct {
-    uint32_t on;                              /* 1 blur, 2 glow */
+    uint32_t on;                              /* 1 blur, 2 glow, 4 MOVIE LIGHT's picture curve (port 12-26), 8 SATURATION / NIGHT LIGHT (port 12-26) */
     float zoom[4][4];                         /* the blur's 16 reads: scale about the centre, weight, scale, weight; k0 of them in ... */
     float zoom2[4][4];                        /* ... and the other 8 */
     float mask[4], alpha;                     /* mask = min(1, 2 |uv * xy + zw|), times alpha (the game's 128 x 128 mask picture is that cone) */
     float thr[4];                             /* the threshold r g b, the gain */
     float copy, add;                          /* the first copy's reach (a part of the picture), the strength over the frame */
+    float movie;                              /* port (12-26): the curve's strength, 1 by day, 0 at night */
+    float sat, mid;                           /* port (12-26): SATURATION: 0 grey, 1 as it is; NIGHT LIGHT: the picture's middle, s + mid s (1 - s) */
     float r[5], w[6];                         /* the one pass: 5 rings, the centre's weight and theirs */
 } own_t;
 static own_t g_own;                           /* filled while the chain is recorded */
 static int g_own_st;                          /* this frame: 0 no chain yet, 1 in it, 2 done with it */
 static float g_own_z[2][4], g_own_zw[2][4];   /* the two zoom passes as the game set them */
+static int g_own_nomovie;                     /* port (12-26), the render thread's: the curve's program did not compile: the frames go without it */
 static unsigned g_own_n[4];                   /* for the 5 s line: frames laid on, with blur, with glow; frames with a chain that stayed as they were */
 #define OWN_TW(i) (0x3E50D0u + (i) * 0x20Cu + 0x208u)   /* the developer table's value (dpl_menu.c DEV TABLE): 4..6 threshold, 7 gain %, 8 rounds, 9 blend %, 10 / 11 radius and its step, 13 the copy's reach */
 /* n rounds as one pass (tests/fit.py; the radii as parts of the picture, at the game's radius 2 + 4 a round) */
@@ -59,7 +62,7 @@ static void own_vsc(float (*o)[4], unsigned lo, unsigned n)
 }
 static int own_want(void)                     /* may this frame be laid on the display? Asked once, at the chain's first draw */
 {
-    return dpl_skip_undrawn == 2 && !dpl_glow_real && g_fbo_on && g_native && g_rs_class == 0 && g_vw == g_tw && g_vh == g_th_rec && g_tw == DISP_W && g_th_rec == DISP_H;
+    return dpl_skip_undrawn == 2 && !dpl_glow_real && g_fbo_on && g_native && (g_rs_class == 0 || (g_rs_class == 2 && dpl_pic_live)) && g_vw == g_tw && g_vh == g_th_rec && g_tw == DISP_W && g_th_rec == DISP_H;
 }
 /* a draw of the chain that is being left out: `bb` 0 into an offscreen target, 1 over the frame. Only with a row ON */
 static void own_see(int bb)
@@ -105,6 +108,14 @@ static void own_emit(void)
     g_own_st = 2;
     own_t *o = &g_own; const uint32_t s = o->on;
     o->on = (dpl_own_blur && (s & 44u) == 44u && o->alpha > 0.0f ? 1u : 0u) | (dpl_own_glow && (s & 80u) == 80u && o->add > 0.0f ? 2u : 0u);
+    if (__builtin_expect(dpl_pic_live, 0)) {     /* port (12-26): in the pause menu the curve and the colours only, so the picture stays when the menu opens */
+        static const float k_sat[5] = { 0.0f, 0.6f, 1.0f, 1.25f, 1.5f };
+        if (g_rs_class != 0) o->on = 0;
+        if (dpl_movie_live && dpl_movie_k > 0.01f) { o->on |= 4u; o->movie = dpl_movie_k < 1.0f ? dpl_movie_k : 1.0f; }
+        o->sat = (unsigned)dpl_saturation < 5u ? k_sat[dpl_saturation] : 1.0f;
+        o->mid = dpl_pic_live & 4 ? dpl_night_mid : 0.0f;
+        if (o->sat != 1.0f || o->mid > 0.004f || o->mid < -0.004f) o->on |= 8u;   /* by day NIGHT LIGHT needs no copy */
+    }
     if (!o->on) { g_own_n[3]++; return; }     /* GLOW off and below the blur's speed: the frame ends as ever */
     if (o->on & 1u)
         for (unsigned i = 0; i < 16u; ++i) { float *z = i < 8u ? &o->zoom[i >> 1][(i & 1u) * 2u] : &o->zoom2[(i - 8u) >> 1][(i & 1u) * 2u]; z[0] = g_own_z[0][i & 3u] * g_own_z[1][i >> 2]; z[1] = g_own_zw[0][i & 3u] * g_own_zw[1][i >> 2]; }
@@ -113,17 +124,20 @@ static void own_emit(void)
     se_cut();                                 /* no draw of the HUD joins one of the frame */
     memcpy(rq_begin((uint32_t)sizeof *o), o, sizeof *o);
     rq_commit(exec_own);
-    g_own_n[0]++; g_own_n[1] += o->on & 1u; g_own_n[2] += o->on >> 1;
+    g_own_n[0]++; g_own_n[1] += o->on & 1u; g_own_n[2] += o->on >> 1 & 1u;
 }
 #else
 static GLuint g_own_tex[3], g_own_fbo[3];     /* 0 the bright places 128, 1 the glow 128, 2 the blur 256 */
 static int g_own_bad;                         /* no targets or no shader: said once, the frames end as ever */
-static GLuint g_own_prog[7]; static GLint g_own_u[7][12];   /* 0 bright, 1 rounds, 2 zoom, 3..5 the copy with 1 blur, 2 glow, 3 both, 6 bright with the blur in it */
+static GLuint g_own_prog[19]; static GLint g_own_u[19][12];   /* 0 bright, 1 rounds, 2 zoom, 3..5 the copy with 1 blur, 2 glow, 3 both, 6 bright with the blur in it; 7..10 (port 12-26) the copy with MOVIE LIGHT's curve and 0..3; 11..18 (port 12-26) with SATURATION / NIGHT LIGHT last: 11..14 without the curve, 15..18 with it */
+#define OWN_COPY(on) ((on) & 8u ? 11u + ((on) & 7u) : (on) & 4u ? 7u + ((on) & 3u) : 2u + (on))
 static const float *g_own_vb;                 /* the whole picture's corners: position, texture (row 0 at the top, as present_frame's) */
 static const char *const k_own_un[12] = { "tex", "blr", "glw", "a", "b", "c", "d", "e", "f", "g", "h", "i" };
 static int own_prog(unsigned n)
 {
+    static fxsh_t sh[19];                      /* port (12-26): their shaders by the compile thread: -1 not yet */
     if (g_own_prog[n]) return 1;
+    if (fx_wait(&sh[n])) return -1;
     static const char vs[] = "void main(float2 pos : POSITION, float2 uv : TEXCOORD0, out float4 opos : POSITION, out float2 ouv : TEXCOORD0)\n{ opos = float4(pos, 0.5, 1.0); ouv = uv; }\n";
     static char fs[4096]; unsigned o = 0;
 #define P_(...) o += (unsigned)snprintf(fs + o, sizeof fs - o, __VA_ARGS__)
@@ -146,13 +160,26 @@ static int own_prog(unsigned n)
         for (unsigned i = 0; i < 8u; ++i) P_("    s += tex2D(tex, p * %s.x + float2(0.5, 0.5)).rgb * %s.y + tex2D(tex, p * %s.z + float2(0.5, 0.5)).rgb * %s.w;\n", k_own_un[3u + i], k_own_un[3u + i], k_own_un[3u + i], k_own_un[3u + i]);
         P_("    return float4(saturate(s), 1.0);\n}\n");
     } else {
-        const unsigned on = n - 2u;
-        P_("%s%s, uniform float4 a, uniform float4 b) : COLOR\n{\n    float3 s = tex2D(tex, uv).rgb;\n", on & 1u ? ", uniform sampler2D blr" : "", on & 2u ? ", uniform sampler2D glw" : "");
+        const unsigned gr = n >= 11u, mv = gr ? (n - 11u) >> 2 : n >= 7u, on = gr ? (n - 11u) & 3u : mv ? n - 7u : n - 2u;
+        P_("%s%s, uniform float4 a, uniform float4 b%s) : COLOR\n{\n    float3 s = tex2D(tex, uv).rgb;\n", on & 1u ? ", uniform sampler2D blr" : "", on & 2u ? ", uniform sampler2D glw" : "", gr ? ", uniform float4 c" : "");
         if (on & 1u) P_("    float2 m = uv * a.xy + a.zw;\n    s = lerp(s, tex2D(blr, uv).rgb, saturate(2.0 * length(m)) * b.x);\n");
         if (on & 2u) P_("    s += tex2D(glw, uv).rgb * b.y;\n");
+        if (mv)          /* the curve fitted to the movies' frames (research/port_movielight_1226/mock.py): more colour, a soft contrast, the brightest parts to a warm white, the dark ones a little warm */
+            P_("    s = saturate(s);\n"
+               "    float3 mc = saturate(s * 1.18 - dot(s, float3(0.299, 0.587, 0.114)) * 0.18);\n"
+               "    mc = (((mc * 3.2633 - 7.9674) * mc + 5.9115) * mc - 0.1303) * mc;\n"
+               "    float ml = dot(mc, float3(0.299, 0.587, 0.114));\n"
+               "    mc = lerp(mc, ml * float3(1.0, 0.995, 0.945), saturate((ml - 0.75) * 3.7) * 0.55) + float3(0.018, 0.010, 0.004) * (1.0 - ml);\n"
+               "    s = lerp(s, mc, b.z);\n");
+        if (gr)          /* port (12-26) SATURATION, then NIGHT LIGHT's middle: black and white stay where they are */
+            P_("    s = saturate(s);\n"
+               "    float gl = dot(s, float3(0.299, 0.587, 0.114));\n"
+               "    s = saturate(lerp(float3(gl, gl, gl), s, c.x));\n"
+               "    s = s + s * (float3(1.0, 1.0, 1.0) - s) * c.y;\n");
         P_("    return float4(saturate(s), 1.0);\n}\n");
     }
 #undef P_
+    if (o < sizeof fs && !fx_shaders(&sh[n], vs, fs, "GLOW / SPEED BLUR")) return -1;
     const GLuint v = o < sizeof fs ? compile(GL_CG_VERTEX_SHADER_EXT, vs, "own glow vs") : 0u, f = v ? compile(GL_CG_FRAGMENT_SHADER_EXT, fs, "own glow fs") : 0u;
     if (!v || !f) { RLOG("[fail] GLOW / SPEED BLUR (gxm108): shader %u did not compile\n", n); return 0; }
     const GLuint p = glCreateProgram();
@@ -193,7 +220,10 @@ static int own_make(uint32_t on)
         glBindFramebuffer(GL_FRAMEBUFFER, g_fbo);
         RLOG("GLOW / SPEED BLUR (gxm108): two 128x128 and one 256x256 target made\n");
     }
-    if (((on & 2u) && (!own_prog(on & 1u ? 6u : 0u) || !own_prog(1))) || ((on & 1u) && !own_prog(2)) || !own_prog(2u + on)) { g_own_bad = 1; glBindFramebuffer(GL_FRAMEBUFFER, g_fbo); gs_invalidate(); return 0; }
+    const int r0 = on & 2u ? own_prog(on & 1u ? 6u : 0u) : 1, r1 = on & 2u ? own_prog(1u) : 1, r2 = on & 1u ? own_prog(2u) : 1, r3 = own_prog(OWN_COPY(on));   /* port: all asked for at once */
+    if (!r3 && (on & 12u)) { g_own_nomovie = 1; glBindFramebuffer(GL_FRAMEBUFFER, g_fbo); gs_invalidate(); return 0; }   /* the next frames without the curve */
+    if (!r0 || !r1 || !r2 || !r3) { g_own_bad = 1; glBindFramebuffer(GL_FRAMEBUFFER, g_fbo); gs_invalidate(); return 0; }
+    if (r0 < 0 || r1 < 0 || r2 < 0 || r3 < 0) { glBindFramebuffer(GL_FRAMEBUFFER, g_fbo); gs_invalidate(); return 0; }   /* the frame without, as today's when it is off */
     return 1;
 }
 static void own_quad(void)
@@ -224,11 +254,17 @@ static void own_state(void)                   /* what present_frame sets */
 #define OWN_U4(p_, i_, a_, b_, c_, d_) do { if (g_own_u[p_][i_] >= 0) glUniform4f(g_own_u[p_][i_], a_, b_, c_, d_); } while (0)
 static void exec_own(uint8_t *pl)
 {
-    const own_t *o = (const own_t *)pl;
+    own_t *o = (own_t *)pl;                   /* (the record's own copy) */
+    if (__builtin_expect(g_own_nomovie, 0) && !(o->on &= 3u)) return;
     if (!g_fbo_on || g_rt_cur || g_own_done) return;
     glActiveTexture(GL_TEXTURE0);
-    if (!own_make(o->on)) return;             /* the HUD goes into the frame and the present copies it, as ever */
+    if (!own_make(o->on)) {                   /* the HUD goes into the frame and the present copies it, as ever */
+        if (!(o->on & 12u) || !(o->on & 3u)) return;
+        o->on &= 12u;                         /* port (12-26): a copy with the blur is still compiling: the colours do not wait for it */
+        if (!own_make(o->on)) return;
+    }
     if (__builtin_expect(g_wet_drawn != 0u, 0)) { static const uint32_t whole[4]; wet_copy(whole); g_wet_n += g_wet_drawn; g_wet_drawn = g_wet_olds = 0u; }   /* here: a later copy would split the display's scene */
+    if (__builtin_expect(g_env_drawn != 0u, 0)) { static const uint32_t whole[4]; env_copy(whole); g_env_n += g_env_drawn; g_env_drawn = 0u; }   /* port (12-26) CAR REFLECTIONS: the same */
     own_state();
     glBindTexture(GL_TEXTURE_2D, g_fbo_tex);
     if (g_glr_fbo_sampled) {                  /* as present_frame: a real chain draw had set its sampler */
@@ -259,14 +295,15 @@ static void exec_own(uint8_t *pl)
         OWN_U4(1u, 3, o->r[0], o->r[1] * q2, o->r[2], o->r[3] * q2); OWN_U4(1u, 4, o->r[4], o->w[0], o->w[1] * 0.25f, o->w[2] * 0.25f); OWN_U4(1u, 5, o->w[3] * 0.25f, o->w[4] * 0.25f, o->w[5] * 0.25f, 0.0f);
         own_quad();
     }
-    const unsigned p = 2u + o->on;
+    const unsigned p = OWN_COPY(o->on);
     own_pass(0u, DISP_W, DISP_H, p, g_fbo_tex);
     glDepthMask(GL_TRUE); glStencilMask(0xFF); glClearColor(0.0f, 0.0f, 0.0f, 1.0f); glClearDepthf(1.0f); glClearStencil(0);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);   /* the display's own, for the HUD: far, and no map mask */
     if (o->on & 1u) { glActiveTexture(GL_TEXTURE0 + 1); glBindTexture(GL_TEXTURE_2D, g_own_tex[2]); if (g_own_u[p][1] >= 0) glUniform1i(g_own_u[p][1], 1); }
     if (o->on & 2u) { glActiveTexture(GL_TEXTURE0 + 2); glBindTexture(GL_TEXTURE_2D, g_own_tex[1]); if (g_own_u[p][2] >= 0) glUniform1i(g_own_u[p][2], 2); }
     glActiveTexture(GL_TEXTURE0);
-    OWN_U4(p, 3, o->mask[0], o->mask[1], o->mask[2], o->mask[3]); OWN_U4(p, 4, o->alpha, o->add, 0.0f, 0.0f);
+    OWN_U4(p, 3, o->mask[0], o->mask[1], o->mask[2], o->mask[3]); OWN_U4(p, 4, o->alpha, o->add, o->movie, 0.0f);
+    if (o->on & 8u) OWN_U4(p, 5, o->sat, o->mid, 0.0f, 0.0f);
     own_quad();
     gs_invalidate();                          /* the HUD's draws send their own state, onto the display */
     g_own_done = 1;

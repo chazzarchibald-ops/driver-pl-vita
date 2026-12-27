@@ -17,6 +17,7 @@
 #define WET_DEEP  WET_PRJ                /* gxm101: beside WET_SNOW only: the levels 2 to 4, whose program reads the level; without it 1 LIGHT's shorter one */
 #define WET_KEYS  (WET_BIT | WET_PLAIN | WET_OLD | WET_PRJ | WET_SNOW)
 #define WET_SKY_VA 0x00314FE0u
+#define WET_MOVIE (WET_BIT | WET_PLAIN)  /* port (12-26), on the dome only: MOVIE LIGHT's sky (the overcast one is WET_BIT alone); on the ground the same bits are wet pavement, as before */
 static int g_rain_seen, g_rain_done;     /* the recording side, this frame: the sky or wet ground was recorded; the streaks' record is in */
 static float g_rain_scroll;              /* the clouds' drift, for this frame's sky record */
 static unsigned g_rain_k[4];             /* for the 5 s line: pavement drawn wet, ground left dry by its colour, sky, streak records */
@@ -49,6 +50,11 @@ static int wet_grey(void)
 static __attribute__((noinline)) uint32_t wet_class(uint32_t mat, uint32_t vs_va, uint32_t def)
 {
     const int rain = dpl_rain_live, snow = rain == 2, lv = rain ? 2 : dpl_road_refl;   /* gxm100: 1 rain, 2 snow */
+    if (__builtin_expect(dpl_movie_live, 0) && !rain && vs_va == WET_SKY_VA) {   /* port (12-26): no wet ground, no streaks (g_rain_seen stays 0); with rain or snow their overcast sky */
+        if (def != 0x00312A20u || !(dpl_movie_k > 0.0f) || !g_fbo_on || xd3d_offscreen_rt || (X_M32(mat + 4u) & 0xFFu) != 0x16u) return 0u;
+        g_rain_k[2]++;
+        return WET_MOVIE;
+    }
     if (!lv || !g_fbo_on || xd3d_offscreen_rt) return 0u;
     if (g_rs_class != 0 && !(rain && g_rs_class == 2)) return 0u;
     const uint32_t w0 = X_M32(mat), kind = X_M32(mat + 4u) & 0xFFu;
@@ -84,6 +90,8 @@ static float snow_mul(void)
     const float d = dpl_snow_dim, m = d > 0.25f ? d < 1.0f ? d : 1.0f : 0.25f;   /* a NaN: 0.25 */
     return 1.0f - (1.0f - m) * k[dpl_snow_day < 0 || dpl_snow_day > 3 ? 1 : dpl_snow_day];
 }
+/* port (12-26): what a movie sky's record carries in xv_atest.w: how much of it is over the game's own; 0 for wet pavement, as ever */
+static float movie_mul(uint32_t vs_va) { return vs_va == WET_SKY_VA ? dpl_movie_k < 1.0f ? dpl_movie_k : 1.0f : 0.0f; }
 /* what a WET_BIT record carries in xv_fogcolor.w: R479's program the strength, the ground how much darker it is wet (rain only), the sky the clouds' drift */
 static float wet_fog3(uint32_t zbit, uint32_t vs_va)
 {
@@ -172,6 +180,17 @@ static int wet_ps2(char **ft, uint32_t at, int sky)               /* sky: 1 the 
         free(*ft); *ft = o;
         return 1;
     }
+    if (sky && (at & WET_PLAIN))         /* port (12-26) MOVIE LIGHT: blue, paler to the horizon (the fog's colour), white clouds; the dome's radius is 2600, so sin(elevation) = 0.31 z */
+        return replace1(ft, "    return saturate(float4(out_rgb, out_a));\n",
+        "    {   // xv movie sky\n"
+        "        float wc = tex2D(tex1, IN.texcoord1.xy / max(IN.texcoord1.w, 1.0) + xv_fogcolor.w).r;\n"
+        "        float wg = saturate(1.0 - 0.40 * IN.texcoord1.z);\n"
+        "        float3 ws = lerp(float3(0.15, 0.34, 0.68), xv_fogcolor.rgb, wg * wg * wg);\n"
+        "        ws = lerp(ws, float3(0.97, 0.98, 1.00), saturate((wc - 0.50) * 4.0) * saturate(IN.texcoord1.z * 2.5));\n"
+        "        out_rgb = lerp(out_rgb, ws, xv_atest.w);\n"
+        "        out_a = lerp(out_a, 1.0, xv_atest.w);\n"
+        "    }\n"
+        "    return saturate(float4(out_rgb, out_a));\n");
     return replace1(ft, "    return saturate(float4(out_rgb, out_a));\n", sky ?
         "    {   // xv overcast: the fog's colour at the horizon, our clouds above\n"
         "        float wc = tex2D(tex1, IN.texcoord1.xy / max(IN.texcoord1.w, 1.0) + xv_fogcolor.w).r;\n"
@@ -329,6 +348,8 @@ static void exec_rain(uint8_t *pl)
     if (bads[snow]) return;
     GLint *const u = us[snow];
     if (!progs[snow]) {
+        static fxsh_t sh[2];
+        if (!fx_shaders(&sh[snow], snow ? k_snow_vs : k_rain_vs, snow ? k_snow_fs : k_rain_fs, snow ? "SNOW" : "RAIN")) return;   /* port */
         const GLuint v = compile(GL_CG_VERTEX_SHADER_EXT, snow ? k_snow_vs : k_rain_vs, snow ? "snow vs" : "rain vs"), f = compile(GL_CG_FRAGMENT_SHADER_EXT, snow ? k_snow_fs : k_rain_fs, snow ? "snow fs" : "rain fs");
         const int had = vb != NULL;           /* the other weather made the corners: the same ones */
         if (!had) vb = v && f ? (float *)gpu_alloc(RAIN_N * 6u * 16u) : NULL;

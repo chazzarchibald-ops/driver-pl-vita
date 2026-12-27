@@ -180,12 +180,28 @@ int dpl_splash_rain = 0, dpl_splash_snow = 1;   /* gxm100: menu rows WATER / SNO
 int dpl_wet_old = 0;       /* test row WET ROAD SHADER: 1 = R479's program for ROAD REFLECTIONS = WET ROAD without rain; 2 (gxm99) = the new one with tex2Dproj (WET_PRJ). Initializer = the row's default */
 int dpl_rain_live = 0;     /* 1 this frame rains, 2 it snows (the row, and only in the race state): set at each present; the menu file follows it (light, fog, shadows, sun, clouds) */
 extern uint32_t dpl_draw_mat; extern int dpl_draw_mat_on;   /* decomp/dpl_drawrun_hle.c */
+/* port (12-26, research/port_movielight_1226, the user's ask): MOVIE LIGHT, a row of its own since R495 (it was WEATHER's value 3). dpl_movie_live 1 = this frame has the light of the
+ * mission movies: a blue sky with white clouds on the dome (rain.inc), a picture curve in the frame's last copy (ownfx.inc), light and fog values (the menu file, movie_env).
+ * With RAIN or SNOW (dpl_rain_live): their sky, ground and shadows, a light between the two (the menu file's rain set), the curve.
+ * dpl_movie_k = how much of it: 1 by day, down to 0 at night (the menu file, by the game's own night factor) */
+int dpl_movie_light = 0;   /* menu row MOVIE LIGHT; initializer = the row's default OFF */
+int dpl_movie_live = 0;
+float dpl_movie_k = 1.0f;
+/* port (12-26, research/port_look_1226, the user's ask): SATURATION 0..4 and NIGHT LIGHT 0..4, 2 = the game's own for both (initializers = the rows' defaults). The first is a value of the frame's last copy
+ * (ownfx.inc), the second scales the environment's ambient and sun by the game's night factor (the menu file) and lifts or lowers the picture's middle in that copy (dpl_night_mid, 0 by day).
+ * dpl_pic_live: this frame's picture is changed after it is drawn: 1 MOVIE LIGHT, 2 SATURATION, 4 NIGHT LIGHT; in the race state and its pause menu only, set at each present */
+int dpl_saturation = 2, dpl_night_light = 2, dpl_pic_live = 0;
+float dpl_night_mid = 0.0f;
+/* port (12-26, research/port_hdswap_1226, the user's ask): menu row CAR REFLECTIONS: 0 the game's own, 1 the cars mirror a small copy of the last frame, 2 stronger (gxm/carenv.inc) */
+int dpl_car_env = 0;
 #define WET_BIT 0x800u
 #define WET_W 256
 #define WET_H 128
 static GLuint g_wet_tex, g_wet_fbo;      /* the render thread's */
-static int g_wet_now, g_wet_bad;         /* the draw being executed: 1 wet ground, 2 the overcast sky (gxm97); the copy could not be made */
+static GLuint g_env_tex, g_env_fbo; static int g_env_bad;   /* port (12-26) CAR REFLECTIONS: the frame's small copy (gxm/carenv.inc) */
+static int g_wet_now, g_wet_bad;         /* 3 (port 12-26) a car with CAR REFLECTIONS; the draw being executed: 1 wet ground, 2 the overcast sky (gxm97); the copy could not be made */
 static unsigned g_wet_olds;              /* gxm97: records of R479's program this frame: the copy they read is the plain one */
+static int g_wet_has;                    /* port (12-26): the road's copy was made at least once (before, it is black: the cars' mirror waits for it) */
 static unsigned g_wet_drawn, g_wet_n, g_wet_copies;   /* wet records this frame; for the 5 s line: wet records, copies */
 static unsigned g_wet_k[5], g_wet_odd;   /* the recording thread: gloss-mask draws at night - road, water, buildings, another mat[4] (the last one), road blended (left dry) */
 static const char k_ps_fast_tag[] = "// xv_fastprecision\n";   /* = xgl_prog.c's XGL_PS_FAST_TAG: change both together */
@@ -810,6 +826,7 @@ typedef struct {
     uint8_t vsc_delta;
     uint8_t vsc_tok_n;               /* gxm47 N14: token entries (xd3d_vtok_t) at vsc_tok_off, right after the vsc rows (0: none) */
     uint16_t vsc_lo, vsc_n;
+    uint16_t hd;                     /* port (12-26) HD MODELS (gxm/hdswap.inc): 1 + our table's entry, 0 the game's draw. In vsc_n's padding: the record keeps its size */
     uint32_t vchk_off;
     uint32_t vsc_tok_off;            /* gxm47 N14 (0: none) */
     /* a deferred user-pointer draw (dpl_up_defer): stream 0's vertices [up_first, ...) copied at up_off (0: none) -
@@ -1557,6 +1574,7 @@ static int replace1(char **s, const char *pat, const char *rep)
  * on or not. Key 0: off (no block); 1..8: on with NV097 func key-1, the comparison written out (ALWAYS and
  * off build without discard). */
 #define ATEST_GENERIC 0xFFu
+#define ATEST_KILL 13u                      /* port (12-27): no alpha test, but D3D's ALPHAKILL on stage 0 (atest_kill): the texture's own alpha is asked, not the program's */
 static uint32_t g_atv = 1;                  /* rtrig.txt atv=0: the translator's run-time alpha test */
 /* FLAT LIGHTING (r270; the user: a flat base for our own lighting and shadows): the 3D draws' vertex colour RGB - the
  * game's baked shading (building shadows on the streets, the prelit blend), its sun / ambient / time-of-day tint - is
@@ -1581,6 +1599,8 @@ static inline __attribute__((always_inline)) uint32_t wet_key(uint32_t vs_va, ui
     const uint32_t mat = dpl_draw_mat;             /* 0 with the rows OFF: this one test */
     return __builtin_expect(mat < 0x80000000u, 1) ? 0u : wet_class(mat, vs_va, def);
 }
+#define CARENV_PART 1
+#include "gxm/carenv.inc"                  /* port (12-26) CAR REFLECTIONS: the key bit */
 /* gxm96: the draw's fog mode as key bits (the states xd3d_r_draw puts into fogp, read the same way) */
 static inline __attribute__((always_inline)) uint32_t fog_key(void)
 {
@@ -1589,11 +1609,20 @@ static inline __attribute__((always_inline)) uint32_t fog_key(void)
     g_fk_n[k]++;
     return k << 16;
 }
+/* port (12-27, research/port_alphakill_1227; GitHub issue 1: the steering wheel stood on a black square): D3D's ALPHAKILL (texture stage state 11, 4 = on): a texture
+ * point with alpha 0 is not drawn, also with the alpha test off. The game turns it on for many materials whose pictures have no such points; `discard` costs the SGX its early
+ * depth test, so only the cars' insides ask for it (pixel program 313380, opaque, DXT1: its picture has empty points around the wheel). */
+static inline __attribute__((always_inline)) int atest_kill(void)
+{
+    if (__builtin_expect(xd3d_state.ps_def != 0x00313380u, 1)) return 0;
+    const uint32_t h = xd3d_state.texture[0];
+    return !xd3d_state.alpha_blend && h && X_FMT_FORMAT(X_M32(h + 12)) == 0x0Cu && xd3d_texture_state(0, 11) == 4u;
+}
 static inline __attribute__((always_inline)) uint32_t atest_key(void)
 {
     if (!g_atv) return ATEST_GENERIC;
     uint32_t at = xd3d_alpha_test();        /* ref | func << 8 | enable << 16 */
-    return (at >> 16) & 1 ? 1u + ((at >> 8) & 7) : 0u;
+    return (at >> 16) & 1 ? 1u + ((at >> 8) & 7) : atest_kill() ? ATEST_KILL : 0u;
 }
 static void ps_alpha_test(char **text, uint32_t key)
 {
@@ -1611,7 +1640,8 @@ static void ps_alpha_test(char **text, uint32_t key)
         "    if (!(abs(saturate(out_a) - xv_atest.x) >= 0.002)) discard;\n",   /* NOTEQUAL */
         "    if (!(saturate(out_a) >= xv_atest.x)) discard;\n",                /* GEQUAL */
         "" };                                                                  /* ALWAYS */
-    const char *rep = key == 0 ? "" : test[(key - 1) & 7];
+    /* the kill (12-27): a half and not 0, because the filter gives every step between an empty point (black) and a full one, and "> 0" leaves a black outline a point wide */
+    const char *rep = key == 0 ? "" : key == ATEST_KILL ? "    if (!(t0.a > 0.5)) discard;\n" : test[(key - 1) & 7];
     size_t lead = (size_t)(a - *text), rl = strlen(rep), rest = strlen(b);
     char *o = (char *)malloc(lead + rl + rest + 1);
     memcpy(o, *text, lead); memcpy(o + lead, rep, rl); memcpy(o + lead + rl, b, rest + 1);
@@ -1715,8 +1745,9 @@ static int sjob_thread(SceSize args, void *argp)
         sjob_t *j = g_sjob_q[g_sjob_tail % SJOB_RING];
         __atomic_add_fetch(&g_sjob_tail, 1u, __ATOMIC_RELEASE);
         const uint64_t t0 = sceKernelGetProcessTimeWide();
-        const int ok = (!j->need_v || xgl_shader_compile_cache(1, j->vtext, (unsigned)strlen(j->vtext)))
-                    && (!j->need_f || xgl_shader_compile_cache(0, j->ftext, (unsigned)strlen(j->ftext)));
+        /* port (12-26): looked up once more: a job before this one may have made the same text meanwhile (8 of 126 on a first start) */
+        const int ok = (!j->need_v || xgl_shader_cached(1, j->vtext, (unsigned)strlen(j->vtext)) || xgl_shader_compile_cache(1, j->vtext, (unsigned)strlen(j->vtext)))
+                    && (!j->need_f || xgl_shader_cached(0, j->ftext, (unsigned)strlen(j->ftext)) || xgl_shader_compile_cache(0, j->ftext, (unsigned)strlen(j->ftext)));
         j->us = sceKernelGetProcessTimeWide() - t0;
         __atomic_store_n(&j->state, ok ? 1 : 2, __ATOMIC_RELEASE);
         __atomic_add_fetch(&g_sjob_built, 1u, __ATOMIC_RELEASE);   /* after the last touch of j: the render thread may free it now */
@@ -1726,10 +1757,10 @@ static int sjob_thread(SceSize args, void *argp)
 /* the job to the compile thread; 0 when it can't take it (no thread, the ring full): the caller compiles at once */
 static int sjob_queue(sjob_t *j)
 {
-    if (g_sjob_thread < 0) {
-        static int tried;
-        if (tried) return 0;
-        tried = 1;
+    static int made;                          /* port (12-26): 0 not tried, 1 being made, 2 there, 3 none: the render thread queues too now (fx_shaders) */
+    int was = 0;
+    if (__atomic_load_n(&made, __ATOMIC_ACQUIRE) == 2) was = 2;
+    else if (__atomic_compare_exchange_n(&made, &was, 1, 0, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE)) {
         g_sjob_lock = sceKernelCreateMutex("dpl_sjob", 0, 0, NULL);
         g_sjob_sema = sceKernelCreateSema("dpl_sjob", 0, 0, SJOB_RING, NULL);
         /* 1 MB of stack: libshacccg, as on the render thread; below the default priority (the WMA decoder shares core 3) */
@@ -1740,17 +1771,21 @@ static int sjob_queue(sjob_t *j)
         if (t < 0 || sceKernelStartThread(t, 0, NULL) < 0) {
             RLOG("[fail] ASYNC SHADER COMPILES: no compile thread (0x%08X, lock 0x%08X, sema 0x%08X): shaders compiled at once\n",
                  (unsigned)t, (unsigned)g_sjob_lock, (unsigned)g_sjob_sema);
+            __atomic_store_n(&made, 3, __ATOMIC_RELEASE);
             return 0;
         }
         g_sjob_thread = t;
         RLOG("ASYNC SHADER COMPILES: compile thread started\n");
+        __atomic_store_n(&made, 2, __ATOMIC_RELEASE);
+        was = 2;
     }
+    while (was == 1) { sceKernelDelayThread(500); was = __atomic_load_n(&made, __ATOMIC_ACQUIRE); }   /* the other thread is making it */
+    if (was != 2) return 0;
     sceKernelLockMutex(g_sjob_lock, 1, NULL);
     const int room = g_sjob_head - __atomic_load_n(&g_sjob_tail, __ATOMIC_ACQUIRE) < SJOB_RING;
-    if (room) { g_sjob_q[g_sjob_head % SJOB_RING] = j; g_sjob_head++; }
+    if (room) { g_sjob_q[g_sjob_head % SJOB_RING] = j; g_sjob_head++; g_sjob_queued++; }
     sceKernelUnlockMutex(g_sjob_lock, 1);
     if (!room) return 0;
-    g_sjob_queued++;
     sceKernelSignalSema(g_sjob_sema, 1);
     return 1;
 }
@@ -1763,6 +1798,37 @@ static void shader_note(unsigned left, unsigned *linger, char *out, unsigned cap
     if (left) { *linger = 60; snprintf(out, cap, "BUILDING SHADERS: %u LEFT", left); }
     else if (*linger) { --*linger; snprintf(out, cap, "SHADERS READY"); }
     else out[0] = 0;
+}
+
+/* port (12-26, the user: "it froze instead of compiling dynamicly"): the shaders of our own effects (rain, snow, marks, spray, the cars' mirror, the road's
+ * copy, glow / speed blur) by the compile thread too. Before, compile() made them on the render thread, and it waited there behind every program the same
+ * switch had queued: 10.9 s at the first rain, 3.7 s at the first snow. 1: compile() now (they are in the pack or the cache, or can't be made in the
+ * background: then as before); 0: not yet, the effect stays out of this frame. Render thread only; s = one per pair of texts. */
+typedef struct { sjob_t *j; uint8_t ready; } fxsh_t;
+static int fx_wait(const fxsh_t *s) { return s->j && !__atomic_load_n(&s->j->state, __ATOMIC_ACQUIRE); }   /* 1: its job is not done */
+static int fx_shaders(fxsh_t *s, const char *v, const char *f, const char *what)
+{
+    if (s->ready) return 1;
+    if (!dpl_shader_async || !xgl_shader_cached || !xgl_shader_compile_cache) return s->ready = 1;
+    if (s->j) {
+        if (fx_wait(s)) return 0;
+        sjob_t *const j = s->j;
+        if (j->state == 1) { g_sjob_done++; RLOG("%s: shaders compiled in the background in %u ms\n", what, (unsigned)(j->us / 1000)); }
+        else { g_sjob_failed++; RLOG("[fail] %s: the background compile of its shaders failed: tried once more at once\n", what); }
+        free(j->vtext); free(j->ftext); free(j);
+        s->j = NULL;
+        return s->ready = 1;                  /* done, whatever the cache says (a full card keeps no file): never queued again */
+    }
+    const int nv = !xgl_shader_cached(1, v, (unsigned)strlen(v)), nf = !xgl_shader_cached(0, f, (unsigned)strlen(f));
+    if (!nv && !nf) return s->ready = 1;
+    sjob_t *j = (sjob_t *)calloc(1, sizeof *j);
+    if (j) {
+        j->vtext = strdup(v); j->ftext = strdup(f); j->need_v = (uint8_t)nv; j->need_f = (uint8_t)nf; j->t0 = sceKernelGetProcessTimeWide();
+        if (j->vtext && j->ftext && sjob_queue(j)) { s->j = j; RLOG("%s: its shaders are compiled in the background, not drawn until then\n", what); return 0; }
+        free(j->vtext); free(j->ftext); free(j);
+    }
+    if (j && g_sjob_thread >= 0) return 0;    /* the ring is full (the thread is there, so it empties): asked again at the next frame */
+    return s->ready = 1;
 }
 
 static void program_finish(program_t *p, prog_build_t *b, uint64_t t0, const char *how);
@@ -1792,7 +1858,7 @@ static program_t *program_job_done(program_t *p)
         g_sjob_failed++;
         RLOG("[fail] program vs %08X + ps %08X: its background compile failed (the program's draws are skipped)\n", j->vs->va, j->ps->va);
     }
-    if (!r && was.stand) { *p = was; p->job = NULL; r = p; RLOG("[fail] %s: vs %08X + ps %08X stays with today's program\n", p->at & WET_BIT ? "WET GROUND + RAIN" : "FOG KEYED", j->vs->va, j->ps->va); }   /* gxm96: the same picture; gxm99: dry */
+    if (!r && was.stand) { *p = was; p->job = NULL; r = p; RLOG("[fail] %s: vs %08X + ps %08X stays with today's program\n", p->at & CAR_BIT ? "CAR REFLECTIONS" : p->at & WET_BIT ? "WET GROUND + RAIN" : (p->at & 0xFFu) == ATEST_KILL ? "ALPHA KILL" : "FOG KEYED", j->vs->va, j->ps->va); }   /* gxm96: the same picture; gxm99: dry */
     free(j->vtext); free(j->ftext); free(j);
     return r;
 }
@@ -1862,6 +1928,8 @@ static int wet_ps(char **ft)
         "    }\n"
         "    return saturate(float4(out_rgb, out_a));\n");
 }
+#define CARENV_PART 2
+#include "gxm/carenv.inc"                  /* port (12-26) CAR REFLECTIONS: the two texts */
 #define RAIN_PART 2
 #include "gxm/rain.inc"                    /* gxm97: the wet ground's and the overcast sky's texts */
 /* COMPILE SHADERS: a program's two shader texts from its key alone (program_for's text building, moved here whole): malloc'd
@@ -1895,6 +1963,7 @@ static int prog_texts(const prog_key_t *k, char **vtext, char **ftext, prog_text
         (void)replace1(&vt, "OUT.color1 = oD1;", "OUT.color1 = saturate(oD1);");
     }
     const int wet = (at & WET_BIT) != 0u;   /* gxm93; gxm97: the pairs wet_class names */
+    if ((at & CAR_BIT) && !car_vs(&vt, vs->c_base)) RLOG("[fail] CAR REFLECTIONS: vs %08X has no line for its mirrored view\n", vs->va);   /* port (12-26) */
     const uint32_t wat = at;
     if (wet && !(at & WET_OLD ? wet_vs(&vt) : wet_vs2(&vt, vs->va, vs->c_base, at))) RLOG("[fail] ROAD REFLECTIONS: vs %08X has no line for its mirrored coordinate: the road stays dry\n", vs->va);
     vs_fullc(&vt, vs->c_base + 96);
@@ -1909,6 +1978,7 @@ static int prog_texts(const prog_key_t *k, char **vtext, char **ftext, prog_text
     uint32_t pmode = 0;
     char *ft = ps_text(ps, swap, dbg & 0xFF, at, pmask, &pmode);
     if (wet && ft && !(dbg & 0xFFu) && !(wat & WET_OLD ? wet_ps(&ft) : wet_ps2(&ft, wat, vs->va == WET_SKY_VA ? 1 : vs->va == 0x00316B88u ? 2 : 0))) RLOG("[fail] ROAD REFLECTIONS: ps %08X: an edit did not apply\n", ps->va);   /* gxm93 */
+    if ((k->at & CAR_BIT) && ft && !(dbg & 0xFFu) && !car_ps(&ft)) RLOG("[fail] CAR REFLECTIONS: ps %08X: an edit did not apply\n", ps->va);   /* port (12-26) */
     if ((k->at & FOG_KEYS) && ft && strstr(ft, "xv_fogf(IN.fog, xv_fogp)")   /* gxm96: (a program without fog has no such line) */
         && !replace1(&ft, "xv_fogf(IN.fog, xv_fogp)", k->at & FOG_OFF ? "1.0" : "saturate(IN.fog)")) RLOG("[fail] FOG KEYED: ps %08X: the edit did not apply\n", ps->va);
     if (((dbg >> 30) & 1u) && ft) {              /* gxm92 PIXEL SHADERS FAST: the tag line first (its own hash; compiled fast) */
@@ -1951,8 +2021,9 @@ static program_t *program_for(uint32_t vs_fnv, uint32_t ps_def, uint32_t bgra, u
 static int program_stand(program_t *p, const prog_key_t *key)
 {
     const program_t *q = NULL;
-    for (unsigned i = p->at & WET_BIT ? 0u : 1u; i < 2u && !q; ++i) {   /* 0 (gxm99): dry, its fog key kept; 1: dry and today's fog */
-        const uint32_t at = p->at & ~WET_KEYS & (i ? ~FOG_KEYS : ~0u);
+    const int kill = (p->at & 0xFFu) == ATEST_KILL;                 /* port (12-27): the plain program stands in: a black square round the wheel, never a car without its inside */
+    for (unsigned i = kill || p->at & (WET_BIT | CAR_BIT) ? 0u : 1u; i < 2u && !q; ++i) {   /* 0 (gxm99): dry, its fog key kept; 1: dry and today's fog */
+        const uint32_t at = p->at & ~(WET_KEYS | CAR_BIT) & (i ? ~FOG_KEYS : ~0u) & (kill ? ~0xFFu : ~0u);
         prog_key_t g = *key; char *v = NULL, *f = NULL; int have = 0;
         g.at = at;
         if (!prog_texts(&g, &v, &f, NULL)) have = xgl_shader_cached(1, v, (unsigned)strlen(v)) && xgl_shader_cached(0, f, (unsigned)strlen(f));
@@ -2045,13 +2116,13 @@ static program_t *program_for(uint32_t vs_fnv, uint32_t ps_def, uint32_t bgra, u
         if (j) {
             j->vtext = b.vtext; j->ftext = b.ftext; j->vs = vs; j->ps = ps; j->need_v = (uint8_t)nv; j->need_f = (uint8_t)nf; j->t0 = t0;
             const unsigned me = (unsigned)(p - g_progs) + 1u;
-            const int stand = ((at & WET_BIT) || ((at & FOG_KEYS) && !nv)) && program_stand(p, &key);   /* gxm96, gxm99 */
+            const int stand = ((at & (WET_BIT | CAR_BIT)) || (((at & FOG_KEYS) || (at & 0xFFu) == ATEST_KILL) && !nv)) && program_stand(p, &key);   /* gxm96, gxm99 */
             const int queued = sjob_queue(j);
             if (stand && !queued) j->state = 3;  /* gxm96: the ring is full: asked again at a later lookup, never a stop of the frame */
             if (queued || stand) {
                 p->job = j;                      /* its draws are skipped until program_job_done builds it, or drawn by today's program (gxm96) */
                 RLOG("program %u: vs %08X + ps %08X not in the shader pack or cache (%s%s%s): compiled in the background, its draws %s until then\n",
-                     me, vs->va, ps->va, nv ? "vertex" : "", nv && nf ? " + " : "", nf ? "fragment" : "", stand ? at & WET_BIT ? "use the dry program" : "use the program without the fog key" : "skipped");
+                     me, vs->va, ps->va, nv ? "vertex" : "", nv && nf ? " + " : "", nf ? "fragment" : "", stand ? at & CAR_BIT ? "use the game's program" : at & WET_BIT ? "use the dry program" : (at & 0xFFu) == ATEST_KILL ? "use the program without the alpha kill" : "use the program without the fog key" : "skipped");
                 return stand ? p : NULL;
             }
             free(j);
@@ -2081,7 +2152,7 @@ static void program_finish(program_t *p, prog_build_t *b, uint64_t t0, const cha
         if (si < sizeof g_src_cn && cn1 > g_src_cn[si]) g_src_cn[si] = cn1; }
     const uint32_t at = p->at & 0xFFu;
     RLOG("program %u: vs %08X (fnv %08X, bgra %04X, %d constants) + ps %08X (swap %X, alpha test %s%s%s), %u ms%s\n", (unsigned)(p - g_progs) + 1u, vs->va, p->vs_fnv, p->bgra, p->c_n, ps->va,
-         p->swap, at == ATEST_GENERIC ? "at run time" : at == 0 ? "off" : (const char *const[]){ "never", "<", "=", "<=", ">", "!=", ">=", "always" }[(at - 1) & 7],
+         p->swap, at == ATEST_GENERIC ? "at run time" : at == 0 ? "off" : at == ATEST_KILL ? "off, alpha kill" : (const char *const[]){ "never", "<", "=", "<=", ">", "!=", ">=", "always" }[(at - 1) & 7],
          p->dbg ? ", debug output" : "", (p->at & 0x100u) ? ", depth clip" : "", (unsigned)((sceKernelGetProcessTimeWide() - t0) / 1000), how);
 }
 
@@ -2100,7 +2171,7 @@ static void program_build(void *arg)
     if (!v || !f) return;
     p->prog = glCreateProgram();
     if (p->prog && p->prog < sizeof g_bd_wc) g_bd_wc[p->prog] = (uint8_t)((p->dbg >> 24) & 3u);   /* gxm51 rev 3 */
-    if (p->prog && p->prog < sizeof g_prog_wet) g_prog_wet[p->prog] = (p->at & WET_BIT) != 0u;   /* gxm99 */
+    if (p->prog && p->prog < sizeof g_prog_wet) g_prog_wet[p->prog] = (p->at & (WET_BIT | CAR_BIT)) != 0u;   /* gxm99 */
     glAttachShader(p->prog, v);
     glAttachShader(p->prog, f);
     for (int r = 0; r < 16; ++r)
@@ -2824,12 +2895,30 @@ static void wet_make(void)
     glBindFramebuffer(GL_FRAMEBUFFER, g_fbo);
     RLOG("ROAD REFLECTIONS (gxm93): the copy %dx%d (texture %u, framebuffer %u)\n", WET_W, WET_H, g_wet_tex, g_wet_fbo);
 }
+static void env_make(void)                 /* port (12-26) CAR REFLECTIONS: as wet_make */
+{
+    if (g_env_tex || g_env_bad) return;
+    glGenTextures(1, &g_env_tex);
+    glBindTexture(GL_TEXTURE_2D, g_env_tex);
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, WET_W, WET_H, 0, GL_RGBA, GL_UNSIGNED_BYTE, NULL);   /* zeroed */
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+    glGenFramebuffers(1, &g_env_fbo);
+    if (!g_env_tex || !g_env_fbo) { g_env_bad = 1; RLOG("[fail] CAR REFLECTIONS: no texture / framebuffer name (%u / %u): the cars mirror nothing\n", g_env_tex, g_env_fbo); return; }
+    glBindFramebuffer(GL_FRAMEBUFFER, g_env_fbo);
+    glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, g_env_tex, 0);
+    glBindFramebuffer(GL_FRAMEBUFFER, g_fbo);
+    RLOG("CAR REFLECTIONS (port 12-26): the copy %dx%d (texture %u, framebuffer %u)\n", WET_W, WET_H, g_env_tex, g_env_fbo);
+}
 static GLuint g_cloud_tex;                /* gxm97 RAIN: our cloud picture (gxm/rain.inc) */
 static void cloud_make(void);
 static void exec_tex(unsigned stage, const rtex_t *o)
 {
     glActiveTexture(GL_TEXTURE0 + stage);
     if (__builtin_expect(g_wet_now, 0) && stage == 1u) {
+        if (g_wet_now == 3) { glBindTexture(GL_TEXTURE_2D, g_env_tex ? g_env_tex : g_tex_fallback); return; }   /* port (12-26) */
         if (g_wet_now == 2) { cloud_make(); glBindTexture(GL_TEXTURE_2D, g_cloud_tex ? g_cloud_tex : g_tex_fallback); return; }   /* gxm97 */
         wet_make(); glBindTexture(GL_TEXTURE_2D, g_wet_tex ? g_wet_tex : g_tex_fallback); return; }   /* gxm93: the wet program's tex1 */
     if (!o->kind) {
@@ -4372,6 +4461,12 @@ void xd3d_r_shadow_quad(const float k[3])
         }
         kk[i] = v < 0.0f ? 0.0f : v > 1.0f ? 1.0f : v;   /* a darkening: 0..1 (Material clamps to 0.4..1) */
     }
+    if (__builtin_expect(dpl_movie_live, 0)) {   /* port (12-26, research/port_moviefastsh_1226): K comes from the sun alone, fitted to the game's own ambient; MOVIE LIGHT (movie_env) has another ambient
+         * and sun, the same in both eras. Its own K, measured on the user's two pictures of one place (SHADOWS FULL against FAST), = ambient / (ambient + 0.26 x sun); by the day's share, as movie_env mixes the light */
+        static const float mk[3] = { 0.63f, 0.65f, 0.71f };
+        const float d = dpl_movie_k > 0.0f ? dpl_movie_k < 1.0f ? dpl_movie_k : 1.0f : 0.0f;
+        for (int i = 0; i < 3; ++i) kk[i] += (mk[i] - kk[i]) * d;
+    }
     /* the game's viewport through the per-frame mapping, as xd3d_r_clear */
     const xd3d_state_t *s = &xd3d_state;
     int vx = g_ox + (int)lroundf(s->vp_x * g_sx), vw = (int)lroundf(s->vp_w * g_sx);
@@ -4458,13 +4553,15 @@ int xd3d_r_vol2s(int on)
 
 #define OWN_PART 1
 #include "gxm/ownfx.inc"                   /* gxm108 GLOW, SPEED BLUR: our own (dpl_own_glow, dpl_own_blur) */
+#define HD_PART 1
+#include "gxm/hdswap.inc"                  /* port (12-26) HD MODELS (dpl_hdmodels): the file, which draws */
 #define DSKIP(why_) do { if (g_census_on) census_draw(why_, indexed, prim, count, data); g_stats_skipped++; g_se_now = 0; g_se_in = 0; return; } while (0)   /* (gxm69, gxm75) */
 
 void xd3d_r_draw(xctx *c, int indexed, uint32_t prim, uint32_t count, uint32_t data)
 {
     (void)c;
     if (!g_on) return;
-    if (!target_is_backbuffer()) { if (!glr_enter()) { ud_note(); if (__builtin_expect(dpl_own_glow | dpl_own_blur, 0)) own_see(0); DSKIP("offscreen"); } }   /* gxm28: its target's surface noted (ud_note); gxm31: or drawn */
+    if (!target_is_backbuffer()) { if (!glr_enter()) { ud_note(); if (__builtin_expect(dpl_own_glow | dpl_own_blur | dpl_pic_live, 0)) own_see(0); DSKIP("offscreen"); } }   /* gxm28: its target's surface noted (ud_note); gxm31: or drawn */
     else if (g_glr_rec) glr_leave();               /* gxm31: back to the game frame */
     {   /* a full-width viewport centred in the 480 lines, shorter than them: the in-game letterbox (the frame class
          * GAME / MENU reads it). Before the filters below, so a filtered draw (nodraw=, skipvs=, the draw range) still
@@ -4533,7 +4630,9 @@ void xd3d_r_draw(xctx *c, int indexed, uint32_t prim, uint32_t count, uint32_t d
     const int zcl = dpl_rec_fast ? zclip_pre() : (g_zcl_pre.ok = 0, zclip_now());
     if (zcl < 0) { g_zclip_empty++; DSKIP("zclip"); }
     if (__builtin_expect(dpl_rain_live, 0) && !g_rain_done && (src->va == 0x00319158u || src->va == 0x003199D8u || src->va == 0x0031A318u)) rain_emit();   /* gxm97: before the HUD / the glow */
-    const uint32_t zbit = (zcl > 0 ? 0x100u : 0u) | fog_key() | wet_key(src->va, def);   /* gxm96: bits 16-17; gxm93: bits 11..13 */
+    uint32_t zbit = (zcl > 0 ? 0x100u : 0u) | fog_key() | wet_key(src->va, def);   /* gxm96: bits 16-17; gxm93: bits 11..13 */
+    if (__builtin_expect(dpl_movie_live, 0) && !dpl_rain_live && src->va == WET_SKY_VA && count != 216u) zbit &= ~WET_KEYS;   /* port (12-26): the dome only (216 vertices in both eras): the sun and the clouds share its program */
+    if (__builtin_expect(dpl_car_env != 0, 0) && src->va == 0x00318C60u) zbit |= car_key(def);   /* port (12-26) CAR REFLECTIONS: bit 18 */
     uint32_t bgra = 0, odd = 0;
     float rect[4][4] = {{0}};
     program_t *p = NULL;
@@ -4612,12 +4711,15 @@ void xd3d_r_draw(xctx *c, int indexed, uint32_t prim, uint32_t count, uint32_t d
     if (up_src) up_off = (qidx_off + qbytes + 15u) & ~15u;
     /* gxm/merge.inc: the draw joins the held record (no record of its own); verify: it joins the side group too */
     int mg_joined = 0;
-    if (g_mg_mode && mg_pre(src, fnv, def, prim, indexed, zbit, count, data, up_src, up_bytes, &mg_joined)) {
+    const int hd_ = __builtin_expect(dpl_hdmodels != 0, 0) ? hd_see(src->va, indexed, prim, count, data) : 0;   /* port (12-26) HD MODELS */
+    if (__builtin_expect(hd_, 0)) { if (dpl_render_rg_busy | dpl_render_s_watch) rg_guard(); se_cut(); }   /* as rq_begin: the ring is ours, then the held record (a series', DRAW MERGE's) goes out; the next draw starts its own (BA483) */
+    if (g_mg_mode && !hd_ && mg_pre(src, fnv, def, prim, indexed, zbit, count, data, up_src, up_bytes, &mg_joined)) {
         g_stats_draws++;
         g_stats_tris += prim == 8u ? count / 2u : count / 3u;
         return;
     }
-    if (__builtin_expect(dpl_draw_series > 0, 0)) g_se_now = se_pre(src, fnv, def, prim, indexed, zbit, count, data);   /* gxm69 (gxm/series.inc): 0 but for this draw */
+    if (__builtin_expect(hd_, 0)) g_se_now = 0;
+    else if (__builtin_expect(dpl_draw_series > 0, 0)) g_se_now = se_pre(src, fnv, def, prim, indexed, zbit, count, data);   /* gxm69 (gxm/series.inc): 0 but for this draw */
     if (g_se_now < 0) { g_se_now = 0; g_stats_draws++; g_stats_tris += count / 3u; return; }   /* joined: no record of its own */
     XR(XR_PRE);
     rdraw_t *d = (rdraw_t *)se_begin(g_se_now, up_src ? up_off + up_bytes : qidx_off + qbytes);   /* gxm69: rq_begin, but for a VERIFY member */
@@ -4628,6 +4730,7 @@ void xd3d_r_draw(xctx *c, int indexed, uint32_t prim, uint32_t count, uint32_t d
     uint64_t tq_ = 0u;
     if (tim_) { tq_ = sceKernelGetProcessTimeWide(); g_tq[0] += (tq_ - tl_) * TSAMPLE; }   /* the attrs stage in three: the record */
     d->prog = p ? p->prog : 0; d->vsva = src->va;
+    d->hd = (uint16_t)hd_;
     d->vsc_off = vsc_off; d->psc_off = psc_off; d->qidx_off = qidx_off;
     d->setup_rt = (uint8_t)srt; d->fnv = fnv; d->def = def; d->c_rec = c_rec;
     if (srt) d->at = atest_key() | zbit | flat_key();
@@ -4775,7 +4878,7 @@ void xd3d_r_draw(xctx *c, int indexed, uint32_t prim, uint32_t count, uint32_t d
     {
         uint32_t at = xd3d_alpha_test();
         d->atest[0] = (at & 0xFF) / 255.0f; d->atest[1] = (float)((at >> 8) & 7); d->atest[2] = (float)((at >> 16) & 1);
-        d->atest[3] = __builtin_expect((zbit & WET_SNOW) != 0u, 0) ? snow_mul() : 0.0f;   /* gxm110: the snow's colour goes down as the light goes up */
+        d->atest[3] = __builtin_expect((zbit & WET_SNOW) != 0u, 0) ? snow_mul() : __builtin_expect((zbit & WET_MOVIE) == WET_MOVIE, 0) ? movie_mul(src->va) : __builtin_expect((zbit & CAR_BIT) != 0u, 0) ? car_mul() : 0.0f;   /* gxm110: the snow's colour goes down as the light goes up */
     }
 
     XR(XR_UNIF);
@@ -4822,7 +4925,7 @@ void xd3d_r_draw(xctx *c, int indexed, uint32_t prim, uint32_t count, uint32_t d
         memcpy(g_lc_last.rect, d->rect, sizeof d->rect); memcpy(g_lc_last.atest, d->atest, sizeof d->atest);
         g_lc_last.ok = 1;
     } else g_lc_last.ok = 0;
-    if (g_mg_mode) mg_commit(d, prim, indexed, up_src ? up_off + up_bytes : qidx_off + qbytes, up_bytes, mg_joined);   /* gxm/merge.inc: held, or committed */
+    if (g_mg_mode && !hd_) mg_commit(d, prim, indexed, up_src ? up_off + up_bytes : qidx_off + qbytes, up_bytes, mg_joined);   /* gxm/merge.inc: held, or committed */
     else if (g_se_now) se_commit(d, prim, indexed);   /* gxm69: held open for the next draw, or committed */
     else rq_commit(exec_draw);
     if (vdelta) { xd3d_state.vsc_dirty_lo = 192; xd3d_state.vsc_dirty_hi = 0; g_vsc_full = 0; }   /* recorded: consumed */
@@ -5704,6 +5807,8 @@ static inline void wd_end(void)
 #include "gxm/rain.inc"                    /* gxm97: the camera, the cloud picture, the streaks */
 #define WHEEL_PART 2
 #include "gxm/wheel.inc"                   /* gxm100: the marks and the spray */
+#define HD_PART 2
+#include "gxm/hdswap.inc"                  /* port (12-26) HD MODELS: our vertices and pictures in the game's draw */
 static void exec_draw(uint8_t *pl)
 {
     GP_DRAW_BEGIN();                                       /* gxm_prof.inc: this draw's stages */
@@ -5730,6 +5835,7 @@ static void exec_draw(uint8_t *pl)
     if (d->late == 1 && !late_attributes(d)) return;   /* gxm/recside.inc (dpl_rec_late): the inputs made here */
     if (d->late == 2) late_verify(d);                 /* dpl_rec_late = 2: the late ones checked against the record's */
     SP(SP_LATE);                                           /* gxm62 */
+    if (__builtin_expect(d->hd, 0)) hd_texs(d, &g_hd.mesh[g_hd.map[d->hd - 1u].first]);   /* port (12-26): before the program is chosen (by the pictures' formats) */
     if (d->setup_rt && !setup_on_rt(d)) return;
     if (__builtin_expect(d->u_c >= 0 && !draw_prog(d), 0)) {   /* gxm58 B2 (R2): a draw with uniforms always has its program */
         if (!g_fs[3]++) RLOG("[fail] VERTEX CONSTANTS PACKED (gxm58): a draw's program index %u is not in the table (%u programs; vs %08X): skipped\n",
@@ -5785,14 +5891,16 @@ static void exec_draw(uint8_t *pl)
     {   const uint64_t t0 = dpl_gxm_prof ? sceKernelGetProcessTimeWide() : 0u;   /* the textures tex_request captured (g_defer_tex); gxm63 (A): timed only with the profiler on */
         for (unsigned t = 0; t < 4; ++t) if (d->tex[t].rq) bind_texture(t, &d->tex[t]);
         if (t0) g_resolve_tex_us += sceKernelGetProcessTimeWide() - t0; }
-    if (dpl_atest_elide) atest_elide(d, vc);              /* gxm46: the test dropped where it can't fail */
+    if (dpl_atest_elide && !d->hd) atest_elide(d, vc);              /* gxm46: the test dropped where it can't fail */
     if (g_vcd_on && d->u_c >= 0 && d->c_n > 0) vcd_fold(vc, d->c_n);   /* gxm47: VERTEX CONSTANT DIGEST (the window uploaded) */
     if (dpl_gxm_prof && d->u_c >= 0 && d->c_n > 0) { const program_t *pp_ = draw_prog(d); vu_draw(d->prog, pp_ && prog_um(pp_) ? prog_um(pp_) : d->c_n); }   /* gxm50 (profiler on); gxm58: what is uploaded */
     GP_T(GP_TEXMAKE);
     g_exec_ps = d->def;                                    /* (texpeek=) */
     g_wet_now = !(d->at & WET_BIT) ? 0 : d->vsva == WET_SKY_VA || (d->at & WET_SNOW) ? 2 : 1;   /* gxm93: a run's members share the key, so series.inc's own binds see it too */
-    if (__builtin_expect(g_wet_now, 0)) { g_wet_drawn += g_wet_now == 1; g_wet_olds += (d->at & WET_OLD) != 0u; if (!g_view.ok) view_take(d, vc);   /* gxm97 */
+    if (__builtin_expect((d->at & CAR_BIT) != 0u, 0)) { env_make(); g_env_drawn++; g_wet_now = d->prog < sizeof g_prog_wet && g_prog_wet[d->prog] ? 3 : 0; }   /* port (12-26): 0 = the game's program stands in */
+    else if (__builtin_expect(g_wet_now, 0)) { g_wet_drawn += g_wet_now == 1; g_wet_olds += (d->at & WET_OLD) != 0u; if (!g_view.ok) view_take(d, vc);   /* gxm97 */
         if (d->prog < sizeof g_prog_wet && !g_prog_wet[d->prog]) g_wet_now = 0; }   /* gxm99: a dry program stands in: its own texture 1 (the day road's is a cube) */
+    if (__builtin_expect(d->hd, 0)) { hd_draw(d, vc, pl); wd_end(); return; }   /* port (12-26) HD MODELS */
     if (g_gxd) {                                           /* GXM direct (dpl_gxd.inc): the textures and the state as below */
         for (unsigned t = 0; t < 4; ++t) exec_tex(t, &d->tex[t]);
         glActiveTexture(GL_TEXTURE0);
@@ -6523,6 +6631,8 @@ static void wet_copy(const uint32_t *pl)
             "             + tex2D(tex, uv + float2(-st.x, 3.0 * st.y)).rgb + tex2D(tex, uv + float2(st.x, 3.0 * st.y)).rgb;\n"
             "    return float4(s * 0.125, 1.0);\n"
             "}\n";
+        static fxsh_t sh[2];
+        if (!fx_shaders(&sh[nw], nw ? vs2 : vs, nw ? fs2 : fs, "ROAD REFLECTIONS")) return;   /* port: the road reads the copy as it is (black at first) */
         GLuint v = compile(GL_CG_VERTEX_SHADER_EXT, nw ? vs2 : vs, "wet road vs"), f = compile(GL_CG_FRAGMENT_SHADER_EXT, nw ? fs2 : fs, "wet road fs"), prog;
         if (!v || !f) { g_wet_bad = 1; RLOG("[fail] ROAD REFLECTIONS: the copy's shaders did not compile: the road reflects nothing new\n"); return; }
         prog = glCreateProgram();
@@ -6562,9 +6672,11 @@ static void wet_copy(const uint32_t *pl)
     glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, 16, (const void *)8);
     glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
     glBindBuffer(GL_ARRAY_BUFFER, 0);
-    g_wet_copies++;
+    g_wet_copies++; g_wet_has = 1;
 }
 
+#define CARENV_PART 3
+#include "gxm/carenv.inc"                  /* port (12-26) CAR REFLECTIONS: the frame's small copy */
 #define OWN_PART 2
 #include "gxm/ownfx.inc"                   /* gxm108: the passes, the copy to the display */
 
@@ -6904,6 +7016,7 @@ static void exec_present(uint8_t *pl)
     memset(g_fs, 0, sizeof g_fs);
     tex_sweep();                              /* gxm95 */
     if (__builtin_expect(g_wet_drawn != 0u, 0)) { if (g_fbo_on && !g_own_done) wet_copy(pp); g_wet_n += g_wet_drawn; g_wet_drawn = g_wet_olds = 0u; }   /* gxm93: for the next frame's road */
+    if (__builtin_expect(g_env_drawn != 0u, 0)) { if (g_fbo_on && !g_own_done) env_copy(pp); g_env_n += g_env_drawn; g_env_drawn = 0u; }   /* port (12-26): for the next frame's cars */
     g_view.ok = 0;                            /* gxm97: the next frame's camera */
     g_own_last = g_own_done; g_own_done = 0;  /* gxm108 */
     if (g_own_last) own_shown();              /* the frame, its light and its HUD are on the display */
@@ -7116,6 +7229,7 @@ void xd3d_r_present(unsigned frame, unsigned draws)
     if (!g_on) return;
     glr_leave();                                  /* gxm31: the records back to the game frame */
     if (g_own_st == 1) own_emit();                /* gxm108: no HUD this frame */
+    else if (__builtin_expect(dpl_pic_live, 0) && !g_own_st && own_want()) { memset(&g_own, 0, sizeof g_own); own_emit(); }   /* port (12-26): a frame without the game's chain: the light's curve all the same */
     g_own_st = 0;
     const int rt = rt_direct();              /* the render thread running the moved passes (dpl_offload.c) */
     const int rg = !rt && dpl_render_rg_busy && rg_thread();   /* the passes' own thread (mode 3): the hand-off did the game side */
@@ -7206,11 +7320,15 @@ void xd3d_r_present(unsigned frame, unsigned draws)
         static int ws = -1;
         if (ws < 0) { const char *e = getenv("DPL_WIDESCREEN"); ws = !(e && atoi(e) == 0); }
         g_rs_class = paused ? 2 : (g_lb_h > 0 || ws) && g_rs_state == 0x93 ? 0 : 1;   /* for the frame-rate line: GAME / MENU / PAUSE */
-        dpl_rain_live = g_rs_class == 0 || (g_rs_class == 2 && dpl_rain_live) ? dpl_rain : 0;   /* gxm97: the race state only (not the garage, a menu or a cutscene); the pause menu keeps it */
+        static int was_;
+        const int wl = g_rs_class == 0 || (g_rs_class == 2 && was_);   /* gxm97: the race state only (not the garage, a menu or a cutscene); a pause out of it keeps it, and shows every choice made in it (BA486) */
+        was_ = wl;
+        dpl_rain_live = wl ? dpl_rain : 0;
+        dpl_pic_live = wl ? (dpl_movie_light != 0) | (dpl_saturation != 2) << 1 | (dpl_night_light != 2) << 2 : 0; dpl_movie_live = dpl_pic_live & 1;   /* port (12-26) */
         g_rain_seen = g_rain_done = 0;
         if (__builtin_expect(dpl_rain_live, 0)) wheel_sample(g_rs_class == 2);   /* gxm100 */
-        if (dpl_rain_live) g_rain_scroll = (float)(sceKernelGetProcessTimeWide() / 1000u % 200000u) / 200000.0f;   /* the clouds: one picture in 200 s */
-        dpl_draw_mat_on = dpl_rain_live ? 2 : dpl_road_refl != 0;    /* gxm93: DrawRun hands the materials over from the next run on; gxm97: 2 in every routine */
+        if (dpl_rain_live | dpl_movie_live) g_rain_scroll = (float)(sceKernelGetProcessTimeWide() / 1000u % 200000u) / 200000.0f;   /* the clouds: one picture in 200 s */
+        dpl_draw_mat_on = dpl_rain_live | dpl_movie_live ? 2 : dpl_road_refl != 0;    /* gxm93: DrawRun hands the materials over from the next run on; gxm97: 2 in every routine */
         if (g_fbo_on && g_native) {           /* native: into the top-left W x H of the target (the render scale) */
             int pct = rs_pct(g_rs_class == 0);
             int w = (DISP_W * pct + 50) / 100, h = (DISP_H * pct + 50) / 100;
@@ -7557,6 +7675,17 @@ void xd3d_r_present(unsigned frame, unsigned draws)
                 memset(g_vu_row, 0, sizeof g_vu_row);
                 g_vu_recs = g_vu_inhot = g_vu_draws = g_vu_known = 0; g_vu_win = g_vu_read = g_vu_span = 0;
             }
+            if (dpl_hdmodels || g_hd_n[0]) {                         /* port (12-26) */
+                RLOG("  HD MODELS %d (port 12-26): file %s; the game's draws replaced %.1f a frame, by %.1f draws of ours with %.0f triangles%s\n", dpl_hdmodels,
+                     dpl_hd_state() == 2 ? "read" : dpl_hd_state() < 0 ? "missing or not usable ([fail] above)" : "not read yet", g_hd_n[0] / fr, g_hd_n[1] / fr, g_hd_n[2] / fr, g_hd_n[3] ? " - [fail] some were not drawn" : "");
+                memset(g_hd_n, 0, sizeof g_hd_n);
+            }
+            if (dpl_car_env || g_env_n) {
+                unsigned cp_ = 0, cs_ = 0;
+                for (unsigned i_ = 0; i_ < g_nprogs; ++i_) if (g_progs[i_].at & CAR_BIT) { cp_++; cs_ += g_progs[i_].stand; }
+                RLOG("  CAR REFLECTIONS %d (port 12-26): car draws %.1f a frame, copies %.2f a frame; programs %u, %u of them still the game's%s\n", dpl_car_env, g_env_n / fr, g_env_copies / fr, cp_, cs_, g_env_bad ? " - [fail] no copy (above)" : "");
+                g_env_n = g_env_copies = 0u;
+            }
             if (dpl_road_refl || dpl_rain || g_wet_n) {              /* gxm93 */
                 RLOG("  ROAD REFLECTIONS %d (gxm93): road records drawn wet %.1f a frame, copies %.2f a frame, strength %s%s\n", dpl_road_refl, g_wet_n / fr, g_wet_copies / fr,
                      dpl_road_str ? "STRONG" : "LIGHT",
@@ -7570,6 +7699,8 @@ void xd3d_r_present(unsigned frame, unsigned draws)
                      g_rain_n / fr, g_rain_noview, wp_, ws_);
                 RLOG("  WHEEL SPRAY + TRACKS %d (gxm101; snow on the ground %d of 0..3, water %d, snow %d of 0..2): cars looked at %.1f a frame, %.1f us a look; a frame: mark draws %.2f, specks made %.1f, sent to the GPU %.0f; mark pieces so far %u / %u\n",
                      dpl_wheel_fx, dpl_snow_lvl, dpl_splash_rain, dpl_splash_snow, g_wx_fr ? (double)g_wx_carn / g_wx_fr : 0.0, g_wx_un ? (double)g_wx_us / g_wx_un : 0.0, g_wt_n / fr, g_wp_n / fr, g_wp_v / fr, g_wt_at[0], g_wt_at[1]);
+                if (dpl_pic_live) RLOG("  MOVIE LIGHT %d, SATURATION %d, NIGHT LIGHT %d (port 12-26; the last two 0..4, 2 the game's): by day %.2f, the night's middle %+.2f, sky draws %.1f a frame, frames through the last copy %.2f a frame%s\n",
+                                       dpl_movie_light, dpl_saturation, dpl_night_light, dpl_movie_live ? dpl_movie_k : -1.0f, dpl_night_mid, g_rain_k[2] / fr, g_own_n[0] / fr, g_own_nomovie ? " - [fail] no picture curve (above)" : "");
                 if (dpl_car_mirror) RLOG("  CARS IN THE WET ROAD 1 (gxm102): %.2f faces a frame, %.1f us a frame on the render thread\n", g_cm_faces / fr, g_cm_un ? (double)g_cm_us / g_cm_un : 0.0);
                 g_cm_faces = g_cm_us = g_cm_un = 0u;
                 g_wx_carn = g_wx_fr = g_wx_us = g_wx_un = g_wt_n = g_wp_n = g_wp_v = 0u;

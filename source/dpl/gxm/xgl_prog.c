@@ -161,6 +161,12 @@ static SceGxmProgram *compile_to_cache(const char *src, uint32_t len, int vertex
         char tmp[208];
         snprintf(tmp, sizeof tmp, "%s.tmp", path);
         SceUID f = sceIoOpen(tmp, SCE_O_WRONLY | SCE_O_CREAT | SCE_O_TRUNC, 0777);
+        if (f < 0) {   /* port (12-26): its subfolder (the hash's first byte) is made when first needed; before, all 512 at a first start */
+            char dir[200];
+            snprintf(dir, sizeof dir, "%.*s", (int)(strrchr(path, '/') - path), path);
+            sceIoMkdir(dir, 0777);
+            f = sceIoOpen(tmp, SCE_O_WRONLY | SCE_O_CREAT | SCE_O_TRUNC, 0777);
+        }
         if (f >= 0 && g) {
             const uint32_t nmat = 0;
             const int ok = sceIoWrite(f, &nmat, 4) == 4 && sceIoWrite(f, g, size) == (int)size;

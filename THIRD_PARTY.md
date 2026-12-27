@@ -23,6 +23,7 @@ The port's own code is under the GNU GPL version 3 only ([LICENSE](LICENSE)). Th
 | [iced-x86](https://github.com/icedland/iced) | Reading x86 code in the recompiler | MIT ([text](LICENSES/iced-MIT.txt)) |
 | [XbSymbolDatabase](https://github.com/Cxbx-Reloaded/XbSymbolDatabase) | Names of Xbox library functions | MIT ([text](LICENSES/XbSymbolDatabase-MIT.txt)) |
 | [vitaGL](https://github.com/Rinnegatamante/vitaGL) | The renderer of the early builds | LGPL-3.0 |
+| [Human Base Meshes](https://www.blender.org/download/demo-files/) of Blender | The start of the HD TK's head, reshaped. In `DPLVita-HD-data.zip`, not in the port | CC0 |
 | Ghidra, xemu, vitacompanion, vita-parse-core | Reading and testing | Their own |
 
 ## The user has to bring

@@ -25,6 +25,7 @@
 #include <psp2/io/stat.h>
 #include "dpl_safefile.h"   /* ideas_1129 SAFE SAVE: env.txt / options.txt / the shader stamp written whole or not at all */
 #include "gxm/xgl_seen.h"   /* R457: COMPILE SHADERS, the GPU layer's seen list (dpl/gxm/xgl_prog.c) */
+#include "dpl_first.h"      /* port (12-26): the first start: loading screen, known shaders */
 #if __has_include("dpl_build_tag.h")
 #include "dpl_build_tag.h"   /* the revision (the build script writes it): part of COMPILE SHADERS AT BOOT's eboot stamp */
 #else
@@ -35,11 +36,13 @@
 #define OPT_FILE "ux0:data/DPLVita/options.txt"
 #define MP_ROOT  "ux0:data/DPLVita/"
 
-typedef struct { const char *name, *help, *file, *key; const char *labels[3]; const char *values[3]; int n, dflt, v, was; int (*show)(void); } srow;
+typedef struct { const char *name, *help, *file, *key; const char *labels[4]; const char *values[4]; int n, dflt, v, was; int (*show)(void); } srow;
 extern int dpl_dialog_have(void);                 /* port (12-24): dpl_wma_hle.c, the prototype's spoken lines are there */
 static srow g_rows[] = {
     { "Weather (Vita exclusive)", "Ours, not in the original game. The first time it is on, the game compiles its shaders.", OPT_FILE, "rain",
       { "GAME", "SNOW (CHRISTMAS)", "RAIN" }, { "0", "2", "1" }, 3, 0, 0, 0 },
+    { "Movie light (Vita exclusive)", "Sun, sky and colours as in the game's movies, by day; also with rain and snow.", OPT_FILE, "movielight",
+      { "OFF", "ON" }, { "0", "1" }, 2, 0, 0, 0 },
     { "Music", "PROTOTYPE: its recordings. RETAIL + PROTO: retail's songs plus the prototype's cut ones.", OPT_FILE, "music",
       { "RETAIL", "PROTOTYPE", "RETAIL + PROTO" }, { "0", "1", "2" }, 3, 0, 0, 0 },
     { "Videos", "PROTOTYPE: the prototype's cutscenes (the credits stay retail's).", OPT_FILE, "videos",
@@ -109,8 +112,14 @@ static void set_key(char *buf, unsigned cap, const char *key, const char *value)
 /* port (12-24): a row's value from its file, and into it. In-game menu has two keys: menuaccess (2 = OFF; 0 and 1, buttons + corner tap / buttons only, are the
  * in-game row OPEN THIS MENU's and stay as they are) and menulevel (1 = ESSENTIAL) */
 static int row_is_menu(const srow *r) { return !strcmp(r->key, "menuaccess"); }
+static void movie_moved(void)                     /* port (12-26): R493 / R494 saved MOVIE LIGHT as WEATHER = 3 (dpl_menu.c's options_load does the same) */
+{
+    const char *v = get_key(g_opt, "rain");
+    if (v && !strcmp(v, "3")) { set_key(g_opt, sizeof g_opt, "rain", "0"); set_key(g_opt, sizeof g_opt, "movielight", "1"); }
+}
 static void row_read(srow *r)
 {
+    movie_moved();
     const char *v = get_key(!strcmp(r->file, ENV_FILE) ? g_env : g_opt, r->key);
     r->v = r->dflt;
     if (row_is_menu(r)) {
@@ -242,19 +251,67 @@ static void ui_footer(const char *const *pairs, int n)
 }
 static void ui_show(void) { dpl_render_ui_show(g_ui, g_un, NULL, 0, 0, 0); }
 
+/* ---- THE LOADING SCREEN (port, 12-26; players' wish, passed on by the user: "a loading screen with a progress bar when booting would be good",
+ * "for compiling shaders at boot for the first time"): the start-up picture, darker, with a bar at the bottom right; from the renderer's start to
+ * the game's first own frame. The picture is dpl_first_data.c's (640 x 480, 256 colours), made YUY2 once and given back by dpl_loading_end. */
+static struct { uint8_t *yuy2; int tried, percent; } g_ld;
+static uint8_t ld_y(const uint8_t *c) { return (uint8_t)(16 + ((66 * c[0] + 129 * c[1] + 25 * c[2] + 128) >> 8)); }   /* BT.601 video range, as pic_draw reads it */
+static void ld_picture(void)
+{
+    if (g_ld.tried) return;
+    g_ld.tried = 1;
+    enum { W = DPL_FIRST_PIC_W, H = DPL_FIRST_PIC_H };
+    if (!(g_ld.yuy2 = (uint8_t *)malloc(W * H * 2))) { dpl_logf("[settings] [fail] loading screen: no %d KB for its picture\n", W * H * 2 / 1024); return; }
+    uint8_t *o = g_ld.yuy2;
+    for (unsigned i = 0; i < W * H; i += 2, o += 4) {
+        const uint8_t *a = dpl_first_pal + 3u * dpl_first_pic[i], *b = dpl_first_pal + 3u * dpl_first_pic[i + 1];
+        const int r = a[0] + b[0], g = a[1] + b[1], u = a[2] + b[2];
+        o[0] = ld_y(a); o[2] = ld_y(b);
+        o[1] = (uint8_t)(128 + ((-38 * r - 74 * g + 112 * u + 256) >> 9)); o[3] = (uint8_t)(128 + ((112 * r - 94 * g - 18 * u + 256) >> 9));
+    }
+}
+enum { LD_X = 500, LD_W = 436, LD_Y = 396 };
+/* title over the bar, percent at its right end; line: what is happening; skip: the CIRCLE line */
+static void ld_draw(int percent, const char *title, const char *line, int skip)
+{
+    char s[16];
+    percent = percent < 0 ? 0 : percent > 100 ? 100 : percent;
+    ld_picture();
+    ui_begin();
+    if (!g_ld.yuy2) ui_rect(0, 0, 960, 544, C_BG);
+    ui_text(LD_X, LD_Y, 22, C_WHITE, title);
+    snprintf(s, sizeof s, "%d%%", percent);
+    ui_text_right(LD_X + LD_W, LD_Y, 22, C_WHITE, s);
+    ui_rect(LD_X, LD_Y + 30, LD_W, 10, C_BAR);
+    if (percent) ui_rect(LD_X, LD_Y + 30, LD_W * percent / 100, 10, C_HEAD2);
+    const int px = g_font_ok ? 16 : 9;               /* the port's font: 8 px a char, 54 in the bar's width */
+    if (line) ui_text(LD_X, LD_Y + 50, px, 0xD0D0D8FFu, line);
+    if (skip) {
+        static const char *const k[] = { "CIRCLE", "Skip: made while you play instead" };
+        ui_keys_px = px; ui_keys(LD_X, LD_Y + 82, k, 2, 1); ui_keys_px = 16;
+    }
+    dpl_render_ui_show(g_ui, g_un, g_ld.yuy2, DPL_FIRST_PIC_W, DPL_FIRST_PIC_H, DPL_FIRST_PIC_W * 2);
+}
+void dpl_loading(int percent) { g_ld.percent = percent; ld_draw(percent, "LOADING", NULL, 0); }
+void dpl_loading_end(void) { free(g_ld.yuy2); g_ld.yuy2 = NULL; g_ld.tried = 0; }
+
 /* ---- R457 (port, 11-22): COMPILE SHADERS (research/r457_prep_1122/GPU_INTERFACE_1122.txt; the GPU's API
  * research/gpu_seen_1122, dpl/gxm/xgl_seen.h). The render records each new program's key (program_for -> xgl_seen_add);
  * this compiles, on the boot thread, every recorded program's two shaders through THIS eboot's translator into the shader
  * cache, before the game starts (xgl_seen_compile: pack and cache hits skipped, one shader at a time, 0.2-0.4 s each).
  * The in-game compiles of the same eboot land in the same cache, so a pass is needed once per NEW eboot (its translator
  * or shader generator may give other texts, so every known key may miss): COMPILE SHADERS AT BOOT (the in-game menu's PORT
- * page, key shaderboot, default OFF) runs it at the first start of an eboot whose stamp (DPL_BUILD_TAG, app0:eboot.bin's
- * size and time) is not in ux0:data/DPLVita/shaderboot.txt; a complete pass (here or at boot) writes the stamp; a
+ * page, key shaderboot, default ON since 12-26) runs it at the first start of an eboot whose stamp (DPL_BUILD_TAG, app0:eboot.bin's
+ * size and time) is not in the shader folder's shaderboot.txt; a complete pass (here or at boot) writes the stamp; a
  * cancelled one does not (the next start goes on: what was compiled is a cache hit then). CIRCLE stops between shaders. */
 extern int prog_texts_cb(const void *key32, char **vtext, char **ftext);   /* the render: prog_texts(key, .., NULL) */
-int dpl_shader_bootcompile = 0;   /* the menu's COMPILE SHADERS AT BOOT (initializer = its default 0); set from options.txt here */
+int dpl_shader_bootcompile = 1;   /* the menu's COMPILE SHADERS AT BOOT (initializer = its default 1); set from options.txt here */
 #define SHB_KEY   "shaderboot"
-#define SHB_STAMP "ux0:data/DPLVita/shaderboot.txt"
+/* port (12-26, the user on R490): the stamp lies in the folder of the shaders it speaks of (ux0:data/shader_cache/<title>/v2, made at every start by the
+ * GPU layer), so a player who deletes that folder gets the loading screen again. In ux0:data/DPLVita it outlived them and the game made them silently */
+extern char g_xgl_cache_dir[96];   /* dpl/gxm/xgl_core.c */
+static const char *shb_stamp(void) { static char p[128]; snprintf(p, sizeof p, "%s/shaderboot.txt", g_xgl_cache_dir); return p; }
+#define SHB_STAMP shb_stamp()
 static const char k_compile_help[] = "CROSS compiles the shaders of every program the game has used (CIRCLE stops)";
 static const char k_compile_help8[] = "CROSS COMPILES ALL KNOWN SHADERS, CIRCLE STOPS";
 /* The port's 8 px font (the boot pass: the game's font is loaded only for the screen; or its files are missing): a char is
@@ -265,7 +322,7 @@ static const char k_compile_help8[] = "CROSS COMPILES ALL KNOWN SHADERS, CIRCLE 
 typedef struct {
     const char *title; uint64_t t0, drawn, pad_t0; int done, total, compiled, cancelled;
     unsigned failed, unres;                       /* xgl_seen_last's (rev 3) */
-    int hold;                                     /* the boot pass: its result waits for a NEW press (rev 4) */
+    int boot;                                     /* port (12-26): the boot pass: on the loading screen */
 } cc_t;
 static cc_t g_cc;                                 /* the last pass (its screen, its result) */
 static char g_cc8[64];                            /* the port's font: the result's second line (the counts), or "" */
@@ -300,11 +357,25 @@ static void cc_draw8(const cc_t *c, unsigned el, unsigned left, const char *resu
         ui_text(56, 262, 18, C_DIM, "INTO THE SHADER CACHE OF THIS EBOOT");
         ui_text(56, 290, 18, C_DIM, c->cancelled ? "STOPPING AFTER THIS SHADER" : "COMPILED ONES ARE SKIPPED");
     } else if (g_cc8[0]) ui_text(48, 262, 18, rc, g_cc8);   /* COMPILED N, FAILED F, NOT COMPILABLE AT BOOT U */
-    if (result && c->hold) ui_text(56, 290, 18, C_WHITE, "PRESS ANY BUTTON TO START");
+}
+/* port (12-26): the boot pass on the loading screen. All shaders there already (an update that changed none, about 2 s): just LOADING */
+enum { LD_FONT = 45, LD_SHADERS = 95 };             /* the bar, percent: the font done, the shaders done */
+static void cc_boot_draw(const cc_t *c, uint64_t now)
+{
+    if (!c->compiled) { ld_draw(LD_FONT + (c->total > 0 ? (LD_SHADERS - LD_FONT) * c->done / c->total : 0), "LOADING", NULL, 0); return; }
+    char s[96];
+    const uint64_t el = now - c->t0;
+    const unsigned secs = c->done > 0 ? (unsigned)(el / (uint64_t)c->done * (uint64_t)(c->total - c->done) / 1000000u) : 0;
+    if (c->cancelled) snprintf(s, sizeof s, "Stopping after this one");
+    else if (c->done < 8 || el < 5000000u) snprintf(s, sizeof s, "Only at the first start. %d of %d", c->done, c->total);
+    else if (secs >= 90u) snprintf(s, sizeof s, "Only at the first start. %d of %d, about %u min left", c->done, c->total, CCU((secs + 30u) / 60u, 99u));
+    else snprintf(s, sizeof s, "Only at the first start. %d of %d, about %u s left", c->done, c->total, (secs + 4u) / 5u * 5u);
+    ld_draw(c->total > 0 ? (int)(100LL * c->done / c->total) : 0, "COMPILING SHADERS", s, !c->cancelled);
 }
 static void cc_draw(const cc_t *c, uint64_t now, const char *result, uint32_t rc)
 {
     char s[96];
+    if (c->boot) { if (!result) cc_boot_draw(c, now); return; }
     ui_begin();
     ui_header(c->title, "DRIVER: PARALLEL LINES");
     ui_rect(32, 120, 896, 230, C_PANEL);
@@ -330,7 +401,6 @@ static void cc_draw(const cc_t *c, uint64_t now, const char *result, uint32_t rc
             ui_text(56, 262, 18, C_DIM, "Each program's shaders through this eboot's translator into the shader cache.");
             ui_text(56, 290, 18, C_DIM, c->cancelled ? "Stopping after this shader..." : "Already compiled ones are skipped.");
         }
-        if (result && c->hold) ui_text(56, 290, 18, C_WHITE, "Press any button to start the game");
     }
     ui_rect(56, 200, 848, 12, C_BAR);
     if (c->total > 0) ui_rect(56, 200, (int)((int64_t)848 * c->done / c->total), 12, C_HEAD2);
@@ -344,7 +414,8 @@ static void cc_progress(int done, int total, int compiled, void *u)
     cc_t *c = (cc_t *)u;
     c->done = done; c->total = total; c->compiled = compiled;
     const uint64_t now = sceKernelGetProcessTimeWide();
-    if (done < total && now - c->drawn < 100000u) return;
+    if (done < total && now - c->drawn < (c->boot ? 250000u : 100000u)) return;
+    if (c->boot) sceKernelPowerTick(SCE_KERNEL_POWER_TICK_DEFAULT);   /* minutes without a button at a first start: the screen stays on */
     c->drawn = now;
     cc_draw(c, now, NULL, 0);
 }
@@ -361,17 +432,36 @@ static void eboot_stamp(char *s, unsigned cap)
  * same eboot gives the same texts, its next boot's pass would only repeat them; the game compiles what it can itself),
  * 0 cancelled, -1 no seen list. note = the result line with xgl_seen_last's counts ("compiled N, failed F, not compilable
  * at boot U"); in the port's font the note is the short status and the counts are g_cc8, its second line */
+/* port (12-26): no shader compiler on this Vita (libshacccg.suprx, where vitaShaRK looks: dpl/gxm/xgl_core.c). The boot pass then stops at the
+ * first shader that would have to be made, and the player is told; when none is missing the file is not needed */
+static int g_cc_boot, g_cc_nocomp, g_cc_need;
+static int no_compiler(void)
+{
+    SceIoStat st;
+    return sceIoGetstat("ur0:data/libshacccg.suprx", &st) < 0 && sceIoGetstat("ur0:data/external/libshacccg.suprx", &st) < 0;
+}
+extern int xgl_shader_cached(int vertex, const char *src, unsigned len);   /* dpl/gxm/xgl_prog.c: in the eboot's pack or the cache */
+static int boot_texts(const void *key32, char **v, char **f)
+{
+    const int r = prog_texts_cb(key32, v, f);
+    if (g_cc_nocomp && r >= 0 && *v && *f && !(xgl_shader_cached(1, *v, (unsigned)strlen(*v)) && xgl_shader_cached(0, *f, (unsigned)strlen(*f)))) g_cc_need = 1;
+    return r;
+}
+/* the compiler itself is broken: nothing made and many failed (about 90 at a first start). A few that can never be made are no reason to stop a player
+ * (the Coordinator, ADD96 BA475: one such key and a new version, everything else there: the message came at every start) */
+static int cc_broken(int made, int failed) { return !made && failed >= 8; }
+static int boot_cancel(void *u) { if (g_cc_need) ((cc_t *)u)->cancelled = 1; return cc_cancel(u); }
 static int compile_shaders(const char *title, char *note, unsigned cap)
 {
     unsigned keys = 0, on_file = 0, dropped = 0;
     xgl_seen_stats(&keys, &on_file, &dropped);
     cc_t c; memset(&c, 0, sizeof c);
-    c.title = title; c.total = (int)keys; c.t0 = sceKernelGetProcessTimeWide();
+    c.title = title; c.total = (int)keys; c.t0 = sceKernelGetProcessTimeWide(); c.boot = g_cc_boot;
     const int np = sceCtrlPeekBufferPositive(0, g_ccpad, 64);   /* samples up to now are not a cancel */
     for (int i = 0; i < np; ++i) if (g_ccpad[i].timeStamp > c.pad_t0) c.pad_t0 = g_ccpad[i].timeStamp;
     dpl_logf("[settings] %s: %u programs known, %u on file, %u dropped (list full)\n", title, keys, on_file, dropped);
     cc_draw(&c, c.t0, NULL, 0);
-    const int r = xgl_seen_compile(prog_texts_cb, cc_progress, cc_cancel, &c);
+    const int r = xgl_seen_compile(c.boot ? boot_texts : prog_texts_cb, cc_progress, c.boot ? boot_cancel : cc_cancel, &c);
     unsigned have = 0, comp = 0, failed = 0, unres = 0;      /* the pass's counts (the GPU's xgl_seen_last) */
     if (r >= 0) xgl_seen_last(&have, &comp, &failed, &unres);
     c.failed = failed; c.unres = unres;
@@ -408,7 +498,7 @@ static int compile_shaders(const char *title, char *note, unsigned cap)
     }
     dpl_logf("[settings] %s: %s%s%s\n", title, note, g_cc8[0] ? " / " : "", g_cc8);
     g_cc = c;
-    if (ok >= 1 && c.total) {
+    if (ok >= 1 && c.total && !cc_broken(comp, failed)) {   /* port (12-26): a broken compiler: tried again at the next start */
         char stamp[96];
         eboot_stamp(stamp, sizeof stamp);
         char line[112];
@@ -417,47 +507,59 @@ static int compile_shaders(const char *title, char *note, unsigned cap)
     }
     return ok;
 }
+/* port (12-26): a saved 0 / 1 row before the in-game menu exists. No line: the menu's default; a line that still holds the old default from before
+ * the default moved (options.txt's optsver, dpl_menu.c's k_dflt_moves: this row's place there): the new one, as options_load does later this boot */
+static int boot_row(const char *key, int dflt, int moved_at)
+{
+    const char *v = get_key(g_opt, key);
+    if (!v) return dflt;
+    const int on = atoi(v) != 0;
+    if (on == dflt) return on;
+    v = get_key(g_opt, "optsver");
+    return (v ? atoi(v) : 0) < moved_at ? dflt : on;
+}
+enum { MOVED_VSREMAP = 39, MOVED_PSFAST = 41, MOVED_SHADERBOOT = 85 };   /* checked: research/port_firststart_1226/test/chk_moves.py */
+static int ask(const char *title, const char *const *line, int n);       /* below: 1 CROSS (or START): close, 0 CIRCLE: go on */
 /* COMPILE SHADERS AT BOOT (dpl_shader_bootcompile, from options.txt's shaderboot: the in-game menu loads its rows only once
- * the game runs): a pass at the first start of a new eboot, its screen in the port's font, CIRCLE stops it */
-static void shaders_at_boot(void)
+ * the game runs): a pass at the first start of a new eboot, on the loading screen, CIRCLE stops it. A new Vita's list is the one that comes
+ * with the port (dpl_first.c). 0: the player closes the game */
+static int shaders_at_boot(void)
 {
     read_file(OPT_FILE, g_opt, sizeof g_opt);       /* (dpl_settings_boot reads it again) */
-    {   /* gxm92 PIXEL SHADERS FAST (GPU backend 12-21): the saved row before the boot pass, so COMPILE SHADERS keys the fast
-         * pixel set (dpl_render_vgl.c's prog_texts_cb, key bit 30) when it is saved ON; the in-game menu writes the same later */
-        extern int dpl_ps_fastprec;
-        const char *pf = get_key(g_opt, "psfast");
-        dpl_ps_fastprec = pf && atoi(pf) != 0;
-        if (dpl_ps_fastprec) dpl_logf("[settings] PIXEL SHADERS FAST saved ON: COMPILE SHADERS compiles the fast pixel set\n");
+    {   /* gxm92 PIXEL SHADERS FAST (GPU backend 12-21) and, port (12-26), VERTEX CONSTANTS PACKED: the rows before the boot pass, so COMPILE SHADERS keys
+         * the set the game will draw with (dpl_render_vgl.c's prog_texts_cb, key bits 30, 29); the in-game menu writes the same later. Without a saved
+         * line (a new player) both are ON since release 0.9: before 12-26 the pass took them as OFF and would have made shaders nobody uses */
+        extern int dpl_ps_fastprec, dpl_vs_remap;
+        dpl_ps_fastprec = boot_row("psfast", 1, MOVED_PSFAST);
+        dpl_vs_remap = boot_row("vsremap", 1, MOVED_VSREMAP);
+        dpl_logf("[settings] shader set of this start: PIXEL SHADERS FAST %d, VERTEX CONSTANTS PACKED %d\n", dpl_ps_fastprec, dpl_vs_remap);
     }
-    const char *v = get_key(g_opt, SHB_KEY);
-    dpl_shader_bootcompile = v && atoi(v) != 0;
-    if (!dpl_shader_bootcompile) return;
+    dpl_shader_bootcompile = boot_row(SHB_KEY, 1, MOVED_SHADERBOOT);
+    if (!dpl_shader_bootcompile) return 1;
     char now[96], was[112];
     eboot_stamp(now, sizeof now);
     read_file(SHB_STAMP, was, sizeof was);
     was[strcspn(was, "\r\n")] = 0;
-    if (!strcmp(was, now)) { dpl_logf("[settings] COMPILE SHADERS AT BOOT: done for this eboot (%s)\n", now); return; }
+    if (!strcmp(was, now)) { dpl_logf("[settings] COMPILE SHADERS AT BOOT: done for this eboot (%s)\n", now); return 1; }
     unsigned keys = 0, on_file = 0, dropped = 0;
     xgl_seen_stats(&keys, &on_file, &dropped);
     dpl_logf("[settings] COMPILE SHADERS AT BOOT: a new eboot (%s; the last pass: %s), %u programs known\n", now,
              was[0] ? was : "none", keys);
-    if (!keys) return;
+    if (!keys) return 1;
     char note[128];
-    const int r = compile_shaders("COMPILE SHADERS", note, sizeof note);
-    g_cc.hold = r < 0 || g_cc.failed || g_cc.unres;   /* rev 4: failures stay up until a NEW press; else 1.5 s */
-    cc_draw(&g_cc, sceKernelGetProcessTimeWide(), note, r == 1 ? C_GREEN : C_ORANGE);
-    if (!g_cc.hold) { sceKernelDelayThread(1500 * 1000); return; }
-    dpl_logf("[settings] COMPILE SHADERS AT BOOT: the result has failures, waiting for a button\n");
-    unsigned prev = ~0u, down = 0;                  /* the screen's pad pattern: a button held now is not a press */
-    while (!down) {
-        SceCtrlData pad; memset(&pad, 0, sizeof pad);
-        sceCtrlPeekBufferPositive(0, &pad, 1);
-        const unsigned b = pad.buttons;
-        down = prev == ~0u ? 0u : b & ~prev;
-        prev = b;
-        if (!down) sceKernelDelayThread(16 * 1000);
-    }
-    dpl_logf("[settings] COMPILE SHADERS AT BOOT: button 0x%08X, starting the game\n", down);
+    g_cc_boot = 1; g_cc_need = 0; g_cc_nocomp = no_compiler();
+    if (g_cc_nocomp) dpl_logf("[settings] [fail] no shader compiler: neither ur0:data/libshacccg.suprx nor ur0:data/external/libshacccg.suprx\n");
+    compile_shaders("COMPILE SHADERS AT BOOT", note, sizeof note);
+    g_cc_boot = 0;
+    static const char *const none[] = { "The game's shaders are made on your Vita, once.", "That needs a file which is not there:", "    ur0:data/libshacccg.suprx", "",
+                                        "The homebrew ShaRKF00D makes it. Install ShaRKF00D,", "start it once, then start the game again.", "",
+                                        "Without it most of the picture stays black." };
+    static const char *const broken[] = { "The shader compiler is there, but it made none of", "the game's shaders. Its file may be damaged:", "    ur0:data/libshacccg.suprx", "",
+                                          "Delete that file, start the homebrew ShaRKF00D once,", "then start the game again.", "",
+                                          "Also check that the memory card is not full." };
+    if (g_cc_need) return !ask("NO SHADER COMPILER FOUND", none, 8);
+    if (cc_broken(g_cc.compiled, g_cc.failed)) return !ask("SHADERS COULD NOT BE MADE", broken, 8);
+    return 1;
 }
 
 /* note_c: the note's colour (green: "Saved - restarting"; COMPILE SHADERS: orange cancelled / failed) */
@@ -1065,14 +1167,35 @@ static int font_from_game(const char *outdir)
     return ok;
 }
 
-void dpl_settings_boot(void)
+/* port (12-26, the user: "does the game automatically extract the font for the special config / in game menu"): at every start, so the loading screen
+ * and the in-game menu have the game's font too, not only SPECIAL CONFIGURATIONS (r330). Made once, from the player's own files */
+static void boot_font(void)
 {
-    shaders_at_boot();                          /* R457: COMPILE SHADERS AT BOOT (off: one options.txt read) */
-    if (!wanted()) return;
-    dpl_logf("[settings] SPECIAL CONFIGURATIONS (the LiveArea button or L + R at start)\n");
-    g_font_ok = dpl_render_font_load(MP_ROOT "font") == 0;   /* the game's menu font, when its files are there */
+    static const char *const f[] = { "font_page0.rgba", "font_page1.rgba", "font_glyphs.tsv", "font_kerning.tsv" };
+    int have = 1;
+    for (unsigned i = 0; i < sizeof f / sizeof f[0]; ++i) {
+        char p[96]; SceIoStat st;
+        snprintf(p, sizeof p, "%s/%s", MP_ROOT "font", f[i]);
+        if (sceIoGetstat(p, &st) < 0 || st.st_size <= 0) have = 0;
+    }
+    g_font_ok = have && dpl_render_font_load(MP_ROOT "font") == 0;
     if (!g_font_ok && font_from_game(MP_ROOT "font")) g_font_ok = dpl_render_font_load(MP_ROOT "font") == 0;   /* r330 */
     dpl_logf("[settings] the game's font: %s\n", g_font_ok ? "loaded" : "not there (" MP_ROOT "font) - the port's font");
+}
+static void special_configurations(void);
+int dpl_settings_boot(void)
+{
+    boot_font();
+    dpl_loading(LD_FONT);
+    if (!shaders_at_boot()) return 0;           /* R457: COMPILE SHADERS AT BOOT (done for this eboot: two small files read) */
+    if (wanted()) special_configurations();
+    dpl_loading(100);
+    dpl_loading_end();
+    return 1;
+}
+static void special_configurations(void)
+{
+    dpl_logf("[settings] SPECIAL CONFIGURATIONS (the LiveArea button or L + R at start)\n");
     read_file(ENV_FILE, g_env, sizeof g_env);
     read_file(OPT_FILE, g_opt, sizeof g_opt);
     g_nvis = 0;
@@ -1125,21 +1248,37 @@ void dpl_settings_boot(void)
 /* R479 (port, 12-22): a message instead of the game (dpl_main.c load_program: the game's files are missing, or another
  * version), before the guest exists. Until CROSS, CIRCLE or START, pressed after the screen is up. The port's font is
  * 16 px a char at this size: at most 56 chars a line (test/chk_msg.py) */
-void dpl_settings_message(const char *title, const char *const *line, int n)
+static int message(const char *title, const char *const *line, int n, const char *const *keys, int nkeys)
 {
-    static const char *const keys[] = { "CROSS", "CLOSE" };
+    const int font = g_font_ok;
+    int r = -1;
     sceCtrlSetSamplingMode(SCE_CTRL_MODE_DIGITAL);
     g_font_ok = 0;
-    for (unsigned prev = ~0u;;) {
+    for (unsigned prev = ~0u; r < 0;) {
         SceCtrlData pad; memset(&pad, 0, sizeof pad);
         sceCtrlPeekBufferPositive(0, &pad, 1);
         const unsigned down = prev == ~0u ? 0u : pad.buttons & ~prev;
         prev = pad.buttons;
-        if (down & (SCE_CTRL_CROSS | SCE_CTRL_CIRCLE | SCE_CTRL_START)) return;
+        if (down & (SCE_CTRL_CROSS | SCE_CTRL_START)) r = 1;
+        else if (down & SCE_CTRL_CIRCLE) r = 0;
         ui_begin();
         ui_header(title, NULL);
         for (int i = 0; i < n; ++i) if (line[i][0]) ui_text(32, 110 + i * 40, 16, i ? C_WHITE : C_ACCENT, line[i]);
-        ui_footer(keys, 2);
+        ui_footer(keys, nkeys);
         ui_show();
     }
+    g_font_ok = font;
+    return r;
+}
+void dpl_settings_message(const char *title, const char *const *line, int n)
+{
+    static const char *const keys[] = { "CROSS", "CLOSE" };
+    message(title, line, n, keys, 2);
+}
+static int ask(const char *title, const char *const *line, int n)   /* port (12-26) */
+{
+    static const char *const keys[] = { "CROSS", "CLOSE THE GAME", "CIRCLE", "START ANYWAY" };
+    const int r = message(title, line, n, keys, 4);
+    dpl_logf("[settings] %s: %s\n", title, r ? "the player closes the game" : "the player starts the game anyway");
+    return r;
 }

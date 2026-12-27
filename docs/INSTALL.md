@@ -65,12 +65,11 @@ No other plugin is needed.
 
 500 MHz is more than Sony planned for. The Vita gets warmer and the battery empties faster; you do it at your own risk.
 
-## 3. Install the VPK and copy the data files
+## 3. Install the VPK
 
-1. Copy the VPK to the Vita, open it in VitaShell and install it. The bubble is called **Driver PL Vita**.
-2. Unpack `DPLVita-data-files.zip` from the [releases page](https://github.com/chazzarchibald-ops/driver-pl-vita/releases) and copy its folder `DPLVita` to `ux0:data/`, by USB or FTP.
+Copy the VPK to the Vita, open it in VitaShell and install it. The bubble is called **Driver PL Vita**.
 
-The data files are the folders the port needs, `game` and `proto`, and six small lists in `proto`. The lists tell the port where each song, video and line of the prototype is, and **the prototype's files do not work without them.** Without the prototype they do no harm. There are no game files in the zip: those come next.
+If you will copy the game files by hand, start it once now. It makes the folders `game` and `proto` in `ux0:data/DPLVita/`, says that the game files are missing, and can be closed again. In `proto` it also puts six small lists, which tell the port where each song, video and line of the prototype is. Release 0.9 needed a separate zip for this; it is no longer used.
 
 ## 4. Prepare the game files
 
@@ -111,7 +110,7 @@ This adds the music, videos and spoken lines of the Xbox prototype of January 6,
 
 2. Check that it is the right prototype: its `driver4.L00` has 1,017,118,720 bytes. The retail game's has 927,989,760.
 3. Copy `driver4.L00` to `driver4.L07` from `prototype` to `ux0:data/DPLVita/proto/` on the Vita. They take 3 GB. The port does not read the prototype's `default.xbe`, `driver4.img` and `driver4.L07`, so you can leave these out if you are short of space.
-4. Check that the six small lists from the data files (step 3 of this guide) are in the same folder. **Without them the port ignores the prototype:**
+4. The port puts these six small lists into the same folder when it starts, so you don't have to copy them:
    - `cut_tracks.tsv`
    - `list_combined_music.tsv`
    - `list_fmv.tsv`
@@ -123,7 +122,7 @@ If you only want the smaller form, with just the videos and music (1.5 GB), use 
 
 ## 5. Copy them to the Vita
 
-If you used the Windows program, copy its folder `DPLVita` to `ux0:data/` by USB or FTP. If VitaShell or your PC asks, let it merge the folders; the lists in it are the same ones.
+If you used the Windows program, copy its folder `DPLVita` to `ux0:data/` by USB or FTP. If VitaShell or your PC asks, let it merge the folders.
 
 By hand or with the program, it now looks like this:
 
@@ -133,15 +132,25 @@ ux0:data/DPLVita/
 │   ├── default.xbe
 │   ├── driver4.img
 │   └── driver4.L00 ... driver4.L08
+├── hd/                           the HD models (optional)
+│   └── hdmodels.bin
 └── proto/                        the prototype (optional)
-    ├── the six small lists (.tsv), from the data files
+    ├── the six small lists (.tsv), made by the port
     └── driver4.L00 ... driver4.L07   or   videos/, music/, speech/
 ```
+
+### The HD models (optional)
+
+TK in 1978 and his first car in finer detail, made to match how they look in the cutscenes.
+
+1. Download `DPLVita-HD-data.zip` from the [releases page](https://github.com/chazzarchibald-ops/driver-pl-vita/releases).
+2. Unpack it to `ux0:data/` on the Vita, and let it merge with the folder `DPLVita` that is there. It adds `ux0:data/DPLVita/hd/hdmodels.bin` and changes nothing else.
+3. In the game, press **SELECT + Circle**, open the page SPECIAL and set HD MODELS to TK + HIS CAR.
 
 ## 6. First start
 
 - The port checks `default.xbe` and tells you on the screen if it is missing or a different version.
-- It then compiles its shaders. This happens once and again after some updates. Circle skips it; the rest is then compiled while you play, with small stutters.
+- It then compiles its shaders and shows how far it is. This happens once and again after some updates. Circle skips it; the rest is then compiled while you play, with small stutters.
 - Open the options with **SELECT + Circle**.
 - If you added the prototype's files, switch them on in the options, on the page SPECIAL:
 
@@ -160,8 +169,9 @@ Install the new VPK over the old one. Saves, settings and game files are in `ux0
 | Problem | Try |
 |---|---|
 | A message about `default.xbe` | The file is missing or from another version of the disc |
-| The prototype's music or videos do not play, or there is no DIALOGUE row | Copy the data files again (step 3) and check that the six small lists (`.tsv`) are in `ux0:data/DPLVita/proto/` itself, not in a folder inside it, and that the rows on the page SPECIAL say PROTOTYPE |
-| Black screen at the start | The shader compiler is missing: check that `libshacccg.suprx` is in `ur0:data/` (step 1) |
+| The prototype's music or videos do not play, or there is no DIALOGUE row | Check that the prototype's files are in `ux0:data/DPLVita/proto/` itself, not in a folder inside it, and that the rows on the page SPECIAL say PROTOTYPE. The six small lists (`.tsv`) are made again if you delete them and start the game |
+| A message about the shader compiler | `libshacccg.suprx` is missing or damaged: check that it is in `ur0:data/` (step 1) |
+| HD MODELS changes nothing | Check that the file is at `ux0:data/DPLVita/hd/hdmodels.bin`. The models are used close by only, for TK in 1978 and his first car |
 | ShaRKF00D ran, but the file is not there | The PSM Runtime is missing or not updated to 2.01. Try ShaRKBR33D |
 | Lower fps than expected | Check in PSVshell that the CPU says 500 MHz, and that CapUnlocker is in `config.txt`. Then lower TRAFFIC DENSITY, PEDESTRIAN DENSITY and DRAW DISTANCE on the page PERFORMANCE |
 | The game freezes | Wait about 40 seconds before you restart, so that the freeze report reaches the memory card. Then send `ux0:data/DPLVita/dpl.log` |

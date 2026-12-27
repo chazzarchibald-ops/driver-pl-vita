@@ -284,8 +284,10 @@ static void car_mirror(const wx_rec_t *r)
 {
     typedef struct { uint32_t car; float q[4][2][3]; } was_t;     /* a car's box corners in the picture: u, v, w */
     static was_t was[2][WX_CARS]; static unsigned k_, wn[2]; static uint32_t seq_; static float *vb; static unsigned vi; static GLuint prog; static GLint ut = -1; static int bad;
-    if (bad || !dpl_car_mirror || r->mode != 1u || g_wet_bad || !g_wet_tex) { wn[0] = wn[1] = 0u; return; }
+    if (bad || !dpl_car_mirror || r->mode != 1u || g_wet_bad || !g_wet_tex || !g_wet_has) { wn[0] = wn[1] = 0u; return; }
     if (!prog) {
+        static fxsh_t sh;
+        if (!fx_shaders(&sh, k_cm_vs, k_cm_fs, "CARS IN THE WET ROAD")) { wn[0] = wn[1] = 0u; return; }   /* port */
         const GLuint v = compile(GL_CG_VERTEX_SHADER_EXT, k_cm_vs, "car mirror vs"), f = compile(GL_CG_FRAGMENT_SHADER_EXT, k_cm_fs, "car mirror fs");
         vb = v && f ? (float *)gpu_alloc(4u * WX_CARS * 2u * 240u) : NULL;     /* a ring of 4 frames */
         if (!vb) { bad = 1; RLOG("[fail] CARS IN THE WET ROAD: none (shaders %u %u, corners %s)\n", v, f, v && f ? "not allocated" : "not tried"); return; }
@@ -381,6 +383,9 @@ static void wheel_exec(const wx_rec_t *r)
     last = now; if (dt > 0.1f) dt = 0.1f; if (r->paused) dt = 0.0f;
     if (bad || !dpl_wheel_fx) return;
     if (!pt) {
+        static fxsh_t sh[2];
+        const int t_ = fx_shaders(&sh[0], k_wt_vs, k_wt_fs, "WHEEL TRACKS"), p_ = fx_shaders(&sh[1], k_wp_vs, k_wp_fs, "WHEEL SPRAY");   /* port: both asked for at once */
+        if (!t_ || !p_) return;
         const GLuint v = compile(GL_CG_VERTEX_SHADER_EXT, k_wt_vs, "wheel marks vs"), f = compile(GL_CG_FRAGMENT_SHADER_EXT, k_wt_fs, "wheel marks fs");
         const GLuint v2 = compile(GL_CG_VERTEX_SHADER_EXT, k_wp_vs, "wheel spray vs"), f2 = compile(GL_CG_FRAGMENT_SHADER_EXT, k_wp_fs, "wheel spray fs");
         if (v && f && v2 && f2) { g_wt_vb = (float *)gpu_alloc(WT_ALL * 144u); g_wp_vb = (float *)gpu_alloc(WP_ALL * 192u); }

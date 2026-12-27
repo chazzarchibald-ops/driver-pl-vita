@@ -1,11 +1,11 @@
 # Features
 
-Everything below is in release 0.9. The names in capitals are the rows of the options menu, which opens with **SELECT + Circle** or a tap in the top left corner of the screen.
+Everything below is in release 0.9.1. The names in capitals are the rows of the options menu, which opens with **SELECT + Circle** or a tap in the top left corner of the screen.
 
 ## The menu
 
 ```text
-DRIVER PL VITA OPTIONS                                RELEASE 0.9
+DRIVER PL VITA OPTIONS                                RELEASE 0.9.1
 ├── PERFORMANCE        what is drawn, how far, how much traffic, 60 Hz
 ├── PORT               picture, frame rate, log file, how the cores are used
 ├── SPECIAL            weather, looks, prototype files, spawner, free camera
@@ -38,6 +38,12 @@ A second screen, **SPECIAL CONFIGURATIONS**, opens before the game starts: hold 
 
 | Row | What it does | Default |
 |---|---|---|
+| HD MODELS | TK in 1978 and his first car in finer detail, made to match the cutscenes: both, TK only or the car only. Close by only. Needs the file from `DPLVita-HD-data.zip` | OFF |
+| HD CAR PAINTWORK | The pictures on the outside of the HD car: the finer new ones, or the first ones | NEW |
+| CAR REFLECTIONS | Paint, chrome and glass mirror the real sky and street, normal or strong, and not one fixed picture | GAME |
+| MOVIE LIGHT | Sun, sky and colours as in the cutscenes, by day. Goes with rain and snow | OFF |
+| SATURATION | How strong the colours are, from black and white to very high | GAME |
+| NIGHT LIGHT | How dark or bright the nights are, in five steps | GAME |
 | SPEED BLUR | The sides of the picture streak outward at speed, as on the Xbox | ON |
 | GLOW | Sunlit walls, cars and lamps glow over their edges, as on the Xbox | OFF |
 | ROAD SHINE | How strongly roads and water shine | STRONG |

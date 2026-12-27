@@ -22,5 +22,6 @@ These parts are made from the game's program, which is not ours to share:
 - game functions converted to C by our tools, or decompiled by hand so that they follow the original step by step
 - a few notes that quoted the game's instructions; the places are marked
 - the game's shaders, translated or compiled
+- `vita/dpl_first_data.c`: the title picture, and the list of shaders the first start compiles
 
 **So this source alone does not build the game.** The recompiler makes the first part from your own `default.xbe`; the others are not included, and files here may name them.

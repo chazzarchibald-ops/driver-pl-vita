@@ -208,8 +208,8 @@ static void ap_logfile(int v, int changed) { (void)changed; dpl_log_file = v != 
 extern int dpl_log_ahead __attribute__((weak));
 static int have_logahead(void) { return &dpl_log_ahead != NULL; }
 static void ap_logahead(int v, int changed) { (void)changed; dpl_log_ahead = v != 0; }
-/* R457 (port, 11-22): COMPILE SHADERS AT BOOT - vita/dpl_settings.c's dpl_shader_bootcompile (int, initializer 0 =
- * this row's default). ON: at the first start of a NEW eboot (its stamp not in ux0:data/DPLVita/shaderboot.txt)
+/* R457 (port, 11-22): COMPILE SHADERS AT BOOT - vita/dpl_settings.c's dpl_shader_bootcompile (int, initializer 1 =
+ * this row's default, ON since 12-26: players' wish). ON: at the first start of a NEW eboot (its stamp not in the shader folder's v2/shaderboot.txt)
  * SPECIAL CONFIGURATIONS' COMPILE SHADERS runs before the game (every recorded program's shaders through the new
  * translator into the cache; CIRCLE stops it). Read from options.txt before the game, so a change acts at the next
  * start; the apply keeps the global equal to the row for the switch check. */
@@ -283,10 +283,13 @@ static int g_sky_all = 1, g_sky_dome = 1, g_sky_clouds = 1, g_sky_sun = 1;
 static int have_sky(void) { return &dpl_sky_dome != NULL && &dpl_sky_clouds != NULL && &dpl_sky_sun != NULL; }
 extern float dpl_snow_dim;  /* GPU backend (12-25, gxm110): the night's light on the ground over the light now, for the snow (written below, read by the render) */
 extern int dpl_rain_live;   /* GPU backend (12-23, gxm97): the render: this frame rains */
+extern int dpl_movie_live; extern float dpl_movie_k;   /* port (12-26, research/port_movielight_1226): MOVIE LIGHT: the render: this frame has it; how much, 1 by day .. 0 at night (written with the light below) */
+extern int dpl_movie_light, dpl_saturation, dpl_night_light, dpl_pic_live; extern float dpl_night_mid;   /* port (12-26, research/port_look_1226): the three rows; the render: this frame has 1 | 2 | 4 of them; NIGHT LIGHT's part in the picture */
+#define MOVIE_DAY (dpl_movie_live && dpl_movie_k >= 0.5f)
 static void sky_apply(void)
 {
     dpl_sky_dome = g_sky_all && g_sky_dome;
-    dpl_sky_clouds = g_sky_all && g_sky_clouds && !dpl_rain_live;   /* gxm97 RAIN: our clouds are on the dome */
+    dpl_sky_clouds = g_sky_all && g_sky_clouds && !dpl_rain_live && !MOVIE_DAY;   /* gxm97 RAIN: our clouds are on the dome */
     dpl_sky_sun = g_sky_all && g_sky_sun && !dpl_rain_live;
 }
 static void ap_sky(int v, int changed) { (void)changed; g_sky_all = v; sky_apply(); }
@@ -392,7 +395,7 @@ static int have_glowreal(void) { return &dpl_glow_real != NULL; }
  * Read at each frame's chain; NOT EXACT (the game's look, its draws left out as with OFF). Never beside the game's own chain: with either ON dpl_glow_real is 0 and SPEED BLUR + GLOW is grey (row_idle); its saved value stays */
 extern int dpl_own_glow, dpl_own_blur;
 static int g_glowreal_row;
-static void glow_one(void) { dpl_glow_real = dpl_own_glow | dpl_own_blur ? 0 : g_glowreal_row; }
+static void glow_one(void) { dpl_glow_real = dpl_own_glow | dpl_own_blur | dpl_pic_live ? 0 : g_glowreal_row; }   /* port (12-26): MOVIE LIGHT's curve, SATURATION and NIGHT LIGHT are in our own last copy too */
 static void ap_glowreal(int v, int changed) { (void)changed; g_glowreal_row = v; glow_one(); }
 static void ap_ownglow(int v, int changed) { (void)changed; dpl_own_glow = v != 0; glow_one(); }
 static void ap_ownblur(int v, int changed) { (void)changed; dpl_own_blur = v != 0; glow_one(); }
@@ -549,6 +552,37 @@ static void env_f4(uint32_t a, float x, float y, float z, float w)
 {
     const float f[4] = { x, y, z, w };
     for (unsigned i = 0; i < 4; ++i) { uint32_t u; memcpy(&u, &f[i], 4); X_W32(a + 4u * i) = u; }
+}
+/* port (12-26) MOVIE LIGHT: the light of the mission movies' daylight scenes (Coney Island): a strong warm sun, a neutral ambient, a pale blue haze that starts later, mixed with
+ * the game's own values by its night factor (+0x210, 0 day .. 1 night): at night all is the game's. The game's value is kept apart from ours: one it has not written again is ours of the last frame */
+static float movie_mix(uint32_t a, unsigned i, float day, float n, float f)   /* f: NIGHT LIGHT's factor, 1 = none */
+{
+    static float ours[10], game[10];
+    float v; uint32_t u = X_M32(a); memcpy(&v, &u, 4);
+    if (v != ours[i]) game[i] = v;
+    v = (day + (game[i] - day) * n) * f;
+    ours[i] = v; memcpy(&u, &v, 4); X_W32(a) = u;
+    return v;
+}
+/* port (12-26, research/port_look_1226) NIGHT LIGHT: the ambient's and the sun's factor at full night, and how far the picture's middle goes in the frame's last copy. Lamps, windows, headlights and
+ * neon have their own light: they stay, and stand out more in a darker night. Both by the game's night factor n: nothing by day, part of it at dusk */
+static const float k_night_f[5] = { 0.45f, 0.70f, 1.0f, 1.30f, 1.60f }, k_night_t[5] = { -0.35f, -0.20f, 0.0f, 0.22f, 0.45f };
+static float env_night(uint32_t e)               /* the game's night factor, 0 day .. 1 night */
+{
+    float n; const uint32_t u = X_M32(e + 0x210u); memcpy(&n, &u, 4);
+    return n > 0.0f ? n < 1.0f ? n : 1.0f : 0.0f;
+}
+static void movie_env(uint32_t e, float n, float f, int movie)   /* movie 0: the game's own light, times f */
+{
+    static const float am[3] = { 0.44f, 0.44f, 0.47f }, su[3] = { 1.02f, 0.89f, 0.73f }, fo[3] = { 0.78f, 0.86f, 0.92f };
+    for (unsigned i = 0; i < 3u; ++i) {
+        movie_mix(e + 0xA0u + 4u * i, i, am[i], movie ? n : 1.0f, f);
+        movie_mix(e + 0xE0u + 4u * i, 3u + i, su[i], movie ? n : 1.0f, f);
+        if (movie) movie_mix(e + 0x100u + 4u * i, 6u + i, fo[i], n, 1.0f);   /* the fog stays: the game's night sky does not follow the light either */
+    }
+    if (!movie) return;
+    movie_mix(e + 0xF8u, 9u, 950.0f, n, 1.0f);
+    dpl_movie_k = 1.0f - n;
 }
 /* TIME OF DAY: the manager's clock (found from the vita_2 / 3 / 4 snapshots: +0x110 float seconds of the day - 49450 at
  * 13:44, 50121 at 13:55, 52354 at 14:32 - with +0x108 the hour and +0x10C the minute; game time runs ~11x real time).
@@ -2366,7 +2400,7 @@ void dpl_menu_frame_start(void)
             next_us = now + 5000000u;
         }
     }
-    if (!g_world_light && g_light_glow && !g_tod && !dpl_rain_live) return;
+    if (!g_world_light && g_light_glow && !g_tod && !dpl_rain_live && !(dpl_pic_live & 5)) return;
     const uint32_t mgr = X_M32(0x339BC4u);
     if (mgr < 0x80000000u || mgr >= 0x84000000u) return;
     if (g_tod) {
@@ -2377,35 +2411,46 @@ void dpl_menu_frame_start(void)
         X_W32(mgr + 0x104u) = hour / 6u;          /* the quarter of the day (the coordinator: SetTime 0xB6A80 sets it too) */
     }
     const uint32_t e = mgr + 0x22D0u;                /* the applied environment */
+    const float n = env_night(e);
+    const int nl = dpl_pic_live & 4 && (unsigned)dpl_night_light < 5u ? dpl_night_light : 2;   /* port (12-26) NIGHT LIGHT */
+    const float f = 1.0f + (k_night_f[nl] - 1.0f) * n;   /* 1 at GAME and by day */
+    dpl_night_mid = k_night_t[nl] * n;
     if (dpl_rain_live) {                             /* gxm97 RAIN: absolute values between a day and a night set, by the game's own night factor (+0x210, 0..1; not written here):
                                                       * grey ambient, a weak sun, a grey FOG_COLOUR (+0x100; the overcast sky takes it too), FOG_FARDISTANCE (+0xF8) nearer than its 800 */
-        float n; const uint32_t u = X_M32(e + 0x210u); memcpy(&n, &u, 4);
-        n = n > 0.0f ? n < 1.0f ? n : 1.0f : 0.0f;
 #define RAIN_MIX(d, k) ((d) + ((k) - (d)) * n)
-        static const float am[2][3] = { { 0.56f, 0.58f, 0.62f }, { 0.34f, 0.34f, 0.31f } }, su[2][3] = { { 0.20f, 0.21f, 0.22f }, { 0.07f, 0.10f, 0.12f } };   /* [day, night] */
-        env_f4(e + 0xA0u, RAIN_MIX(am[0][0], am[1][0]), RAIN_MIX(am[0][1], am[1][1]), RAIN_MIX(am[0][2], am[1][2]), 1.0f);
-        env_f4(e + 0xE0u, RAIN_MIX(su[0][0], su[1][0]), RAIN_MIX(su[0][1], su[1][1]), RAIN_MIX(su[0][2], su[1][2]), 1.0f);
+        /* port (12-26): with MOVIE LIGHT another day set, between the overcast one and the movies': a warmer, stronger sun, a brighter sky and haze (they share the fog's colour); the night's is the same */
+        static const float am_[4][3] = { { 0.56f, 0.58f, 0.62f }, { 0.50f, 0.51f, 0.54f }, { 0.50f, 0.51f, 0.55f }, { 0.34f, 0.34f, 0.31f } },   /* [day, day with MOVIE LIGHT: rain, snow, night] */
+                           su_[4][3] = { { 0.20f, 0.21f, 0.22f }, { 0.46f, 0.42f, 0.36f }, { 0.62f, 0.55f, 0.46f }, { 0.07f, 0.10f, 0.12f } },
+                           fo_[4][3] = { { 0.56f, 0.58f, 0.61f }, { 0.62f, 0.66f, 0.70f }, { 0.72f, 0.77f, 0.82f }, { 0.085f, 0.085f, 0.095f } };
+        const unsigned w = !dpl_movie_live ? 0u : dpl_rain_live == 2 ? 2u : 1u;
+        const float *const am[2] = { am_[w], am_[3] }, *const su[2] = { su_[w], su_[3] }, *const fo[2] = { fo_[w], fo_[3] };
+        if (w) dpl_movie_k = 1.0f - n;
+        env_f4(e + 0xA0u, RAIN_MIX(am[0][0], am[1][0]) * f, RAIN_MIX(am[0][1], am[1][1]) * f, RAIN_MIX(am[0][2], am[1][2]) * f, 1.0f);
+        env_f4(e + 0xE0u, RAIN_MIX(su[0][0], su[1][0]) * f, RAIN_MIX(su[0][1], su[1][1]) * f, RAIN_MIX(su[0][2], su[1][2]) * f, 1.0f);
         {   /* gxm110: the light on level ground at night over the light now, for the snow (rain.inc snow_mul): 1.3 x ambient (the ground programs' own rise for a face that looks up)
              * + the sun x how high it stands (LIGHT_DIRECTION +0xD0, y down), weighed by the snow's colour. Exactly 1 at n = 1 */
             static const float col[3] = { 1.38f, 1.46f, 1.60f };
             float y, a = 0.0f, b = 0.0f; const uint32_t yu = X_M32(e + 0xD4u); memcpy(&y, &yu, 4);
             y = y < 0.0f ? y > -1.0f ? -y : 1.0f : 0.0f;
             for (int i = 0; i < 3; ++i) { a += col[i] * (1.3f * am[1][i] + su[1][i] * y); b += col[i] * (1.3f * RAIN_MIX(am[0][i], am[1][i]) + RAIN_MIX(su[0][i], su[1][i]) * y); }
-            dpl_snow_dim = n < 1.0f ? a / b : 1.0f;
+            dpl_snow_dim = n < 1.0f ? a / b : 1.0f;      /* (without NIGHT LIGHT's factor: that one the snow is to follow) */
+            if (w && n < 1.0f) dpl_snow_dim *= 1.0f - 0.14f * (1.0f - n);   /* port (12-26): MOVIE LIGHT's curve lifts that brightness by as much */
         }
-        env_f4(e + 0x100u, RAIN_MIX(0.56f, 0.085f), RAIN_MIX(0.58f, 0.085f), RAIN_MIX(0.61f, 0.095f), 1.0f);
-        const float far_ = RAIN_MIX(450.0f, 550.0f); uint32_t fu; memcpy(&fu, &far_, 4); X_W32(e + 0xF8u) = fu;
+        env_f4(e + 0x100u, RAIN_MIX(fo[0][0], fo[1][0]) * f, RAIN_MIX(fo[0][1], fo[1][1]) * f, RAIN_MIX(fo[0][2], fo[1][2]) * f, 1.0f);
+        const float far_ = RAIN_MIX(w ? 600.0f : 450.0f, 550.0f); uint32_t fu; memcpy(&fu, &far_, 4); X_W32(e + 0xF8u) = fu;
 #undef RAIN_MIX
+    } else if (dpl_movie_live) {                     /* port (12-26) MOVIE LIGHT */
+        movie_env(e, n, f, 1);
     } else if (g_world_light == 1) {                 /* FLAT: ambient only (LIGHT_AMBIENT_COLOUR +0xA0, DIRECTIONAL +0xE0) */
-        env_f4(e + 0xA0u, 0.8f, 0.8f, 0.8f, 1.0f);
+        env_f4(e + 0xA0u, 0.8f * f, 0.8f * f, 0.8f * f, 1.0f);
         env_f4(e + 0xE0u, 0.0f, 0.0f, 0.0f, 1.0f);
     } else if (g_world_light == 2) {                 /* SOFT: grey ambient and a grey directional light */
         /* r270: the direction (+0xD0) is the game's again - the r269 device frames (18:32, SOFT with shadows off) had
          * the whole 3D world as huge flat-coloured triangles (FLAT, which leaves +0xD0 alone, was clean): a vector
          * straight down, w 0, breaks something built from it */
-        env_f4(e + 0xA0u, 0.6f, 0.6f, 0.6f, 1.0f);
-        env_f4(e + 0xE0u, 0.4f, 0.4f, 0.4f, 1.0f);
-    }
+        env_f4(e + 0xA0u, 0.6f * f, 0.6f * f, 0.6f * f, 1.0f);
+        env_f4(e + 0xE0u, 0.4f * f, 0.4f * f, 0.4f * f, 1.0f);
+    } else if (f != 1.0f) movie_env(e, n, f, 0);      /* port (12-26) NIGHT LIGHT alone */
     if (!g_light_glow) X_W8(e + 0x238u) = 0u;                             /* ENABLE_LIGHT_GLOW */
 }
 /* the game's no-shadow mode (decomp, static): [0x3E0048] = 1 makes 0x25AB30 clear renderer+0x9E0, so the pass loop
@@ -2501,12 +2546,14 @@ static int g_shadow_src_held;
 /* gxm97 RAIN: the render's dpl_rain_live turned: the sun, the clouds and the shadows follow; the rows keep their values */
 static void rain_follow(void)
 {
-    static int was;
-    if (dpl_rain_live == was) return;
-    was = dpl_rain_live;
+    static int was, pic;
+    if (__builtin_expect(dpl_pic_live != pic, 0)) { pic = dpl_pic_live; glow_one(); }
+    const int now = dpl_rain_live | (dpl_movie_live ? 4 << MOVIE_DAY : 0);   /* port (12-26): the game's clouds follow MOVIE LIGHT's evening too */
+    if (now == was) return;
+    was = now;
     if (have_sky()) sky_apply();
     ap_shadows(g_shadow_row, 0);
-    MLOG("weather: %s (sun, clouds, shadows)\n", was == 2 ? "snow" : was ? "rain" : "off");
+    MLOG("weather: %s%s%s (sun, clouds, shadows)\n", (was & 3) == 2 ? "snow" : was & 3 ? "rain" : was ? "" : "off", was > 4 && was & 3 ? " + " : "", was & 8 ? "movie light" : was & 4 ? "movie light, by night" : "");
 }
 static void shadows_frame(void)
 {
@@ -2613,9 +2660,23 @@ static void ap_splashr(int v, int changed) { (void)changed; dpl_splash_rain = v 
 static void ap_splashs(int v, int changed) { (void)changed; dpl_splash_snow = v < 0 || v > 2 ? 1 : v; }
 static const char *const k_rain_l[] = { "OFF", "RAIN", "SNOW" };
 static void ap_rain(int v, int changed) { (void)changed; dpl_rain = v < 0 || v > 2 ? 0 : v; }
+/* port (12-26, research/port_look_1226, the user's ask) */
+static const char *const k_satur_l[] = { "BLACK AND WHITE", "LOW", "GAME", "HIGH", "VERY HIGH" };
+static const char *const k_nightl_l[] = { "DARKEST", "DARKER", "GAME", "BRIGHTER", "BRIGHTEST" };
+static void ap_movielight(int v, int changed) { (void)changed; dpl_movie_light = v != 0; }
+static void ap_saturation(int v, int changed) { (void)changed; dpl_saturation = v < 0 || v > 4 ? 2 : v; }
+static void ap_nightlight(int v, int changed) { (void)changed; dpl_night_light = v < 0 || v > 4 ? 2 : v; }
 static void ap_wheelfx(int v, int changed) { (void)changed; dpl_wheel_fx = v != 0; }
 extern int dpl_vita_icons;                              /* port (12-24): VITA BUTTON ICONS (dpl_vitaicons.c) */
 static void ap_vitabtn(int v, int changed) { (void)changed; dpl_vita_icons = v != 0; }   /* read at each text layout and texture request */
+extern int dpl_hdmodels, dpl_car_env; extern int dpl_hd_state(void);   /* port (12-26, research/port_hdswap_1226): the render: HD MODELS, CAR REFLECTIONS */
+static const char *const k_hdmodels_l[] = { "OFF", "TK + HIS CAR", "TK ONLY", "CAR ONLY" };
+static const char *const k_carenv_l[] = { "GAME", "REAL", "STRONG" };
+extern int dpl_hdpaint;   /* port (12-27, research/port_alphakill_1227): the render: HD CAR PAINTWORK, 0 = the finer pictures, 1 = the first ones */
+static const char *const k_hdpaint_l[] = { "NEW", "FIRST" };
+static void ap_hdpaint(int v, int changed) { (void)changed; dpl_hdpaint = v == 1; }
+static void ap_hdmodels(int v, int changed) { (void)changed; dpl_hdmodels = v < 0 || v > 3 ? 0 : v; }
+static void ap_carenv(int v, int changed) { (void)changed; dpl_car_env = v < 0 || v > 2 ? 0 : v; }
 static void ap_carmirror(int v, int changed) { (void)changed; dpl_car_mirror = v != 0; }   /* gxm102 (GPU-58): read at each present and by the render thread; acts only in the rain (row_idle) */
 static const char *const k_wetold_l[] = { "NEW", "AS R479", "NEW, PROJECTED" };
 static void ap_wetold(int v, int changed) { (void)changed; dpl_wet_old = v < 0 || v > 2 ? 0 : v; }
@@ -3960,12 +4021,18 @@ static const struct { const char *key; int16_t alt, base; } k_ab[] = {
     { "roadshine", 0, 1 },    /* STRONG (default GAME); GPU backend gxm107 (12-24): dpl_road_shine, read at each frame boundary */
     { "ownglow", 1, 0 },    /* ON (default OFF); GPU backend gxm108 (12-24): dpl_own_glow, read at each frame's chain */
     { "ownblur", 0, 1 },    /* OFF (default ON since gxm109); GPU backend gxm108 (12-24): dpl_own_blur, read at each frame's chain */
+    { "hdmodels", 1, 0 },    /* TK + HIS CAR (default OFF); port (12-26): dpl_hdmodels, read at each draw */
+    { "carenv", 1, 0 },    /* REAL (default GAME); port (12-26): dpl_car_env, read at each draw */
+    { "movielight", 1, 0 },    /* ON (default OFF); port (12-26): dpl_movie_light, read at each present */
+    { "saturation", 3, 2 },    /* HIGH (default GAME); port (12-26): dpl_saturation, read at each present */
+    { "nightlight", 1, 2 },    /* DARKER (default GAME); port (12-26): dpl_night_light, read at each present */
+    { "hdpaint", 1, 0 },    /* FIRST (default NEW); port (12-27): dpl_hdpaint, read at each draw of the HD car */
 };
 static const char *const k_abrow_l[] = { "OFF", "DRAW MERGE", "SORT ON DRAW CORE", "FRAGMENT REUSE", "CALL CACHE", "NEAR TRAFFIC FULL",
                                          "WALK FULL RATE", "REBASE FAST", "LITTER VIEW CULL", "PLACE ON WORKER", "PARAMS VIEWS",
                                          "PIECES TEST FIRST", "CALL ROW CACHE", "UNDRAWN TARGETS", "BOX REJECT", "WALK NEAR",
                                          "SPEED BLUR + GLOW", "BOX SKIP CALLS", "WHEEL RAYS TYPED", "PER-PART CAR CULL", "REBASE HOLE SKIP", "NIGHT RECORDS NATIVE", "BOUNDS DROP",
-                                         "VSC DIRECT STORE", "FAST SHADOWS", "LATE INDICES", "PART CHECKS FAST", "VEHICLE JOB CORE-1 SHARE", "VEHICLE JOB JOIN STEAL", "VEHICLE JOB HELPER STEAL", "VEHICLES OWN CORE", "VERTEX CONSTANTS PACKED", "DISPLAY QUEUE CORE 3", "COP CHECKS AT FULL RATE", "INPUT WALK NATIVE", "VEHICLE JOB SPAN BUILD", "DRAW SERIES", "WATER NATIVE", "MESH COPY NATIVE", "SINE COSINE NATIVE", "EMITTER STEP NATIVE", "GROUND QUERY NATIVE", "MATRIX PRODUCT NATIVE", "SOUND SKIP IDLE VOICES", "PARTICLE BUILD NATIVE", "EFFECTS AT FULL RATE", "SORT EARLY", "REBASE BY LIST", "EARLY COPY", "SETUP FAST", "MEMBER ROWS", "PAIR WALK NATIVE", "ROAD STEP NATIVE", "SERIES DOOR", "CAR SEARCH NATIVE", "CONTACT SOUND NATIVE", "LIGHT CACHE SPLIT", "KEY SEARCH NATIVE", "BONE KEYS NATIVE", "GROUND PASS SPLIT", "SOUND CALLS FAST PATH", "SORT NATIVE NIGHT", "NIGHT MEMBER ROWS", "SOUND PASS NATIVE", "POSE MATHS NATIVE", "SPRITES NATIVE", "PIXEL SHADERS FAST", "DRAW RECORDS NATIVE", "HUD EVENTS NATIVE", "CULL ALL NATIVE", "RAY WALK NATIVE", "PATH SEARCH NATIVE", "RING CLEAR NATIVE", "PROP SOLVER NATIVE", "ROAD REFLECTIONS", "PROP PAIRS NATIVE", "PROP MOTION NATIVE", "INSTANCE MEMBER ROWS", "OCCLUSION SHAPES NATIVE", "MATERIAL SWITCH NATIVE", "FOG KEYED SHADERS", "RAIN", "WET ROAD SHADER AS R479", "LIGHT GLOWS NATIVE", "VEHICLE JOB BY HAND", "WHEEL SPRAY + TRACKS", "CARS HANDLING SHORT FORM", "ROAD SHINE", "GLOW", "SPEED BLUR" };   /* R428 review: no GLOW
+                                         "VSC DIRECT STORE", "FAST SHADOWS", "LATE INDICES", "PART CHECKS FAST", "VEHICLE JOB CORE-1 SHARE", "VEHICLE JOB JOIN STEAL", "VEHICLE JOB HELPER STEAL", "VEHICLES OWN CORE", "VERTEX CONSTANTS PACKED", "DISPLAY QUEUE CORE 3", "COP CHECKS AT FULL RATE", "INPUT WALK NATIVE", "VEHICLE JOB SPAN BUILD", "DRAW SERIES", "WATER NATIVE", "MESH COPY NATIVE", "SINE COSINE NATIVE", "EMITTER STEP NATIVE", "GROUND QUERY NATIVE", "MATRIX PRODUCT NATIVE", "SOUND SKIP IDLE VOICES", "PARTICLE BUILD NATIVE", "EFFECTS AT FULL RATE", "SORT EARLY", "REBASE BY LIST", "EARLY COPY", "SETUP FAST", "MEMBER ROWS", "PAIR WALK NATIVE", "ROAD STEP NATIVE", "SERIES DOOR", "CAR SEARCH NATIVE", "CONTACT SOUND NATIVE", "LIGHT CACHE SPLIT", "KEY SEARCH NATIVE", "BONE KEYS NATIVE", "GROUND PASS SPLIT", "SOUND CALLS FAST PATH", "SORT NATIVE NIGHT", "NIGHT MEMBER ROWS", "SOUND PASS NATIVE", "POSE MATHS NATIVE", "SPRITES NATIVE", "PIXEL SHADERS FAST", "DRAW RECORDS NATIVE", "HUD EVENTS NATIVE", "CULL ALL NATIVE", "RAY WALK NATIVE", "PATH SEARCH NATIVE", "RING CLEAR NATIVE", "PROP SOLVER NATIVE", "ROAD REFLECTIONS", "PROP PAIRS NATIVE", "PROP MOTION NATIVE", "INSTANCE MEMBER ROWS", "OCCLUSION SHAPES NATIVE", "MATERIAL SWITCH NATIVE", "FOG KEYED SHADERS", "RAIN", "WET ROAD SHADER AS R479", "LIGHT GLOWS NATIVE", "VEHICLE JOB BY HAND", "WHEEL SPRAY + TRACKS", "CARS HANDLING SHORT FORM", "ROAD SHINE", "GLOW", "SPEED BLUR", "HD MODELS", "CAR REFLECTIONS", "MOVIE LIGHT", "SATURATION", "NIGHT LIGHT", "HD CAR PAINTWORK" };   /* R428 review: no GLOW
                                            PASSES (its leg B leaked into options.txt) and no DECAL UNITS (X4 brought the flicker back);
                                            SPEED BLUR + GLOW (gxm31, glowreal) is another row: the glow chain drawn, not the passes */
 _Static_assert(sizeof k_abrow_l / sizeof k_abrow_l[0] == 1 + sizeof k_ab / sizeof k_ab[0], "A/B ROW: OFF + one label a k_ab row");
@@ -4082,7 +4149,7 @@ static opt_t g_opts[] = {
     { "ownblur", "SPEED BLUR", "AT SPEED THE LEFT AND RIGHT OF THE PICTURE STREAK OUTWARD, AS ON THE XBOX. IN PLAY ONLY, OFF IN MENUS. ON BY DEFAULT. COSTS GPU TIME AT SPEED ONLY",
       PG_SPEC, K_BOOL, 0, 1, 1, 1, NULL, ap_ownblur, have_glowreal, 0, 0, 0, NULL },   /* GPU backend (12-24): gxm108; NOT EXACT, default ON since gxm109 (the user); SAVED */
     { "glowreal", "SPEED BLUR + GLOW", "DRAWS THE GAME'S OWN BLUR AT SPEED (SPEED BLUR) AND ITS LIGHT GLOW TOO (ALL): MORE GPU TIME",
-      PG_PERF, K_CHOICE, 0, 2, 1, 0, k_glowreal_l, ap_glowreal, have_glowreal, 0, 0, 0 },   /* gxm31 */
+      PG_DBG, K_CHOICE, 0, 2, 1, 0, k_glowreal_l, ap_glowreal, have_glowreal, 0, 0, 0 },   /* gxm31 */
     { "lightglow", "LIGHT GLOWS", "OFF: NO GLOW EFFECTS AROUND THE SUN AND LIGHTS",
       PG_PERF, K_BOOL, 0, 1, 1, 1, NULL, ap_lglow, never, 0, 0 },
     { "physmemo", "PHYSICS MEMO", "REUSES COLLISION RESULTS THAT REPEAT (THE SAME AS RECOMPUTING, FASTER)",
@@ -4104,7 +4171,7 @@ static opt_t g_opts[] = {
     { "menulevel", "MENU PAGES", "ESSENTIAL: WITHOUT THE NATIVE, DEBUG AND DEV TABLE PAGES (THEIR SETTINGS STAY AS THEY ARE). FROM THE NEXT TIME THIS MENU OPENS",
       PG_PORT, K_CHOICE, 0, 1, 1, 0, k_mlevel_l, ap_mlevel, always, 0, 0, 0, NULL },   /* port (12-24); default FULL = the initializer; SAVED */
     { "shaderboot", "COMPILE SHADERS AT BOOT", "ON: A NEW EBOOT'S FIRST START COMPILES ALL KNOWN SHADERS FIRST (CIRCLE STOPS)",
-      PG_PORT, K_BOOL, 0, 1, 1, 0, NULL, ap_shaderboot, have_shaderboot, 0, 0, 0, NULL },   /* R457 (11-22); SAVED */
+      PG_PORT, K_BOOL, 0, 1, 1, 1, NULL, ap_shaderboot, have_shaderboot, 0, 0, 0, NULL },   /* R457 (11-22); SAVED; ON by default since 12-26 */
     { "logfile", "LOG FILE", "OFF: ONLY ERRORS, FREEZE REPORTS AND THE CHASE LOG GO TO DPL.LOG ON THE CARD (FEWER CARD WRITES)",
       PG_PORT, K_BOOL, 0, 1, 1, 0, NULL, ap_logfile, have_logfile, 0, 0 },   /* r332 */
     { "logahead", "LOG SPACE AHEAD", "NEXT START. ON: THE GAME STARTS ABOUT 1 S LATER (ONCE IN A WHILE 10 S) AND GIVES DPL.LOG ITS SPACE THEN, SO THE CARD SHOULD STOP THE GAME LESS OFTEN IN PLAY",
@@ -4133,6 +4200,12 @@ static opt_t g_opts[] = {
       PG_PORT, K_BOOL, 0, 1, 1, 1, NULL, ap_vsremap, have_vsremap, 0, 0, 0, NULL },   /* PO-7 (11-30): gxm58 B2; SAVED */
     { "roadrefl", "ROAD REFLECTIONS", "AT NIGHT THE ROAD (AND SIDEWALKS, PARKING LOTS) MIRRORS THE LIGHTS; COSTS GPU TIME. FIRST ON: SHADERS COMPILE",
       PG_SPEC, K_CHOICE, 0, 2, 1, 0, k_roadrefl_l, ap_roadrefl, always, 0, 0, 0, NULL },   /* GPU backend (12-22): gxm93; NOT EXACT, default OFF; SAVED; value 2: gxm97 */
+    { "movielight", "MOVIE LIGHT", "SUN, SKY AND COLOURS AS IN THE GAME'S MOVIES, BY DAY. GOES WITH RAIN AND SNOW TOO: THEIR GREY SKY, WARMER LIGHT. NOT IN THE GARAGE OR CUTSCENES. FIRST ON: SHADERS COMPILE",
+      PG_SPEC, K_BOOL, 0, 1, 1, 0, NULL, ap_movielight, always, 0, 0, 0, NULL },   /* port (12-26); NOT EXACT, default OFF; SAVED */
+    { "saturation", "SATURATION", "HOW STRONG THE COLOURS ARE. THE GAUGES AND TEXTS STAY AS THEY ARE. NOT IN THE GARAGE OR CUTSCENES. CHANGES AT ONCE (THE FIRST TIME A SHADER COMPILES)",
+      PG_SPEC, K_CHOICE, 0, 4, 1, 2, k_satur_l, ap_saturation, always, 0, 0, 0, NULL },   /* port (12-26); NOT EXACT, default GAME; SAVED */
+    { "nightlight", "NIGHT LIGHT", "HOW DARK OR BRIGHT THE NIGHT IS. LAMPS, WINDOWS AND HEADLIGHTS KEEP THEIR LIGHT. BY DAY IT CHANGES NOTHING. ALSO WITH RAIN AND SNOW",
+      PG_SPEC, K_CHOICE, 0, 4, 1, 2, k_nightl_l, ap_nightlight, always, 0, 0, 0, NULL },   /* port (12-26); NOT EXACT, default GAME; SAVED */
     { "rain", "WEATHER", "RAIN: WET GROUND. SNOW: SNOWY GROUND. GREY SKY; NOT IN THE GARAGE OR CUTSCENES; FALLS UNDER BRIDGES TOO. FIRST ON: SHADERS COMPILE",
       PG_SPEC, K_CHOICE, 0, 2, 1, 0, k_rain_l, ap_rain, always, 0, 0, 0, NULL },   /* GPU backend (12-23): gxm97; value 2: gxm100; NOT EXACT, default OFF; SAVED */
     { "wheelfx", "WHEEL SPRAY + TRACKS", "WITH RAIN OR SNOW: THE WHEELS THROW UP WATER OR SNOW AND LEAVE TRACKS (ALL FOUR; YOUR CAR AND THE NEAREST THREE)",
@@ -4151,6 +4224,12 @@ static opt_t g_opts[] = {
       PG_SPEC, K_CHOICE, 0, 2, 1, 1, k_splash_l, ap_splashs, always, 0, 0, 0, NULL },   /* GPU backend (12-24): gxm100; default B MANY; SAVED */
     { "roadstr", "ROAD REFLECTION STRENGTH", "HOW MUCH LIGHT THE WET ROAD MIRRORS. STRONG: TWICE AS MUCH, BRIGHT SPOTS CAN TURN WHITE. NOTHING TO COMPILE",
       PG_SPEC, K_CHOICE, 0, 1, 1, 1, k_roadstr_l, ap_roadstr, always, 0, 0, 0, NULL },   /* GPU backend (12-22): gxm94; default LIGHT = R477's; SAVED */
+    { "hdmodels", "HD MODELS", "OUR OWN MODELS OF TK (1978) AND HIS FIRST CAR, NEAR ONES ONLY. NEEDS THE FILE HDMODELS.BIN IN UX0:DATA/DPLVITA/HD. A TEST: CAN COST FRAMES",
+      PG_SPEC, K_CHOICE, 0, 3, 1, 0, k_hdmodels_l, ap_hdmodels, always, 0, 0, 0, NULL },   /* port (12-26); NOT EXACT, default OFF; SAVED */
+    { "hdpaint", "HD CAR PAINTWORK", "THE PICTURES ON THE OUTSIDE OF THE HD CAR. NEW: FINER PAINT, TRIM, LIGHTS AND WHEELS. FIRST: AS IN THE FIRST TEST. NEEDS HD MODELS WITH THE CAR",
+      PG_SPEC, K_CHOICE, 0, 1, 1, 0, k_hdpaint_l, ap_hdpaint, always, 0, 0, 0, NULL },   /* port (12-27); default NEW; SAVED */
+    { "carenv", "CAR REFLECTIONS", "WHAT THE CARS' PAINT, CHROME AND GLASS MIRROR. GAME: ONE FIXED PICTURE. REAL: THE SKY AND STREET AROUND THEM. COSTS GPU TIME. FIRST ON: SHADERS COMPILE",
+      PG_SPEC, K_CHOICE, 0, 2, 1, 0, k_carenv_l, ap_carenv, always, 0, 0, 0, NULL },   /* port (12-26); NOT EXACT, default GAME; SAVED */
     { "roadshine", "ROAD SHINE", "HOW STRONGLY ROADS (AND WATER) SHINE IN THE LIGHT. GAME: AS THE GAME HAS IT. STRONG: TWICE, EXTRA: THREE TIMES; STILL WEAKER AT NIGHT AND DUSK. COSTS NOTHING",
       PG_SPEC, K_CHOICE, 0, 2, 1, 1, k_roadshine_l, ap_roadshine, always, 0, 0, 0, NULL },   /* GPU backend (12-24): gxm107; default GAME = writes nothing; SAVED */
     { "psfast", "PIXEL SHADERS FAST", "ON: PIXEL SHADERS AT HALF PRECISION (THE NFSC PORT'S); MAY CHANGE THE PICTURE; FIRST ON: SHADERS COMPILE",
@@ -4919,7 +4998,7 @@ static void switch_check(const char *when)
         { "ownglow", &dpl_own_glow, 0 }, { "ownblur", &dpl_own_blur, 0 },   /* GPU backend (12-24): GLOW, SPEED BLUR (gxm108); map 0 */
         { "roadstr", &dpl_road_str, 0 },   /* GPU backend (12-22): ROAD REFLECTION STRENGTH (gxm94); map 0 */
         { "roadrefl", &dpl_road_refl, 4 },   /* GPU backend (12-22): ROAD REFLECTIONS (gxm93); map 4: the global holds the row's 0..2 (gxm97) */
-        { "rain", &dpl_rain, 4 }, { "wheelfx", &dpl_wheel_fx, 0 }, { "carmirror", &dpl_car_mirror, 0 }, { "vitabtn", &dpl_vita_icons, 0 }, { "dialog", &dpl_dialog_proto, 0 }, { "menulevel", &dpl_menu_level, 0 }, { "snowlvl", &dpl_snow_lvl, 4 }, { "snowday", &dpl_snow_day, 4 }, { "splashr", &dpl_splash_rain, 4 }, { "splashs", &dpl_splash_snow, 4 }, { "wetold", &dpl_wet_old, 4 },   /* GPU backend (12-23): WEATHER (gxm97, gxm100), map 4: the global holds the row's 0..2; WHEEL SPRAY + TRACKS, map 0; SNOW ON THE GROUND, WATER / SNOW FROM THE WHEELS, map 4; WET ROAD SHADER, map 4: the global holds the row's 0..2 (gxm99) */
+        { "rain", &dpl_rain, 4 }, { "movielight", &dpl_movie_light, 0 }, { "saturation", &dpl_saturation, 4 }, { "nightlight", &dpl_night_light, 4 }, { "wheelfx", &dpl_wheel_fx, 0 }, { "carmirror", &dpl_car_mirror, 0 }, { "hdmodels", &dpl_hdmodels, 4 }, { "hdpaint", &dpl_hdpaint, 4 }, { "carenv", &dpl_car_env, 4 }, { "vitabtn", &dpl_vita_icons, 0 }, { "dialog", &dpl_dialog_proto, 0 }, { "menulevel", &dpl_menu_level, 0 }, { "snowlvl", &dpl_snow_lvl, 4 }, { "snowday", &dpl_snow_day, 4 }, { "splashr", &dpl_splash_rain, 4 }, { "splashs", &dpl_splash_snow, 4 }, { "wetold", &dpl_wet_old, 4 },   /* GPU backend (12-23): WEATHER (gxm97, gxm100), map 4: the global holds the row's 0..2; WHEEL SPRAY + TRACKS, map 0; SNOW ON THE GROUND, WATER / SNOW FROM THE WHEELS, map 4; WET ROAD SHADER, map 4: the global holds the row's 0..2 (gxm99) */
         { "fogkey", &dpl_fog_key, 0 },   /* GPU backend (12-23): FOG KEYED SHADERS (gxm96); map 0 */
         { "psfast", &dpl_ps_fastprec, 0 },   /* GPU backend (12-21): PIXEL SHADERS FAST (gxm92); map 0 */
         { "viewrec", &dpl_viewrec_nat, 0 },   /* M6 (12-21, BA332): DRAW RECORDS NATIVE; map 0 */
@@ -5140,11 +5219,13 @@ static int row_idle(const opt_t *o)
     if (o->apply == ap_roadstr) {                      /* GPU backend (12-22, gxm94): it scales ROAD REFLECTIONS; that ROW's value, as the menu shows it now */
         static const opt_t *rr;
         for (unsigned i = 0; !rr && i < NOPTS; ++i) if (g_opts[i].apply == ap_roadrefl) rr = &g_opts[i];
-        return dpl_rain == 2 || (rr && rr->v == 0 && !dpl_rain);          /* gxm97: RAIN's ground uses it too; gxm100: SNOW's does not */
+        return dpl_rain == 2 || (rr && rr->v == 0 && dpl_rain != 1);          /* gxm97: RAIN's ground uses it too; gxm100: SNOW's does not */
     }
     if (o->apply == ap_roadshine) return shine_dev();   /* gxm107 */
+    if (o->apply == ap_hdmodels) return o->v && dpl_hd_state() < 0;   /* port (12-26) */
+    if (o->apply == ap_hdpaint) return !(dpl_hdmodels & 1) || dpl_hd_state() < 0;   /* port (12-27): 1 = TK + HIS CAR, 3 = CAR ONLY */
     if (o->apply == ap_glowreal) return dpl_own_glow | dpl_own_blur;   /* gxm108 */
-    if (o->apply == ap_wheelfx) return !dpl_rain;      /* gxm100 */
+    if (o->apply == ap_wheelfx) return dpl_rain != 1 && dpl_rain != 2;      /* gxm100 */
     if (o->apply == ap_carmirror) return dpl_rain != 1;      /* gxm102 */
     if (o->apply == ap_snowlvl || o->apply == ap_snowday) return dpl_rain != 2;
     if (o->apply == ap_splashr) return dpl_rain != 1 || !dpl_wheel_fx;
@@ -5375,6 +5456,8 @@ static const struct { const char *key; int16_t old_dflt; const char *why; } k_df
     { "vccdram", 0, "12-24, release 0.9: the user's own setting is the default" },
     { "osd", 1, "12-24, release 0.9: the user's own setting is the default" },
     { "roadshine", 0, "12-24, release 0.9: the user's own setting is the default" },
+    { "shaderboot", 0, "12-26, players' wish: a new version's first start makes the shaders on a loading screen" },   /* its place (85) is in vita/dpl_settings.c, MOVED_SHADERBOOT */
+    { "glowreal", 1, "12-26, the user: SPEED BLUR (ours) OFF is to mean no blur; an old SPEED BLUR here brought the game's own back (BA482)" },
 };
 enum { OPTS_VER = (int)(sizeof k_dflt_moves / sizeof k_dflt_moves[0]) };
 /* R445 (port, 11-16; coordinator): the boot line of the saved rows that are off their defaults, so a forgotten saved test
@@ -5417,12 +5500,14 @@ static void options_load(void)
     unsigned got = 0, unk = 0, uo = 0;           /* unk (port, 12-12): lines of the file whose key has no row here; ut names them */
     char ut[200] = "";
     long file_ver = 0;
+    int movie_old = 0;                           /* port (12-26): WEATHER = MOVIE LIGHT (3) of R493 / R494: now the row MOVIE LIGHT */
     for (char *line = strtok(buf, "\r\n"); line; line = strtok(NULL, "\r\n")) {
         char *eq = strchr(line, '=');
         if (!eq) continue;
         *eq = 0;
         long v = strtol(eq + 1, NULL, 10);
         if (!strcmp(line, "optsver")) { file_ver = v; continue; }   /* R445: the default moves this file knows */
+        if (v == 3 && !strcmp(line, "rain")) { v = 0; movie_old = 1; }
         if (!strncmp(line, "tweak.", 6)) {
             unsigned i = (unsigned)atoi(line + 6);
             if (i < TW_N) { g_tw_val[i] = (uint32_t)v; g_tw_set[i] = 1; got++; }
@@ -5438,6 +5523,8 @@ static void options_load(void)
         while (r < NOPTS && strcmp(line, g_opts[r].key)) ++r;
         if (r == NOPTS) { ++unk; if (uo < sizeof ut) uo += (unsigned)snprintf(ut + uo, sizeof ut - uo, "%s%s=%ld", uo ? ", " : "", line, v); }
     }
+    if (movie_old)
+        for (unsigned i = 0; i < NOPTS; ++i) if (!strcmp(g_opts[i].key, "movielight")) { g_opts[i].v = 1; xk_os_log("[options] rain: the saved WEATHER = MOVIE LIGHT is now the row MOVIE LIGHT = ON\n"); }
     MLOG("%s: %u settings\n", OPTIONS_FILE, got);
     if (unk) MLOG("options: %u saved setting%s without a row in this version, not used, gone at the next save: %s%s\n", unk, unk > 1 ? "s" : "", ut, uo >= sizeof ut ? " .." : "");
     for (long k = file_ver < 0 ? 0 : file_ver; k < OPTS_VER; ++k)   /* R445: the default moves this file predates */
@@ -5550,7 +5637,7 @@ static const char *const k_dbg_groups[] = {
 /* port (12-24, the user): the SPECIAL page - what we made ourselves. As above: a row of that page this list does not name shows under OTHER */
 static const char *const k_spec_groups[] = {
     "=WEATHER AND ROADS", "rain", "snowlvl", "snowday", "wheelfx", "splashr", "splashs", "carmirror", "roadrefl", "roadstr",
-    "=LOOK", "ownglow", "ownblur", "roadshine", "timeofday", "worldlight", "flatlight", "fastshadow", "lowlodhigh", "vitabtn",
+    "=LOOK", "movielight", "saturation", "nightlight", "hdmodels", "hdpaint", "carenv", "ownglow", "ownblur", "roadshine", "timeofday", "worldlight", "flatlight", "fastshadow", "lowlodhigh", "vitabtn",
     "=PROTOTYPE", "music", "videos", "dialog",
     "=CAR SPAWNER", "spawn", "spawnmission", "spawnground", "spawnactor", "spawnenter", "enterlog", "despawn", "startcar",
     "=CHARACTER", "character", "charnow",
@@ -5611,7 +5698,7 @@ static void value_text(const opt_t *o, char *s, unsigned cap)
     else if (o->kind == K_CHOICE) snprintf(s, cap, "%s", o->labels[o->v - o->min]);
     else snprintf(s, cap, "%d", o->v);
 }
-#define DPL_RELEASE "0.9"          /* port (12-24, the user): beside the menu's title */
+#define DPL_RELEASE "0.9.1"          /* port (12-24, the user): beside the menu's title */
 #define X0 40
 #define X1 920                      /* the right edge of the title's and the last line's right half */
 #define ROWS_Y 86
@@ -5718,6 +5805,10 @@ static void build(void)
                                            ? "NOT ACTIVE NOW: GLOW OR SPEED BLUR (SPECIAL PAGE) IS ON AND TAKES ITS PLACE"
                                            : list[i]->apply == ap_roadshine
                                            ? "NOT ACTIVE NOW: ROAD SHINE IS SET BY HAND ON THE DEV TABLE PAGE (MENU PAGES = FULL). PRESS CROSS THERE ON ITS RED, GREEN AND BLUE ROWS TO CLEAR IT"
+                                           : list[i]->apply == ap_hdmodels
+                                           ? "NOT ACTIVE NOW: UX0:DATA/DPLVITA/HD/HDMODELS.BIN IS MISSING OR DAMAGED. COPY IT THERE, THEN START THE GAME AGAIN"
+                                           : list[i]->apply == ap_hdpaint
+                                           ? "NOT ACTIVE NOW: HD CAR PAINTWORK NEEDS HD MODELS = TK + HIS CAR OR CAR ONLY (THIS PAGE), AND ITS FILE"
                                            : list[i]->apply == ap_roadstr
                                            ? "NOT ACTIVE NOW: ROAD REFLECTION STRENGTH NEEDS ROAD REFLECTIONS ON OR WEATHER = RAIN (THIS PAGE)"
                                            : list[i]->apply == ap_wheelfx

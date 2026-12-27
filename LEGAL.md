@@ -10,6 +10,7 @@ Driver PL Vita is an unofficial fan project. It exists to study how an original 
 |---|---|---|
 | This repository | The port's source code and documents, and Xita's files as we changed them | The game shown in the pictures |
 | The VPK | The port itself | The game's program, translated and compiled for the Vita, some of its shaders, and pictures made from its title artwork |
+| The HD zip | Our changes: TK's head shape, clothes, the car's paintwork and wheels | The models of TK and the car they are reworked from, and TK's skin, taken from the cutscenes |
 | The Windows program | The program, with lists of file names, positions, sizes and checksums | Nothing |
 | None of these | | The game's files: disc image, city, cars, music, videos |
 

@@ -697,10 +697,8 @@ GLboolean vglInitExtended(int legacy_pool_size, int width, int height, int ram_t
         sceIoMkdir(g_xgl_cache_dir, 0777);
         for (int k = 0; k < 2; ++k) {
             snprintf(d, sizeof d, "%s/%c", g_xgl_cache_dir, k ? 'f' : 'v'); sceIoMkdir(d, 0777);
-            char sub[140]; snprintf(sub, sizeof sub, "%s/00", d);
-            if (sceIoMkdir(sub, 0777) != 0) continue;                       /* made by an earlier boot */
-            for (int i = 1; i <= 0xFF; ++i) { snprintf(sub, sizeof sub, "%s/%02X", d, i); sceIoMkdir(sub, 0777); }
-        }
+        }   /* port (12-26): their 256 subfolders each are made when a shader is first written into one (xgl_prog.c compile_to_cache). All 512 here took
+             * about 95 s of black screen at a first start (the user's R490 log, a 1 TB card: 0.19 s a folder) */
     }
     shark_set_allocators(malloc, free);
     if (shark_init(NULL) < 0 && shark_init("ur0:data/external/libshacccg.suprx") < 0) XFAIL("SceShaccCg not found: no shader can compile\n");

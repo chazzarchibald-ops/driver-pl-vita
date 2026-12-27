@@ -16,7 +16,7 @@ include("${VITASDK}/share/vita.cmake" REQUIRED)
 
 set(VITA_APP_NAME "Driver PL Vita")
 set(VITA_TITLEID  "DPLR00001")
-set(VITA_VERSION  "00.01")
+set(VITA_VERSION  "00.91")   # port (12-26): release 0.9.1
 
 get_filename_component(XR "${CMAKE_CURRENT_SOURCE_DIR}/.." ABSOLUTE)
 set(X "${XR}/xita")
@@ -369,6 +369,7 @@ add_executable(dplr_vita
     "${CMAKE_CURRENT_SOURCE_DIR}/dpl_xbe.c"   # R479: the program from the player's own default.xbe; the VPK holds no game file
     "${CMAKE_CURRENT_SOURCE_DIR}/dpl_log.c"
     "${CMAKE_CURRENT_SOURCE_DIR}/dpl_settings.c"
+    "${CMAKE_CURRENT_SOURCE_DIR}/dpl_first.c" "${CMAKE_CURRENT_SOURCE_DIR}/dpl_first_data.c"   # port (12-26): a first start on a new Vita
     "${CMAKE_CURRENT_SOURCE_DIR}/xk_os_vita_dpl.c")
 # The system objects first and whole: the HLE definitions must beat the generated weak stubs.
 target_link_libraries(dplr_vita

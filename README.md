@@ -6,7 +6,7 @@
 
 <p align="center">
   The original Xbox game from 2006, running natively on the PS Vita.<br>
-  <b><a href="https://github.com/chazzarchibald-ops/driver-pl-vita/releases">Release 0.9</a>, the first release</b>
+  <b><a href="https://github.com/chazzarchibald-ops/driver-pl-vita/releases">Release 0.9.1</a>: the steering wheel fixed, and an optional HD look</b>
 </p>
 
 <p align="center">
@@ -43,8 +43,9 @@ This is a fan port of the Xbox version of *Driver: Parallel Lines*. It is not an
 - **Rain:** wet ground that mirrors the lights, falling rain, spray from the wheels, a grey sky.
 - **Snow:** snowy ground in four strengths, falling snow, and tracks and snow from all four wheels.
 - **Road reflections** at night, for the road alone or with sidewalks and parking lots.
+- **An HD look like the cutscenes:** HD models of TK in 1978 and his first car, the cutscenes' light, and cars that reflect the street around them.
 - **Speed blur and glow**, rebuilt by hand to match how they look on the Xbox.
-- **Road shine**, time of day, flat lighting and more.
+- **Colour saturation, darker or brighter nights,** road shine, time of day, flat lighting and more.
 
 **Extras**
 - Car spawner, start car, play as another character, switch era, free camera.
@@ -55,7 +56,7 @@ The full list, page by page, is in [docs/FEATURES.md](docs/FEATURES.md).
 
 ## The HD look
 
-**Coming in release 0.9.1.** TK in 1978 and his first car in finer detail, cars that mirror the sky and the street around them, and the light of the game's own cutscenes. Every part is a switch in the options menu and starts off, so the original look stays until you change it.
+TK in 1978 and his first car in finer detail, cars that mirror the sky and the street around them, and the light of the game's own cutscenes. Every part is a switch in the options menu and starts off, so the original look stays until you change it.
 
 <img src="images/hd-look.jpg" width="100%" alt="TK aims a shotgun beside his silver car under a deep blue sky; the hood mirrors the sky, and his jacket, face and hair are drawn in fine detail">
 
@@ -63,7 +64,7 @@ The full list, page by page, is in [docs/FEATURES.md](docs/FEATURES.md).
 |:---:|:---:|
 | <img src="images/original-look.jpg" alt="The same place in the game's own look: a hazy sky, a plain grey car and the original model of TK"> | <img src="images/hd-look.jpg" alt="The same place with the HD models, car reflections and cutscene light switched on"> |
 
-Both pictures were taken at the same spot on a real Vita.
+Both pictures were taken at the same spot on a real Vita. The switches are on the page SPECIAL: HD MODELS (needs `DPLVita-HD-data.zip`, [how to add it](docs/INSTALL.md#the-hd-models-optional)), CAR REFLECTIONS and MOVIE LIGHT.
 
 ## Screenshots
 
@@ -112,9 +113,8 @@ The VPK is on the [releases page](https://github.com/chazzarchibald-ops/driver-p
 **Steps**
 1. Set up the shader compiler and the two plugins, then restart the Vita.
 2. Install the VPK with VitaShell.
-3. Copy the data files: unpack `DPLVita-data-files.zip` from the [releases page](https://github.com/chazzarchibald-ops/driver-pl-vita/releases) to `ux0:data/` on the Vita. It makes the folders `game` and `proto`, with six small lists in `proto`. The prototype's files do not work without these lists.
-4. Take the game files out of your disc image with our Windows program `DPLVitaFiles.exe`, also on the releases page, or by hand with an Xbox disc tool such as [extract-xiso](https://github.com/XboxDev/extract-xiso). ([Both ways](docs/INSTALL.md#4-prepare-the-game-files))
-5. Copy them to the Vita, into the folder `game`:
+3. Take the game files out of your disc image with our Windows program `DPLVitaFiles.exe`, also on the [releases page](https://github.com/chazzarchibald-ops/driver-pl-vita/releases), or by hand with an Xbox disc tool such as [extract-xiso](https://github.com/XboxDev/extract-xiso). ([Both ways](docs/INSTALL.md#4-prepare-the-game-files))
+4. Copy them to the Vita, into the folder `game`. The Windows program makes the folder `DPLVita` for you; the port also makes it on the Vita when you start it once:
 
    ```text
    ux0:data/DPLVita/game/
@@ -123,15 +123,22 @@ The VPK is on the [releases page](https://github.com/chazzarchibald-ops/driver-p
    └── driver4.L00 ... driver4.L08
    ```
 
-6. Start the game and set the processor to 500 MHz. The first start compiles shaders and takes longer.
+5. Start the game and set the processor to 500 MHz. The first start compiles shaders, with a progress bar, and takes longer.
 
 If a game file is missing or is the wrong version, the port says so on the screen.
+
+**Optional: the HD models**
+
+1. Download `DPLVita-HD-data.zip` from the [releases page](https://github.com/chazzarchibald-ops/driver-pl-vita/releases) and unpack it to `ux0:data/` on the Vita. It adds one file, `ux0:data/DPLVita/hd/hdmodels.bin`.
+2. In the game, press **SELECT + Circle**, open the page **SPECIAL** and set HD MODELS to TK + HIS CAR.
+
+The rest of the HD look needs no extra file: MOVIE LIGHT and CAR REFLECTIONS are on the same page.
 
 **Optional: the prototype's music, videos and spoken lines**
 
 These come from the Xbox prototype of January 6, 2006, and go into the folder `proto`, next to `game`. The Windows program prepares them for you if you choose the prototype's image under **2**. To do it by hand, with your own image:
 
-1. Copy the data files to the Vita first, as in step 3 above. They put the six small lists into `proto`.
+1. Start the game once. It makes the folder `proto` and puts six small lists into it.
 2. Take the files out of the prototype's image with the disc tool, into a different folder than the retail game: both discs have files with the same names.
 3. Copy the prototype's `driver4.L00` to `driver4.L07` into `ux0:data/DPLVita/proto/`, next to the lists. They take 3 GB.
 
@@ -205,6 +212,7 @@ All figures were measured on one Vita with its processor at 500 MHz and with Cap
 ## Known problems
 
 - Fps drops in police chases with many crashed cars, in the deep city and in a few 2006 streets.
+- HD models, car reflections and the steering wheel fix may cost some speed. How much has not been measured yet.
 - One freeze in the 2006 era whose cause is not known yet. The port now writes a report when it happens.
 - New shaders can compile while you play. The first drive after an update stutters; a line on the screen says when it happens.
 - Tested by one person on one Vita.
@@ -215,7 +223,7 @@ The write-up, pictures and licences, and the port's own source code in [source/]
 
 The repository will never contain game files, the source of the translated game program, the game's shaders, or Sony or Microsoft software.
 
-**What the VPK holds:** the port, the game's program translated and compiled for the Vita with some of its shaders, and pictures made from the game's title artwork. Those parts of the game belong to its owners and are not covered by the port's licence. The game's own files are not in it: without your own copy it does not run.
+**What the downloads hold:** the VPK has the port, the game's program translated and compiled for the Vita with some of its shaders, and pictures made from the game's title artwork. The HD zip has reworked versions of the game's own TK and car, with TK's skin taken from the cutscenes. Those parts of the game belong to its owners and are not covered by the port's licence. The game's own files are not in them: without your own copy the port does not run.
 
 ## Licences
 

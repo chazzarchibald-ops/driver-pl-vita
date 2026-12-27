@@ -20,9 +20,20 @@ static signed char g_raw[100];                    /* driver4.L<nn>: 0 not looked
 
 static int arch_no(const char *a) { return a && (a[0] == 'L' || a[0] == 'l') && a[1] >= '0' && a[1] <= '9' && a[2] >= '0' && a[2] <= '9' && !a[3] ? (a[1] - '0') * 10 + a[2] - '0' : -1; }
 static int there(const char *p) { FILE *t = fopen(p, "rb"); if (!t) return 0; fclose(t); return 1; }
+/* port (12-26, ADD96 BA474): the lists name places in ONE disc, the prototype of January 6, 2006, 14:38 (and the game writes those lists itself now): an
+ * archive of another length is another disc or a copy that broke off, and what stands at those places is not a song. Not used: the game's own is played */
+static const uint32_t k_len[8] = { 1017118720u, 314572800u, 309329920u, 299892736u, 305135616u, 304087040u, 316669952u, 312475648u };
 static int raw_there(int a)
 {
-    if (!g_raw[a]) { char p[96]; snprintf(p, sizeof p, DPL_PROTO_ROOT "driver4.L%02d", a); g_raw[a] = there(p) ? 1 : -1; }
+    if (!g_raw[a]) {
+        char p[96];
+        snprintf(p, sizeof p, DPL_PROTO_ROOT "driver4.L%02d", a);
+        FILE *t = fopen(p, "rb");
+        const long n = t && !fseek(t, 0, SEEK_END) ? ftell(t) : -1;
+        if (t) fclose(t);
+        g_raw[a] = a < 8 && n >= 0 && (uint32_t)n == k_len[a] ? 1 : -1;
+        if (t && g_raw[a] < 0) PLOG("[fail] %s has %ld bytes, not the %u of the prototype of January 6, 2006: not used, the retail videos and music play\n", p, n, a < 8 ? (unsigned)k_len[a] : 0u);
+    }
     return g_raw[a] > 0;
 }
 static int name_ok(const char *s)                 /* a plain relative name: the file came from the card, not from us */
@@ -39,8 +50,9 @@ static void files_load(void)
     enum { MAX = 512 };
     one_t *t = malloc(MAX * sizeof *t);
     char line[256]; unsigned bad = 0;
-    while (t && g_n < MAX && fgets(line, sizeof line, f)) {
+    while (t && fgets(line, sizeof line, f)) {
         char *c[4]; int n = 0;
+        if (g_n == MAX) { PLOG("[fail] files.tsv: more than %d files: the rest is left out\n", MAX); break; }
         for (char *p = line, *q; n < 4 && (q = strsep(&p, "\t\r\n")) != NULL; ) c[n++] = q;
         const int a = n == 4 ? arch_no(c[0]) : -1;
         if (a < 0) { if (n > 1 && strcmp(c[0], "archive")) ++bad; continue; }
